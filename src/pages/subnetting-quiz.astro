@@ -1,0 +1,177 @@
+---
+import Layout from '../layouts/Layout.astro';
+const title = 'Subnetting Quiz - Free Online Subnetting Test';
+const desc = 'Test your subnetting knowledge with timed quizzes. Choose from 10, 20, or unlimited questions on subnet masks, network addresses, and more.';
+const canonical = '/subnetting-quiz';
+---
+<Layout title={title} description={desc} canonical={canonical}>
+  <script type="application/ld+json" set:html={JSON.stringify({
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [{
+      "@type": "Question",
+      "name": "Is subnetting Layer 2 or 3?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Subnetting operates at Layer 3 (the Network Layer) of the OSI model. Layer 3 is responsible for logical addressing and routing, which is exactly what subnetting deals with—dividing IP address space into smaller networks. Layer 2 (the Data Link Layer) handles MAC addresses and switching within a single broadcast domain. Subnetting creates multiple Layer 3 broadcast domains, while each subnet still operates within its own Layer 2 segment. Routers (Layer 3 devices) route traffic between subnets using the subnet mask to determine network boundaries." }
+    }, {
+      "@type": "Question",
+      "name": "What is subnetting in networking?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Subnetting is the process of dividing a larger IP network into smaller, manageable subnetworks. It improves IP address utilization, enhances network performance by reducing broadcast traffic, and increases security by isolating traffic between subnets. Subnetting uses a subnet mask to distinguish the network portion of an IP address from the host portion. For example, instead of using one large /16 network with 65,534 hosts, you can split it into 256 /24 subnets, each with 254 usable hosts, making traffic management and security much easier." }
+    }, {
+      "@type": "Question",
+      "name": "Is 255.255.255.0 a subnet mask?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Yes, 255.255.255.0 is a subnet mask, also written as /24 in CIDR notation. It means the first 24 bits of the IP address represent the network portion and the last 8 bits represent the host portion. A /24 subnet provides 256 total IP addresses, with 254 usable host addresses (after reserving the network and broadcast addresses). This is one of the most commonly used subnet masks in local area networks and is the default mask for Class C networks." }
+    }, {
+      "@type": "Question",
+      "name": "How many IPs are in a 22 subnet?",
+      "acceptedAnswer": { "@type": "Answer", "text": "A /22 subnet has 1,024 total IP addresses. This is calculated as 2^(32-22) = 2^10 = 1,024. Of these, 1,022 are usable host addresses (subtracting the network address and broadcast address). A /22 subnet uses a subnet mask of 255.255.252.0. It is commonly used for medium-sized networks that need more addresses than a /24 (254 usable IPs) but fewer than a /20 (4,094 usable IPs)." }
+    }, {
+      "@type": "Question",
+      "name": "How Subnetting Works?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Subnetting works by borrowing bits from the host portion of an IP address to create additional network bits. The subnet mask determines how many bits are allocated to the network versus the host. For example, starting from a /24 network (255.255.255.0), borrowing 1 host bit creates 2 subnets of /25 each, borrowing 2 bits creates 4 subnets of /26 each, and so on. Each time you borrow a bit, the number of usable hosts per subnet is halved but you double the number of subnets. The formula is: 2^(borrowed bits) = number of subnets, and 2^(remaining host bits) - 2 = usable hosts per subnet." }
+    }]
+  })} />
+  <main class="py-10 sm:py-14 min-h-[80vh]">
+    <div class="container-calc max-w-3xl">
+      <div class="mb-6">
+        <a href="/" class="text-xs text-[var(--color-link)] hover:underline flex items-center gap-1 mb-2">&larr; Back to Main Calculator</a>
+        <h1 class="text-2xl sm:text-3xl font-bold text-[var(--color-ink)] dark:text-white tracking-tight">Subnetting Quiz</h1>
+        <p class="text-sm text-[var(--color-body)] dark:text-[#A1A1AA] mt-1">Test your subnetting knowledge with timed quizzes.</p>
+      </div>
+
+      <div class="card p-6">
+        <h2 class="text-base font-semibold text-[var(--color-ink)] dark:text-white mb-3">Quiz Mode</h2>
+        <div class="flex gap-2 mb-3">
+          <select id="quiz-length" class="input-field h-10 text-sm flex-1 max-w-48 appearance-none cursor-pointer">
+            <option value="10">10 Questions</option>
+            <option value="20">20 Questions</option>
+            <option value="0">Unlimited</option>
+          </select>
+          <button id="quiz-start-btn" class="btn-primary text-sm h-10 px-5">Start Quiz</button>
+        </div>
+        <div id="quiz-area" class="hidden">
+          <div id="quiz-progress" class="text-xs text-[var(--color-mute)] mb-2"></div>
+          <div id="quiz-question" class="text-sm font-mono text-[var(--color-ink)] dark:text-white mb-3"></div>
+          <input id="quiz-answer" type="text" class="input-field h-10 text-sm mb-2" placeholder="Your answer..." />
+          <div class="flex gap-1.5 mb-3 flex-wrap">
+            <button id="quiz-submit-btn" class="btn-primary text-sm h-9 px-4">Submit</button>
+            <button id="quiz-skip-btn" class="btn-ghost btn-sm">Skip</button>
+          </div>
+          <div id="quiz-feedback" class="text-sm min-h-[20px]"></div>
+        </div>
+        <div class="flex gap-2 mt-4 pt-4 border-t border-[var(--color-hairline)] dark:border-[#27272A]">
+          <button id="copy-all-btn" class="flex items-center gap-1.5 rounded-lg border border-[#6366f1] text-[#6366f1] hover:bg-[#6366f1] hover:text-white dark:border-[#818cf8] dark:text-[#818cf8] dark:hover:bg-[#818cf8] dark:hover:text-[#0f172a] text-xs font-medium h-9 px-3 transition-colors duration-150">
+            <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+            Copy
+          </button>
+          <button id="share-btn" class="flex items-center gap-1.5 rounded-lg border border-[#10b981] text-[#10b981] hover:bg-[#10b981] hover:text-white dark:border-[#34d399] dark:text-[#34d399] dark:hover:bg-[#34d399] dark:hover:text-[#0f172a] text-xs font-medium h-9 px-3 transition-colors duration-150">
+            <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/></svg>
+            Share
+          </button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <section class="pb-16 sm:pb-20">
+    <div class="container-calc max-w-4xl mx-auto">
+      <div class="card p-6 sm:p-8 lg:p-10">
+        <article>
+          <div class="flex items-center gap-2 text-xs font-semibold text-[#6366f1] dark:text-[#818cf8] uppercase tracking-wider mb-3">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>
+            <span>Networking Guide</span>
+          </div>
+
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-[var(--color-ink)] dark:text-white tracking-tight leading-tight mb-4">How Quizzes Help in Mastering Subnetting</h2>
+
+          <p class="text-sm text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-8">Subnetting is one of the most challenging topics for networking students and certification candidates. The ability to quickly calculate network addresses, broadcast addresses, host ranges, and subnet masks is essential for passing exams like CCNA, CompTIA Network+, and AWS certification tests. Timed quizzes provide an effective way to develop this skill through active recall, repetition, and performance tracking. This guide explains how structured quiz practice can accelerate your subnetting mastery.</p>
+
+          <h3 class="text-lg sm:text-xl font-bold text-[var(--color-ink)] dark:text-white flex items-center gap-2 mb-3">
+            <span class="w-1.5 h-5 rounded-full bg-[#6366f1] shrink-0"></span>
+            Why Quizzes Are Effective for Subnetting
+          </h3>
+          <p class="text-sm sm:text-base text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-4">Active recall—the process of retrieving information from memory—is one of the most effective learning techniques. When you take a subnetting quiz, you force your brain to actively compute answers rather than passively reading explanations. This strengthens neural pathways and improves long-term retention. Each time you calculate a network address or determine the number of usable hosts, you reinforce the underlying binary math and shortcut techniques that make subnetting second nature.</p>
+
+          <p class="text-sm sm:text-base text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-6">The subnetting quiz on this page uses random question generation, ensuring you encounter a wide variety of subnet sizes and address ranges. Instead of memorizing specific answers, you build the ability to solve any subnetting problem on the spot. The timed format adds pressure that simulates real exam conditions, helping you develop the speed needed to complete certification tests within time limits. With configurable question counts—10, 20, or unlimited—you can tailor sessions to your study schedule and attention span.</p>
+
+          <h3 class="text-lg sm:text-xl font-bold text-[var(--color-ink)] dark:text-white flex items-center gap-2 mb-3">
+            <span class="w-1.5 h-5 rounded-full bg-[#6366f1] shrink-0"></span>
+            How to Use the Subnetting Quiz for Maximum Results
+          </h3>
+          <p class="text-sm sm:text-base text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-4">Start by selecting your preferred quiz length. Beginners should start with 10-question quizzes to build confidence without fatigue. More advanced users can challenge themselves with 20-question or unlimited sessions. Before starting, review the key subnetting formulas and magic numbers. Then begin the quiz and work through each question systematically. Type your answer and click Submit for immediate feedback. Correct answers reinforce your approach, while incorrect ones highlight areas needing more practice.</p>
+
+          <p class="text-sm sm:text-base text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-6">Use the Skip button when a question is taking too long—aiming for 30 seconds per question is a good benchmark. After the quiz ends, review the questions you missed and identify patterns. Are you struggling with certain prefix lengths like /19 or /22? Do you consistently misidentify broadcast addresses? Targeted practice on weak areas will improve your score faster than random practice. Set a goal of achieving 90% or higher on 20-question quizzes before moving on to the next topic.</p>
+
+          <h3 class="text-lg sm:text-xl font-bold text-[var(--color-ink)] dark:text-white flex items-center gap-2 mb-3">
+            <span class="w-1.5 h-5 rounded-full bg-[#6366f1] shrink-0"></span>
+            Building Long-Term Subnetting Fluency
+          </h3>
+          <p class="text-sm sm:text-base text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-4">Subnetting fluency comes from consistent, spaced practice over time. Research shows that distributing study sessions across multiple days produces better retention than cramming. Aim for one 20-question quiz per day rather than five quizzes in a single sitting. Over weeks, the mental arithmetic will become automatic—you will recognize network boundaries instantly and compute host counts without conscious effort. This fluency is invaluable not only for exams but also for real-world network design and troubleshooting.</p>
+
+          <p class="text-sm sm:text-base text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-4">The interactive quiz format also provides immediate feedback, which is critical for correcting mistakes before they become habits. When you see the correct answer after a wrong response, your brain registers the error and adjusts its mental model. Over hundreds of questions, this feedback loop progressively refines your subnetting intuition. Combined with the practice tool on this site, the quiz offers a complete learning system: practice mode for untimed learning and quiz mode for timed assessment.</p>
+
+          <p class="text-sm sm:text-base text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-6">Beyond certification exams, strong subnetting skills translate directly to cloud infrastructure design. When provisioning VPCs in AWS, designing Azure virtual networks, or planning GCP subnetworks, the same subnetting principles apply. The ability to mentally calculate CIDR blocks and host capacities allows you to design efficient network architectures without constantly referencing calculators. This is why top networking professionals make subnetting practice a lifelong habit—the investment in mastering this foundational skill pays dividends throughout your career.</p>
+        </article>
+      </div>
+
+      <hr class="my-10 border-[var(--color-hairline)] dark:border-[#27272A]" />
+
+      <div itemscope itemtype="https://schema.org/FAQPage">
+        <h2 class="text-xl sm:text-2xl font-bold text-[var(--color-ink)] dark:text-white mb-6">Frequently Asked Questions</h2>
+
+        <details class="card p-0 overflow-hidden mb-4 group" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+          <summary class="flex items-center justify-between px-5 sm:px-6 py-4 cursor-pointer text-base font-semibold text-[var(--color-ink)] dark:text-white hover:bg-[var(--color-canvas-soft)] dark:hover:bg-[#18181B] transition-colors list-none marker:hidden" itemprop="name">
+            <span>Is subnetting Layer 2 or 3?</span>
+            <svg class="w-4 h-4 shrink-0 text-[var(--color-body)] dark:text-[#A1A1AA] transition-transform duration-200 group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </summary>
+          <div itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
+            <p itemprop="text" class="px-5 sm:px-6 pb-4 text-sm text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed">Subnetting operates at Layer 3 (the Network Layer) of the OSI model. Layer 3 is responsible for logical addressing and routing, which is exactly what subnetting deals with—dividing IP address space into smaller networks. Layer 2 (the Data Link Layer) handles MAC addresses and switching within a single broadcast domain.</p>
+          </div>
+        </details>
+
+        <details class="card p-0 overflow-hidden mb-4 group" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+          <summary class="flex items-center justify-between px-5 sm:px-6 py-4 cursor-pointer text-base font-semibold text-[var(--color-ink)] dark:text-white hover:bg-[var(--color-canvas-soft)] dark:hover:bg-[#18181B] transition-colors list-none marker:hidden" itemprop="name">
+            <span>What is subnetting in networking?</span>
+            <svg class="w-4 h-4 shrink-0 text-[var(--color-body)] dark:text-[#A1A1AA] transition-transform duration-200 group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </summary>
+          <div itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
+            <p itemprop="text" class="px-5 sm:px-6 pb-4 text-sm text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed">Subnetting is the process of dividing a larger IP network into smaller, manageable subnetworks. It improves IP address utilization, enhances network performance by reducing broadcast traffic, and increases security by isolating traffic between subnets. Subnetting uses a subnet mask to distinguish the network portion of an IP address from the host portion.</p>
+          </div>
+        </details>
+
+        <details class="card p-0 overflow-hidden mb-4 group" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+          <summary class="flex items-center justify-between px-5 sm:px-6 py-4 cursor-pointer text-base font-semibold text-[var(--color-ink)] dark:text-white hover:bg-[var(--color-canvas-soft)] dark:hover:bg-[#18181B] transition-colors list-none marker:hidden" itemprop="name">
+            <span>Is 255.255.255.0 a subnet mask?</span>
+            <svg class="w-4 h-4 shrink-0 text-[var(--color-body)] dark:text-[#A1A1AA] transition-transform duration-200 group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </summary>
+          <div itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
+            <p itemprop="text" class="px-5 sm:px-6 pb-4 text-sm text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed">Yes, 255.255.255.0 is a subnet mask, also written as /24 in CIDR notation. It means the first 24 bits of the IP address represent the network portion and the last 8 bits represent the host portion. A /24 subnet provides 256 total IP addresses, with 254 usable host addresses (after reserving the network and broadcast addresses).</p>
+          </div>
+        </details>
+
+        <details class="card p-0 overflow-hidden mb-4 group" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+          <summary class="flex items-center justify-between px-5 sm:px-6 py-4 cursor-pointer text-base font-semibold text-[var(--color-ink)] dark:text-white hover:bg-[var(--color-canvas-soft)] dark:hover:bg-[#18181B] transition-colors list-none marker:hidden" itemprop="name">
+            <span>How many IPs are in a 22 subnet?</span>
+            <svg class="w-4 h-4 shrink-0 text-[var(--color-body)] dark:text-[#A1A1AA] transition-transform duration-200 group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </summary>
+          <div itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
+            <p itemprop="text" class="px-5 sm:px-6 pb-4 text-sm text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed">A /22 subnet has 1,024 total IP addresses. This is calculated as 2^(32-22) = 2^10 = 1,024. Of these, 1,022 are usable host addresses (subtracting the network address and broadcast address). A /22 subnet uses a subnet mask of 255.255.252.0. It is commonly used for medium-sized networks.</p>
+          </div>
+        </details>
+
+        <details class="card p-0 overflow-hidden mb-4 group" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+          <summary class="flex items-center justify-between px-5 sm:px-6 py-4 cursor-pointer text-base font-semibold text-[var(--color-ink)] dark:text-white hover:bg-[var(--color-canvas-soft)] dark:hover:bg-[#18181B] transition-colors list-none marker:hidden" itemprop="name">
+            <span>How Subnetting Works?</span>
+            <svg class="w-4 h-4 shrink-0 text-[var(--color-body)] dark:text-[#A1A1AA] transition-transform duration-200 group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </summary>
+          <div itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
+            <p itemprop="text" class="px-5 sm:px-6 pb-4 text-sm text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed">Subnetting works by borrowing bits from the host portion of an IP address to create additional network bits. The subnet mask determines how many bits are allocated to the network versus the host. Each time you borrow a bit, the number of usable hosts per subnet is halved but you double the number of subnets. The formula is: 2^(borrowed bits) = number of subnets, and 2^(remaining host bits) - 2 = usable hosts per subnet.</p>
+          </div>
+        </details>
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<script type="module">
+  import '../scripts/calculator.js';
+</script>

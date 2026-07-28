@@ -1,0 +1,83 @@
+---
+import Layout from '../layouts/Layout.astro';
+const title = 'CIDR Cheat Sheet - Quick Subnetting Reference Guide';
+const desc = 'Free online CIDR cheat sheet. Quick reference for private IP ranges, subnet masks, IP classes, multicast, loopback, and RFC standards.';
+const canonical = '/cidr-cheat-sheet';
+---
+<Layout title={title} description={desc} canonical={canonical}>
+
+  <main class="py-10 sm:py-14 min-h-[80vh]">
+    <div class="container-calc max-w-5xl">
+      <div class="mb-6">
+        <a href="/" class="text-xs text-[var(--color-link)] hover:underline flex items-center gap-1 mb-2">&larr; Back to Main Calculator</a>
+        <h1 class="text-2xl sm:text-3xl font-bold text-[var(--color-ink)] dark:text-white tracking-tight">CIDR & Subnetting Cheat Sheet</h1>
+        <p class="text-sm text-[var(--color-body)] dark:text-[#A1A1AA] mt-1">Essential networking tables, private ranges, and RFC references.</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-8">
+        <div class="card p-4">
+          <h2 class="text-xs font-mono font-semibold text-[var(--color-ink)] dark:text-white mb-3 uppercase">Private IPv4 Ranges (RFC 1918)</h2>
+          <div class="space-y-2 text-xs font-mono">
+            <div class="p-2 rounded bg-[var(--color-canvas-soft-2)] dark:bg-[#27272A] flex justify-between"><span>10.0.0.0/8</span><span class="text-[var(--color-mute)]">16.7M IPs</span></div>
+            <div class="p-2 rounded bg-[var(--color-canvas-soft-2)] dark:bg-[#27272A] flex justify-between"><span>172.16.0.0/12</span><span class="text-[var(--color-mute)]">1M IPs</span></div>
+            <div class="p-2 rounded bg-[var(--color-canvas-soft-2)] dark:bg-[#27272A] flex justify-between"><span>192.168.0.0/16</span><span class="text-[var(--color-mute)]">65.5K IPs</span></div>
+          </div>
+        </div>
+
+        <div class="card p-4">
+          <h2 class="text-xs font-mono font-semibold text-[var(--color-ink)] dark:text-white mb-3 uppercase">Special Addresses</h2>
+          <div class="space-y-2 text-xs font-mono">
+            <div class="p-2 rounded bg-[var(--color-canvas-soft-2)] dark:bg-[#27272A] flex justify-between"><span>127.0.0.0/8</span><span class="text-[var(--color-mute)]">Loopback</span></div>
+            <div class="p-2 rounded bg-[var(--color-canvas-soft-2)] dark:bg-[#27272A] flex justify-between"><span>169.254.0.0/16</span><span class="text-[var(--color-mute)]">APIPA</span></div>
+            <div class="p-2 rounded bg-[var(--color-canvas-soft-2)] dark:bg-[#27272A] flex justify-between"><span>224.0.0.0/4</span><span class="text-[var(--color-mute)]">Multicast</span></div>
+          </div>
+        </div>
+
+        <div class="card p-4">
+          <h2 class="text-xs font-mono font-semibold text-[var(--color-ink)] dark:text-white mb-3 uppercase">IP Classes</h2>
+          <div class="space-y-2 text-xs font-mono">
+            <div class="p-2 rounded bg-[var(--color-canvas-soft-2)] dark:bg-[#27272A] flex justify-between"><span>Class A</span><span class="text-[var(--color-mute)]">1.0.0.0 – 126.255.255.255</span></div>
+            <div class="p-2 rounded bg-[var(--color-canvas-soft-2)] dark:bg-[#27272A] flex justify-between"><span>Class B</span><span class="text-[var(--color-mute)]">128.0.0.0 – 191.255.255.255</span></div>
+            <div class="p-2 rounded bg-[var(--color-canvas-soft-2)] dark:bg-[#27272A] flex justify-between"><span>Class C</span><span class="text-[var(--color-mute)]">192.0.0.0 – 223.255.255.255</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card p-6 mb-8">
+        <h2 class="text-sm font-semibold text-[var(--color-ink)] dark:text-white mb-3">Filter Subnet Reference</h2>
+        <input id="mask-lookup-input" type="text" class="input-field h-10 text-sm font-mono mb-4" placeholder="Filter mask lookup table..." />
+        <div class="max-h-60 overflow-y-auto border border-[var(--color-hairline)] dark:border-[#27272A] rounded-md text-xs">
+          <table class="w-full text-left">
+            <thead>
+              <tr class="bg-[var(--color-canvas-soft)] dark:bg-[#18181B]">
+                <th class="p-2 font-mono font-semibold text-[var(--color-mute)]">CIDR</th>
+                <th class="p-2 font-mono font-semibold text-[var(--color-mute)]">Mask</th>
+                <th class="p-2 font-mono font-semibold text-[var(--color-mute)]">Usable Hosts</th>
+                <th class="p-2 font-mono font-semibold text-[var(--color-mute)] hidden sm:table-cell">Wildcard</th>
+              </tr>
+            </thead>
+            <tbody id="mask-lookup-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="space-y-6 text-[15px] leading-relaxed text-[var(--color-body)] dark:text-[#a0a0a0] max-w-3xl">
+        <div class="card p-6">
+          <h2 class="text-lg font-semibold text-[var(--color-ink)] dark:text-white mb-2">Private vs Public IP Ranges</h2>
+          <p>RFC 1918 reserves three blocks for private networks that are not routable on the public internet: 10.0.0.0/8 (the largest, used by enterprises), 172.16.0.0/12 (used by medium-sized networks), and 192.168.0.0/16 (common in home and small office routers). Devices in these ranges communicate internally and require NAT to reach the internet.</p>
+          <p class="mt-2">The loopback range 127.0.0.0/8 is reserved for local host communication (127.0.0.1 is localhost). APIPA addresses 169.254.0.0/16 are auto-assigned when DHCP fails. Multicast range 224.0.0.0/4 is used for one-to-many streaming and routing protocols.</p>
+        </div>
+
+        <div class="card p-6">
+          <h2 class="text-lg font-semibold text-[var(--color-ink)] dark:text-white mb-2">IP Address Classes Explained</h2>
+          <p>Classful addressing divided IPv4 into fixed-size blocks: Class A (1.0.0.0&#8211;126.255.255.255) with a /8 default mask for huge networks, Class B (128.0.0.0&#8211;191.255.255.255) with /16 for medium networks, and Class C (192.0.0.0&#8211;223.255.255.255) with /24 for small networks. CIDR replaced classful addressing in 1993, letting you use any prefix length regardless of the address range.</p>
+          <p class="mt-2">Despite being obsolete, understanding IP classes helps when reading older network documentation and configuring legacy access control lists.</p>
+        </div>
+      </div>
+    </div>
+  </main>
+</Layout>
+
+<script type="module">
+  import '../scripts/calculator.js';
+</script>

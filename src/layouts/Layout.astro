@@ -1,0 +1,463 @@
+---
+import '../styles/global.css';
+
+export interface Props {
+  title?: string;
+  description?: string;
+  canonical?: string;
+  ogImage?: string;
+}
+
+const { title, description, canonical, ogImage } = Astro.props;
+
+const siteTitle = title || 'CIDR Calculator — Free Online IP Subnet & Network Calculator Tool';
+const siteDesc = description || 'Free online CIDR calculator for IP subnetting, network address calculations, host ranges, and binary visualization. Supports IPv4, IPv6, VLSM, and supernetting.';
+const siteUrl = 'https://cidrcalculate.com';
+const pageUrl = canonical ? `${siteUrl}${canonical}` : siteUrl;
+const image = ogImage || `${siteUrl}/og-image.png`;
+const themeColor = '#0A0A0B';
+---
+
+<!doctype html>
+<html lang="en" class="">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/png" href="/favicon-96x96.png" sizes="96x96" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="shortcut icon" href="/favicon.ico" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta name="generator" content={Astro.generator} />
+    <meta name="theme-color" content={themeColor} />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="description" content={siteDesc} />
+    <meta name="keywords" content="cidr calculator, subnet calculator, IP calculator, network calculator, subnet mask, VLSM, supernet, IPv4, IPv6" />
+    <meta name="robots" content="index, follow" />
+    <link rel="alternate" hreflang="en" href={pageUrl} />
+
+    <style>
+      body{font-family:'Geist','Inter',system-ui,-apple-system,sans-serif;background-color:#FAFAFA;color:#0A0A0B;line-height:1.5;margin:0;transition:background-color .2s,color .2s}
+      .dark body,body.dark{background-color:#09090B;color:#FAFAFA}
+
+      .container-calc{max-width:1120px;margin-left:auto;margin-right:auto;padding-left:1.5rem;padding-right:1.5rem}
+      @media(max-width:640px){.container-calc{padding-left:1rem;padding-right:1rem}}
+      .card{background-color:#fff;border-radius:12px;box-shadow:0 0 0 1px rgba(0,0,0,.04),0 1px 2px rgba(0,0,0,.03);transition:box-shadow .15s ease,transform .15s ease}
+      .dark .card{background-color:#18181B;box-shadow:0 0 0 1px rgba(255,255,255,.06),0 1px 2px rgba(0,0,0,.2)}
+      .input-field{background-color:#fff;color:#0A0A0B;border:1px solid #E4E4E7;border-radius:8px;padding:0 14px;height:44px;font-size:16px;font-family:'Geist Mono',ui-monospace,SFMono-Regular,Menlo,Monaco,monospace;transition:border-color .15s,box-shadow .15s;width:100%}
+      .dark .input-field{background-color:#18181B;border-color:#27272A;color:#FAFAFA}
+      .input-field:focus{border-color:#2563EB;box-shadow:0 0 0 3px rgba(37,99,235,.1);outline:none}
+      .dark .input-field:focus{box-shadow:0 0 0 3px rgba(37,99,235,.2)}
+      .btn-primary{display:inline-flex;align-items:center;justify-content:center;gap:6px;background-color:#0A0A0B;color:#fff;font-size:13px;font-weight:500;line-height:20px;border-radius:8px;padding:0 16px;height:36px;border:none;cursor:pointer;transition:all .15s ease;white-space:nowrap}
+      .dark .btn-primary{background-color:#FAFAFA;color:#09090B}
+      .btn-ghost{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:transparent;color:#52525B;font-size:13px;font-weight:500;border-radius:8px;padding:0 12px;height:32px;border:none;cursor:pointer;transition:all .15s ease;white-space:nowrap}
+      .dark .btn-ghost{color:#A1A1AA}
+      .btn-sm{height:32px;padding:0 12px;font-size:12px}
+      .section-label{font-size:11px;font-weight:600;font-family:'Geist Mono',ui-monospace,SFMono-Regular,Menlo,Monaco,monospace;text-transform:uppercase;letter-spacing:.08em;color:#A1A1AA}
+      @keyframes fade-in-up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+      .animate-fade-in-up{animation:fade-in-up .4s cubic-bezier(.16,1,.3,1)}
+    </style>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;800&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+    <noscript>
+      <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;800&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+    </noscript>
+
+    <meta property="og:title" content={siteTitle} />
+    <meta property="og:description" content={siteDesc} />
+    <meta property="og:url" content={pageUrl} />
+    <meta property="og:image" content={image} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="CIDR Calculator - Free Online IP Subnet & Network Calculator Tool" />
+    <meta name="twitter:image:alt" content="CIDR Calculator - Free Online IP Subnet & Network Calculator Tool" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="CIDR Calculator" />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={siteTitle} />
+    <meta name="twitter:description" content={siteDesc} />
+    <meta name="twitter:image" content={image} />
+
+    <link rel="canonical" href={pageUrl} />
+
+    <script type="application/ld+json" set:html={JSON.stringify({
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      "name": "CIDR Calculator",
+      "url": siteUrl,
+      "description": siteDesc,
+      "applicationCategory": "NetworkApplication",
+      "operatingSystem": "All",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+    })} />
+
+
+
+    <title>{siteTitle}</title>
+
+    <script>
+      window.addEventListener('load', function() {
+        if (localStorage.getItem('cidr-cookie-consent') === 'accepted') {
+          var s = document.createElement('script');
+          s.async = true;
+          s.src = 'https://www.googletagmanager.com/gtag/js?id=G-W5PPJWFXF6';
+          document.head.appendChild(s);
+          window.dataLayer = window.dataLayer || [];
+          function gtag(){dataLayer.push(arguments);}
+          gtag('js', new Date());
+          gtag('config', 'G-W5PPJWFXF6');
+
+          (function(c,l,a,r,i,t,y){
+            c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+            t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+            y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+          })(window, document, "clarity", "script", "xqueq6szt0");
+        }
+      });
+    </script>
+  </head>
+  <body class="min-h-screen flex flex-col">
+    <!-- Navigation -->
+    <header id="main-header" class="sticky top-0 z-50 backdrop-blur-xl bg-white/80 dark:bg-[#09090B]/80 border-b border-transparent transition-all duration-300" role="banner">
+      <div class="container-calc flex items-center justify-between h-14">
+        <a href="/" class="flex items-center gap-2 no-underline group" aria-label="CIDR Calculator Home">
+          <div class="w-7 h-7 rounded-lg bg-[var(--color-ink)] dark:bg-white flex items-center justify-center text-white dark:text-[#09090B] font-bold text-xs group-hover:scale-105 transition-transform duration-150" aria-hidden="true">/</div>
+          <span class="font-semibold text-sm tracking-tight text-[var(--color-ink)] dark:text-white">CIDR Calc</span>
+        </a>
+
+        <nav class="hidden md:flex items-center gap-1" aria-label="Main navigation">
+          <div class="relative group">
+            <button class="flex items-center gap-1 px-3 py-1.5 text-[14px] font-medium text-[#6366f1] dark:text-[#818cf8] rounded-md hover:bg-[var(--color-canvas-soft-2)] dark:hover:bg-[#18181B] transition-colors cursor-pointer">
+              CIDR
+              <svg class="w-3.5 h-3.5 transition-transform duration-150 group-hover:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+            </button>
+            <div class="absolute top-full left-0 mt-1 w-48 bg-white dark:bg-[#18181B] rounded-xl shadow-lg shadow-black/5 dark:shadow-black/20 border border-[var(--color-hairline)] dark:border-[#27272A] py-1.5 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-150 pointer-events-none group-hover:pointer-events-auto" role="menu">
+              <a href="/" class="block px-3.5 py-2 text-[14px] text-[var(--color-body)] dark:text-[#A1A1AA] hover:bg-[var(--color-canvas-soft-2)] dark:hover:bg-[#27272A] border-l-2 border-transparent hover:border-[#6366f1] no-underline transition-all" role="menuitem">IPv4 Calculator</a>
+              <a href="/cidr-calculator" class="block px-3.5 py-2 text-[14px] text-[var(--color-body)] dark:text-[#A1A1AA] hover:bg-[var(--color-canvas-soft-2)] dark:hover:bg-[#27272A] border-l-2 border-transparent hover:border-[#6366f1] no-underline transition-all" role="menuitem">CIDR Calculator</a>
+              <a href="/cidr-chart" class="block px-3.5 py-2 text-[14px] text-[var(--color-body)] dark:text-[#A1A1AA] hover:bg-[var(--color-canvas-soft-2)] dark:hover:bg-[#27272A] border-l-2 border-transparent hover:border-[#6366f1] no-underline transition-all" role="menuitem">CIDR Chart</a>
+              <a href="/cidr-cheat-sheet" class="block px-3.5 py-2 text-[14px] text-[var(--color-body)] dark:text-[#A1A1AA] hover:bg-[var(--color-canvas-soft-2)] dark:hover:bg-[#27272A] border-l-2 border-transparent hover:border-[#6366f1] no-underline transition-all" role="menuitem">Cheat Sheet</a>
+              <hr class="mx-3 my-1 border-[var(--color-hairline)] dark:border-[#27272A]" />
+              <a href="/cidr-merge" class="block px-3.5 py-2 text-[14px] text-[var(--color-body)] dark:text-[#A1A1AA] hover:bg-[var(--color-canvas-soft-2)] dark:hover:bg-[#27272A] border-l-2 border-transparent hover:border-[#6366f1] no-underline transition-all" role="menuitem">CIDR Merge</a>
+              <a href="/supernet-calculator" class="block px-3.5 py-2 text-[14px] text-[var(--color-body)] dark:text-[#A1A1AA] hover:bg-[var(--color-canvas-soft-2)] dark:hover:bg-[#27272A] border-l-2 border-transparent hover:border-[#6366f1] no-underline transition-all" role="menuitem">Supernet</a>
+              <hr class="mx-3 my-1 border-[var(--color-hairline)] dark:border-[#27272A]" />
+              <a href="/bulk-cidr-calculator" class="block px-3.5 py-2 text-[14px] text-[var(--color-body)] dark:text-[#A1A1AA] hover:bg-[var(--color-canvas-soft-2)] dark:hover:bg-[#27272A] border-l-2 border-transparent hover:border-[#6366f1] no-underline transition-all" role="menuitem">Bulk Calculator</a>
+            </div>
+          </div>
+          <div class="relative group">
+            <button class="flex items-center gap-1 px-3 py-1.5 text-[14px] font-medium text-[#8b5cf6] dark:text-[#a78bfa] rounded-md hover:bg-[var(--color-canvas-soft-2)] dark:hover:bg-[#18181B] transition-colors cursor-pointer">
+              Subnet
+              <svg class="w-3.5 h-3.5 transition-transform duration-150 group-hover:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+            </button>
+            <div class="absolute top-full left-0 mt-1 w-48 bg-white dark:bg-[#18181B] rounded-xl shadow-lg shadow-black/5 dark:shadow-black/20 border border-[var(--color-hairline)] dark:border-[#27272A] py-1.5 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-150 pointer-events-none group-hover:pointer-events-auto" role="menu">
+              <a href="/subnet-calculator" class="block px-3.5 py-2 text-[14px] text-[var(--color-body)] dark:text-[#A1A1AA] hover:bg-[var(--color-canvas-soft-2)] dark:hover:bg-[#27272A] border-l-2 border-transparent hover:border-[#8b5cf6] no-underline transition-all" role="menuitem">Subnet Calculator</a>
+              <a href="/vlsm-calculator" class="block px-3.5 py-2 text-[14px] text-[var(--color-body)] dark:text-[#A1A1AA] hover:bg-[var(--color-canvas-soft-2)] dark:hover:bg-[#27272A] border-l-2 border-transparent hover:border-[#8b5cf6] no-underline transition-all" role="menuitem">VLSM Calculator</a>
+              <a href="/subnet-splitter" class="block px-3.5 py-2 text-[14px] text-[var(--color-body)] dark:text-[#A1A1AA] hover:bg-[var(--color-canvas-soft-2)] dark:hover:bg-[#27272A] border-l-2 border-transparent hover:border-[#8b5cf6] no-underline transition-all" role="menuitem">Subnet Splitter</a>
+              <hr class="mx-3 my-1 border-[var(--color-hairline)] dark:border-[#27272A]" />
+              <a href="/network-planner" class="block px-3.5 py-2 text-[14px] text-[var(--color-body)] dark:text-[#A1A1AA] hover:bg-[var(--color-canvas-soft-2)] dark:hover:bg-[#27272A] border-l-2 border-transparent hover:border-[#8b5cf6] no-underline transition-all" role="menuitem">Network Planner</a>
+              <a href="/acl-generator" class="block px-3.5 py-2 text-[14px] text-[var(--color-body)] dark:text-[#A1A1AA] hover:bg-[var(--color-canvas-soft-2)] dark:hover:bg-[#27272A] border-l-2 border-transparent hover:border-[#8b5cf6] no-underline transition-all" role="menuitem">ACL Generator</a>
+              <a href="/network-overlap-checker" class="block px-3.5 py-2 text-[14px] text-[var(--color-body)] dark:text-[#A1A1AA] hover:bg-[var(--color-canvas-soft-2)] dark:hover:bg-[#27272A] border-l-2 border-transparent hover:border-[#8b5cf6] no-underline transition-all" role="menuitem">Overlap Checker</a>
+            </div>
+          </div>
+          <div class="relative group">
+            <button class="flex items-center gap-1 px-3 py-1.5 text-[14px] font-medium text-[#06b6d4] dark:text-[#22d3ee] rounded-md hover:bg-[var(--color-canvas-soft-2)] dark:hover:bg-[#18181B] transition-colors cursor-pointer">
+              IP Tools
+              <svg class="w-3.5 h-3.5 transition-transform duration-150 group-hover:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+            </button>
+            <div class="absolute top-full left-0 mt-1 w-48 bg-white dark:bg-[#18181B] rounded-xl shadow-lg shadow-black/5 dark:shadow-black/20 border border-[var(--color-hairline)] dark:border-[#27272A] py-1.5 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-150 pointer-events-none group-hover:pointer-events-auto" role="menu">
+              <a href="/ipv6-calculator" class="block px-3.5 py-2 text-[14px] text-[var(--color-body)] dark:text-[#A1A1AA] hover:bg-[var(--color-canvas-soft-2)] dark:hover:bg-[#27272A] border-l-2 border-transparent hover:border-[#06b6d4] no-underline transition-all" role="menuitem">IPv6 Calculator</a>
+              <a href="/ipv4-to-ipv6-calculator" class="block px-3.5 py-2 text-[14px] text-[var(--color-body)] dark:text-[#A1A1AA] hover:bg-[var(--color-canvas-soft-2)] dark:hover:bg-[#27272A] border-l-2 border-transparent hover:border-[#06b6d4] no-underline transition-all" role="menuitem">IPv4 to IPv6</a>
+              <a href="/ip-range-calculator" class="block px-3.5 py-2 text-[14px] text-[var(--color-body)] dark:text-[#A1A1AA] hover:bg-[var(--color-canvas-soft-2)] dark:hover:bg-[#27272A] border-l-2 border-transparent hover:border-[#06b6d4] no-underline transition-all" role="menuitem">IP Range Calculator</a>
+              <a href="/default-gateway-calculator" class="block px-3.5 py-2 text-[14px] text-[var(--color-body)] dark:text-[#A1A1AA] hover:bg-[var(--color-canvas-soft-2)] dark:hover:bg-[#27272A] border-l-2 border-transparent hover:border-[#06b6d4] no-underline transition-all" role="menuitem">Default Gateway</a>
+              <a href="/ip-class-checker" class="block px-3.5 py-2 text-[14px] text-[var(--color-body)] dark:text-[#A1A1AA] hover:bg-[var(--color-canvas-soft-2)] dark:hover:bg-[#27272A] border-l-2 border-transparent hover:border-[#06b6d4] no-underline transition-all" role="menuitem">IP Class Checker</a>
+              <hr class="mx-3 my-1 border-[var(--color-hairline)] dark:border-[#27272A]" />
+              <a href="/wildcard-mask-calculator" class="block px-3.5 py-2 text-[14px] text-[var(--color-body)] dark:text-[#A1A1AA] hover:bg-[var(--color-canvas-soft-2)] dark:hover:bg-[#27272A] border-l-2 border-transparent hover:border-[#06b6d4] no-underline transition-all" role="menuitem">Wildcard Mask</a>
+              <a href="/binary-ip-calculator" class="block px-3.5 py-2 text-[14px] text-[var(--color-body)] dark:text-[#A1A1AA] hover:bg-[var(--color-canvas-soft-2)] dark:hover:bg-[#27272A] border-l-2 border-transparent hover:border-[#06b6d4] no-underline transition-all" role="menuitem">Binary IP</a>
+            </div>
+          </div>
+          <div class="relative group">
+            <button class="flex items-center gap-1 px-3 py-1.5 text-[14px] font-medium text-[#f59e0b] dark:text-[#fbbf24] rounded-md hover:bg-[var(--color-canvas-soft-2)] dark:hover:bg-[#18181B] transition-colors cursor-pointer">
+              Cloud
+              <svg class="w-3.5 h-3.5 transition-transform duration-150 group-hover:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+            </button>
+            <div class="absolute top-full left-0 mt-1 w-48 bg-white dark:bg-[#18181B] rounded-xl shadow-lg shadow-black/5 dark:shadow-black/20 border border-[var(--color-hairline)] dark:border-[#27272A] py-1.5 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-150 pointer-events-none group-hover:pointer-events-auto" role="menu">
+              <a href="/aws-subnet-calculator" class="block px-3.5 py-2 text-[14px] text-[var(--color-body)] dark:text-[#A1A1AA] hover:bg-[var(--color-canvas-soft-2)] dark:hover:bg-[#27272A] border-l-2 border-transparent hover:border-[#f59e0b] no-underline transition-all" role="menuitem">AWS Subnet</a>
+              <a href="/azure-subnet-calculator" class="block px-3.5 py-2 text-[14px] text-[var(--color-body)] dark:text-[#A1A1AA] hover:bg-[var(--color-canvas-soft-2)] dark:hover:bg-[#27272A] border-l-2 border-transparent hover:border-[#f59e0b] no-underline transition-all" role="menuitem">Azure Subnet</a>
+              <a href="/gcp-subnet-calculator" class="block px-3.5 py-2 text-[14px] text-[var(--color-body)] dark:text-[#A1A1AA] hover:bg-[var(--color-canvas-soft-2)] dark:hover:bg-[#27272A] border-l-2 border-transparent hover:border-[#f59e0b] no-underline transition-all" role="menuitem">GCP Subnet</a>
+              <hr class="mx-3 my-1 border-[var(--color-hairline)] dark:border-[#27272A]" />
+              <a href="/cidr-to-terraform" class="block px-3.5 py-2 text-[14px] text-[var(--color-body)] dark:text-[#A1A1AA] hover:bg-[var(--color-canvas-soft-2)] dark:hover:bg-[#27272A] border-l-2 border-transparent hover:border-[#f59e0b] no-underline transition-all" role="menuitem">Terraform Generator</a>
+            </div>
+          </div>
+          <div class="relative group">
+            <button class="flex items-center gap-1 px-3 py-1.5 text-[14px] font-medium text-[#10b981] dark:text-[#34d399] rounded-md hover:bg-[var(--color-canvas-soft-2)] dark:hover:bg-[#18181B] transition-colors cursor-pointer">
+              Learn
+              <svg class="w-3.5 h-3.5 transition-transform duration-150 group-hover:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+            </button>
+            <div class="absolute top-full left-0 mt-1 w-52 bg-white dark:bg-[#18181B] rounded-xl shadow-lg shadow-black/5 dark:shadow-black/20 border border-[var(--color-hairline)] dark:border-[#27272A] py-1.5 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-150 pointer-events-none group-hover:pointer-events-auto" role="menu">
+              <a href="/subnetting-practice" class="block px-3.5 py-2 text-[14px] text-[var(--color-body)] dark:text-[#A1A1AA] hover:bg-[var(--color-canvas-soft-2)] dark:hover:bg-[#27272A] border-l-2 border-transparent hover:border-[#10b981] no-underline transition-all" role="menuitem">Subnetting Practice</a>
+              <a href="/subnetting-quiz" class="block px-3.5 py-2 text-[14px] text-[var(--color-body)] dark:text-[#A1A1AA] hover:bg-[var(--color-canvas-soft-2)] dark:hover:bg-[#27272A] border-l-2 border-transparent hover:border-[#10b981] no-underline transition-all" role="menuitem">Subnetting Quiz</a>
+              <a href="/networking-interview-questions" class="block px-3.5 py-2 text-[14px] text-[var(--color-body)] dark:text-[#A1A1AA] hover:bg-[var(--color-canvas-soft-2)] dark:hover:bg-[#27272A] border-l-2 border-transparent hover:border-[#10b981] no-underline transition-all" role="menuitem">Interview Questions</a>
+            </div>
+          </div>
+          <a href="/api/calculate" class="px-3 py-1.5 text-[14px] font-medium text-[#f43f5e] dark:text-[#fb7185] rounded-md hover:bg-[var(--color-canvas-soft-2)] dark:hover:bg-[#18181B] transition-colors no-underline">API</a>
+        </nav>
+
+        <div class="flex items-center gap-1.5">
+          <button id="theme-toggle" class="w-8 h-8 rounded-md border border-[var(--color-hairline)] dark:border-[#27272A] flex items-center justify-center text-[var(--color-body)] dark:text-[#A1A1AA] hover:bg-[var(--color-canvas-soft-2)] dark:hover:bg-[#18181B] transition-colors cursor-pointer" aria-label="Toggle theme">
+            <svg class="w-3.5 h-3.5 block dark:hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+            <svg class="w-3.5 h-3.5 hidden dark:block" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+          </button>
+          <button id="mobile-menu-btn" class="md:hidden w-8 h-8 rounded-md border border-[var(--color-hairline)] dark:border-[#27272A] flex items-center justify-center text-[var(--color-body)] dark:text-[#A1A1AA] cursor-pointer" aria-label="Toggle menu">
+            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Mobile menu -->
+    <div id="mobile-menu" class="fixed inset-0 z-40 bg-white/95 dark:bg-[#09090B]/95 backdrop-blur-sm hidden md:hidden overflow-y-auto" role="navigation" aria-label="Mobile navigation">
+      <div class="flex flex-col items-center min-h-full py-16 px-6">
+        <div class="w-full max-w-xs space-y-6">
+          <div>
+            <div class="section-label text-center mb-3">CIDR Tools</div>
+            <div class="flex flex-col items-center gap-2">
+              <a href="/" class="text-base font-medium no-underline text-[var(--color-ink)] dark:text-white" onclick="document.getElementById('mobile-menu').classList.add('hidden')">IPv4 Calculator</a>
+              <a href="/cidr-calculator" class="text-base font-medium no-underline text-[var(--color-ink)] dark:text-white" onclick="document.getElementById('mobile-menu').classList.add('hidden')">CIDR Calculator</a>
+              <a href="/cidr-chart" class="text-base font-medium no-underline text-[var(--color-ink)] dark:text-white" onclick="document.getElementById('mobile-menu').classList.add('hidden')">CIDR Chart</a>
+              <a href="/cidr-cheat-sheet" class="text-base font-medium no-underline text-[var(--color-ink)] dark:text-white" onclick="document.getElementById('mobile-menu').classList.add('hidden')">Cheat Sheet</a>
+              <a href="/cidr-merge" class="text-base font-medium no-underline text-[var(--color-ink)] dark:text-white" onclick="document.getElementById('mobile-menu').classList.add('hidden')">CIDR Merge</a>
+              <a href="/supernet-calculator" class="text-base font-medium no-underline text-[var(--color-ink)] dark:text-white" onclick="document.getElementById('mobile-menu').classList.add('hidden')">Supernet</a>
+              <a href="/bulk-cidr-calculator" class="text-base font-medium no-underline text-[var(--color-ink)] dark:text-white" onclick="document.getElementById('mobile-menu').classList.add('hidden')">Bulk Calculator</a>
+            </div>
+          </div>
+          <hr class="border-[var(--color-hairline)] dark:border-[#27272A]" />
+          <div>
+            <div class="section-label text-center mb-3">Subnet Tools</div>
+            <div class="flex flex-col items-center gap-2">
+              <a href="/subnet-calculator" class="text-base font-medium no-underline text-[var(--color-ink)] dark:text-white" onclick="document.getElementById('mobile-menu').classList.add('hidden')">Subnet Calculator</a>
+              <a href="/vlsm-calculator" class="text-base font-medium no-underline text-[var(--color-ink)] dark:text-white" onclick="document.getElementById('mobile-menu').classList.add('hidden')">VLSM Calculator</a>
+              <a href="/subnet-splitter" class="text-base font-medium no-underline text-[var(--color-ink)] dark:text-white" onclick="document.getElementById('mobile-menu').classList.add('hidden')">Subnet Splitter</a>
+              <a href="/network-planner" class="text-base font-medium no-underline text-[var(--color-ink)] dark:text-white" onclick="document.getElementById('mobile-menu').classList.add('hidden')">Network Planner</a>
+              <a href="/acl-generator" class="text-base font-medium no-underline text-[var(--color-ink)] dark:text-white" onclick="document.getElementById('mobile-menu').classList.add('hidden')">ACL Generator</a>
+              <a href="/network-overlap-checker" class="text-base font-medium no-underline text-[var(--color-ink)] dark:text-white" onclick="document.getElementById('mobile-menu').classList.add('hidden')">Overlap Checker</a>
+            </div>
+          </div>
+          <hr class="border-[var(--color-hairline)] dark:border-[#27272A]" />
+          <div>
+            <div class="section-label text-center mb-3">IP Tools</div>
+            <div class="flex flex-col items-center gap-2">
+              <a href="/ipv6-calculator" class="text-base font-medium no-underline text-[var(--color-ink)] dark:text-white" onclick="document.getElementById('mobile-menu').classList.add('hidden')">IPv6 Calculator</a>
+              <a href="/ipv4-to-ipv6-calculator" class="text-base font-medium no-underline text-[var(--color-ink)] dark:text-white" onclick="document.getElementById('mobile-menu').classList.add('hidden')">IPv4 to IPv6</a>
+              <a href="/ip-range-calculator" class="text-base font-medium no-underline text-[var(--color-ink)] dark:text-white" onclick="document.getElementById('mobile-menu').classList.add('hidden')">IP Range Calculator</a>
+              <a href="/default-gateway-calculator" class="text-base font-medium no-underline text-[var(--color-ink)] dark:text-white" onclick="document.getElementById('mobile-menu').classList.add('hidden')">Default Gateway</a>
+              <a href="/ip-class-checker" class="text-base font-medium no-underline text-[var(--color-ink)] dark:text-white" onclick="document.getElementById('mobile-menu').classList.add('hidden')">IP Class Checker</a>
+              <a href="/wildcard-mask-calculator" class="text-base font-medium no-underline text-[var(--color-ink)] dark:text-white" onclick="document.getElementById('mobile-menu').classList.add('hidden')">Wildcard Mask</a>
+              <a href="/binary-ip-calculator" class="text-base font-medium no-underline text-[var(--color-ink)] dark:text-white" onclick="document.getElementById('mobile-menu').classList.add('hidden')">Binary IP</a>
+            </div>
+          </div>
+          <hr class="border-[var(--color-hairline)] dark:border-[#27272A]" />
+          <div>
+            <div class="section-label text-center mb-3">Cloud</div>
+            <div class="flex flex-col items-center gap-2">
+              <a href="/aws-subnet-calculator" class="text-base font-medium no-underline text-[var(--color-ink)] dark:text-white" onclick="document.getElementById('mobile-menu').classList.add('hidden')">AWS Subnet</a>
+              <a href="/azure-subnet-calculator" class="text-base font-medium no-underline text-[var(--color-ink)] dark:text-white" onclick="document.getElementById('mobile-menu').classList.add('hidden')">Azure Subnet</a>
+              <a href="/gcp-subnet-calculator" class="text-base font-medium no-underline text-[var(--color-ink)] dark:text-white" onclick="document.getElementById('mobile-menu').classList.add('hidden')">GCP Subnet</a>
+              <a href="/cidr-to-terraform" class="text-base font-medium no-underline text-[var(--color-ink)] dark:text-white" onclick="document.getElementById('mobile-menu').classList.add('hidden')">Terraform Generator</a>
+            </div>
+          </div>
+          <hr class="border-[var(--color-hairline)] dark:border-[#27272A]" />
+          <div>
+            <div class="section-label text-center mb-3">Learn & Practice</div>
+            <div class="flex flex-col items-center gap-2">
+              <a href="/subnetting-practice" class="text-base font-medium no-underline text-[var(--color-ink)] dark:text-white" onclick="document.getElementById('mobile-menu').classList.add('hidden')">Subnetting Practice</a>
+              <a href="/subnetting-quiz" class="text-base font-medium no-underline text-[var(--color-ink)] dark:text-white" onclick="document.getElementById('mobile-menu').classList.add('hidden')">Subnetting Quiz</a>
+              <a href="/networking-interview-questions" class="text-base font-medium no-underline text-[var(--color-ink)] dark:text-white" onclick="document.getElementById('mobile-menu').classList.add('hidden')">Interview Questions</a>
+            </div>
+          </div>
+          <hr class="border-[var(--color-hairline)] dark:border-[#27272A]" />
+          <div>
+            <div class="flex flex-col items-center gap-2">
+              <a href="/api/calculate" class="text-base font-medium no-underline text-[var(--color-ink)] dark:text-white" onclick="document.getElementById('mobile-menu').classList.add('hidden')">API</a>
+            </div>
+          </div>
+          <hr class="border-[var(--color-hairline)] dark:border-[#27272A]" />
+          <div>
+            <div class="flex flex-col items-center gap-2">
+              <a href="/about" class="text-sm text-[var(--color-body)] dark:text-[#A1A1AA] no-underline" onclick="document.getElementById('mobile-menu').classList.add('hidden')">About</a>
+              <a href="/contact" class="text-sm text-[var(--color-body)] dark:text-[#A1A1AA] no-underline" onclick="document.getElementById('mobile-menu').classList.add('hidden')">Contact</a>
+              <a href="/terms" class="text-sm text-[var(--color-body)] dark:text-[#A1A1AA] no-underline" onclick="document.getElementById('mobile-menu').classList.add('hidden')">Terms</a>
+              <a href="/privacy-policy" class="text-sm text-[var(--color-body)] dark:text-[#A1A1AA] no-underline" onclick="document.getElementById('mobile-menu').classList.add('hidden')">Privacy</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Cookie Consent Banner -->
+    <div id="cookie-banner" class="fixed bottom-0 left-0 right-0 z-50 bg-white dark:bg-[#18181B] border-t border-[var(--color-hairline)] dark:border-[#27272A] shadow-lg translate-y-full transition-transform duration-300" role="dialog" aria-label="Cookie consent">
+      <div class="container-calc py-4 sm:py-3">
+        <div class="flex flex-col sm:flex-row items-start sm:items-center gap-3 sm:gap-4">
+          <p class="text-sm text-[var(--color-body)] dark:text-[#A1A1AA] flex-1 m-0">
+            This site uses cookies from Google to deliver and enhance the quality of its services and to analyze traffic.
+            <a href="/privacy-policy" class="underline hover:text-[var(--color-ink)] dark:hover:text-white">Learn more</a>.
+          </p>
+          <div class="flex items-center gap-2 shrink-0">
+            <button id="cookie-reject" class="btn-ghost text-sm cursor-pointer">Reject all</button>
+            <button id="cookie-accept" class="btn-primary text-sm cursor-pointer">Accept all</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <slot />
+
+    <!-- Footer -->
+    <footer class="py-10 border-t border-[var(--color-hairline)] dark:border-[#27272A]" role="contentinfo">
+      <div class="container-calc">
+        <div class="grid grid-cols-2 md:grid-cols-5 gap-6 mb-8">
+          <div class="col-span-2 md:col-span-1">
+            <div class="flex items-center gap-2 mb-2">
+              <div class="w-7 h-7 rounded-lg bg-[var(--color-ink)] dark:bg-white flex items-center justify-center text-white dark:text-[#09090B] font-bold text-xs" aria-hidden="true">/</div>
+              <span class="font-semibold text-sm text-[var(--color-ink)] dark:text-white">CIDR Calc</span>
+            </div>
+            <p class="text-xs text-[var(--color-mute)] leading-relaxed">The best networking calculator on the internet. Free, fast, and works offline.</p>
+          </div>
+          <div>
+            <h4 class="text-xs font-semibold text-[var(--color-ink)] dark:text-white mb-2 uppercase tracking-wider">Calculators</h4>
+            <ul class="space-y-1.5 text-xs">
+              <li><a href="/" class="text-[var(--color-body)] dark:text-[#A1A1AA] hover:text-[var(--color-ink)] dark:hover:text-white no-underline transition-colors">IPv4 Calculator</a></li>
+              <li><a href="/ipv6-calculator" class="text-[var(--color-body)] dark:text-[#A1A1AA] hover:text-[var(--color-ink)] dark:hover:text-white no-underline transition-colors">IPv6 Calculator</a></li>
+              <li><a href="/vlsm-calculator" class="text-[var(--color-body)] dark:text-[#A1A1AA] hover:text-[var(--color-ink)] dark:hover:text-white no-underline transition-colors">VLSM Calculator</a></li>
+              <li><a href="/supernet-calculator" class="text-[var(--color-body)] dark:text-[#A1A1AA] hover:text-[var(--color-ink)] dark:hover:text-white no-underline transition-colors">Supernet Calculator</a></li>
+            </ul>
+          </div>
+          <div>
+            <h4 class="text-xs font-semibold text-[var(--color-ink)] dark:text-white mb-2 uppercase tracking-wider">Tools</h4>
+            <ul class="space-y-1.5 text-xs">
+              <li><a href="/subnet-splitter" class="text-[var(--color-body)] dark:text-[#A1A1AA] hover:text-[var(--color-ink)] dark:hover:text-white no-underline transition-colors">Subnet Splitter</a></li>
+              <li><a href="/cidr-merge" class="text-[var(--color-body)] dark:text-[#A1A1AA] hover:text-[var(--color-ink)] dark:hover:text-white no-underline transition-colors">CIDR Merge</a></li>
+              <li><a href="/wildcard-mask-calculator" class="text-[var(--color-body)] dark:text-[#A1A1AA] hover:text-[var(--color-ink)] dark:hover:text-white no-underline transition-colors">Wildcard Mask</a></li>
+              <li><a href="/binary-ip-calculator" class="text-[var(--color-body)] dark:text-[#A1A1AA] hover:text-[var(--color-ink)] dark:hover:text-white no-underline transition-colors">Binary IP</a></li>
+            </ul>
+          </div>
+          <div>
+            <h4 class="text-xs font-semibold text-[var(--color-ink)] dark:text-white mb-2 uppercase tracking-wider">Cloud</h4>
+            <ul class="space-y-1.5 text-xs">
+              <li><a href="/aws-subnet-calculator" class="text-[var(--color-body)] dark:text-[#A1A1AA] hover:text-[var(--color-ink)] dark:hover:text-white no-underline transition-colors">AWS Subnet</a></li>
+              <li><a href="/azure-subnet-calculator" class="text-[var(--color-body)] dark:text-[#A1A1AA] hover:text-[var(--color-ink)] dark:hover:text-white no-underline transition-colors">Azure Subnet</a></li>
+              <li><a href="/gcp-subnet-calculator" class="text-[var(--color-body)] dark:text-[#A1A1AA] hover:text-[var(--color-ink)] dark:hover:text-white no-underline transition-colors">GCP Subnet</a></li>
+              <li><a href="/network-planner" class="text-[var(--color-body)] dark:text-[#A1A1AA] hover:text-[var(--color-ink)] dark:hover:text-white no-underline transition-colors">Network Planner</a></li>
+            </ul>
+          </div>
+          <div>
+            <h4 class="text-xs font-semibold text-[var(--color-ink)] dark:text-white mb-2 uppercase tracking-wider">Company</h4>
+            <ul class="space-y-1.5 text-xs">
+              <li><a href="/about" class="text-[var(--color-body)] dark:text-[#A1A1AA] hover:text-[var(--color-ink)] dark:hover:text-white no-underline transition-colors">About</a></li>
+              <li><a href="/contact" class="text-[var(--color-body)] dark:text-[#A1A1AA] hover:text-[var(--color-ink)] dark:hover:text-white no-underline transition-colors">Contact</a></li>
+              <li><a href="/privacy-policy" class="text-[var(--color-body)] dark:text-[#A1A1AA] hover:text-[var(--color-ink)] dark:hover:text-white no-underline transition-colors">Privacy</a></li>
+              <li><a href="/terms" class="text-[var(--color-body)] dark:text-[#A1A1AA] hover:text-[var(--color-ink)] dark:hover:text-white no-underline transition-colors">Terms</a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="pt-6 border-t border-[var(--color-hairline)] dark:border-[#27272A] flex flex-col sm:flex-row items-center justify-between gap-3">
+          <div class="flex items-center gap-2 text-xs text-[var(--color-body)] dark:text-[#A1A1AA]">
+            <span class="font-semibold text-[var(--color-ink)] dark:text-white">CIDR Calculator</span>
+            <span aria-hidden="true">&middot;</span>
+            <span>&copy; <span id="current-year"></span></span>
+          </div>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>
+
+<script>
+  (function() {
+    var THEME_KEY = 'cidr-calculator-theme';
+
+    function getTheme() {
+      try { return localStorage.getItem(THEME_KEY) || 'system'; } catch(e) { return 'system'; }
+    }
+
+    function applyTheme(theme) {
+      var isDark = theme === 'dark' || (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+      document.documentElement.classList.toggle('dark', !!isDark);
+    }
+
+    function setTheme(theme) {
+      try { localStorage.setItem(THEME_KEY, theme); } catch(e) {}
+      applyTheme(theme);
+    }
+
+    // Initial theme
+    try {
+      applyTheme(getTheme());
+    } catch(e) {}
+
+    // Listen for system theme changes
+    var mq = window.matchMedia('(prefers-color-scheme: dark)');
+    mq.addEventListener('change', function() {
+      if (getTheme() === 'system') applyTheme('system');
+    });
+
+    var header = document.getElementById('main-header');
+    if (header) {
+      window.addEventListener('scroll', function() {
+        header.classList.toggle('nav-scrolled', window.scrollY > 10);
+      }, { passive: true });
+    }
+
+    var menuBtn = document.getElementById('mobile-menu-btn');
+    var mobileMenu = document.getElementById('mobile-menu');
+    if (menuBtn && mobileMenu) {
+      menuBtn.addEventListener('click', function() {
+        mobileMenu.classList.toggle('hidden');
+      });
+    }
+
+    // Theme toggle cycling: light → dark → system → light
+    var themeBtn = document.getElementById('theme-toggle');
+    if (themeBtn) {
+      themeBtn.addEventListener('click', function() {
+        var current = getTheme();
+        var next = current === 'light' ? 'dark' : current === 'dark' ? 'system' : 'light';
+        setTheme(next);
+      });
+    }
+
+    var yearSpan = document.getElementById('current-year');
+    if (yearSpan) yearSpan.textContent = new Date().getFullYear();
+
+    // Cookie consent
+    var COOKIE_KEY = 'cidr-cookie-consent';
+    var banner = document.getElementById('cookie-banner');
+    var consent = localStorage.getItem(COOKIE_KEY);
+    if (!consent && banner) {
+      setTimeout(function() { banner.classList.remove('translate-y-full'); }, 500);
+    }
+    function setConsent(value) {
+      try { localStorage.setItem(COOKIE_KEY, value); } catch(e) {}
+      if (banner) banner.classList.add('translate-y-full');
+      if (value === 'accepted') location.reload();
+    }
+    var acceptBtn = document.getElementById('cookie-accept');
+    var rejectBtn = document.getElementById('cookie-reject');
+    if (acceptBtn) acceptBtn.addEventListener('click', function() { setConsent('accepted'); });
+    if (rejectBtn) rejectBtn.addEventListener('click', function() { setConsent('rejected'); });
+
+    var path = location.pathname;
+    document.querySelectorAll('nav a, #mobile-menu a').forEach(function(a) {
+      if (a.getAttribute('href') === path) {
+        a.classList.add('bg-[var(--color-canvas-soft-2)]', 'dark:bg-[#27272A]', 'text-[var(--color-ink)]', 'dark:text-white');
+        a.classList.remove('text-[var(--color-body)]', 'dark:text-[#A1A1AA]');
+      }
+    });
+  })();
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function() {
+      navigator.serviceWorker.register('/sw.js').catch(function() {});
+    });
+  }
+</script>

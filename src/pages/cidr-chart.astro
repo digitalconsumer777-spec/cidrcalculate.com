@@ -1,0 +1,53 @@
+---
+import Layout from '../layouts/Layout.astro';
+const title = 'CIDR Chart - Complete Subnet Mask & Host Table (/0 to /32)';
+const desc = 'Free online CIDR chart. Comprehensive subnet mask lookup table from /0 to /32 with usable hosts, total IP addresses, wildcard masks, and netmasks.';
+const canonical = '/cidr-chart';
+---
+<Layout title={title} description={desc} canonical={canonical}>
+
+  <main class="py-10 sm:py-14 min-h-[80vh]">
+    <div class="container-calc max-w-5xl">
+      <div class="mb-6">
+        <a href="/" class="text-xs text-[var(--color-link)] hover:underline flex items-center gap-1 mb-2">&larr; Back to Main Calculator</a>
+        <h1 class="text-2xl sm:text-3xl font-bold text-[var(--color-ink)] dark:text-white tracking-tight">CIDR Subnet Chart</h1>
+        <p class="text-sm text-[var(--color-body)] dark:text-[#A1A1AA] mt-1">Complete IPv4 subnet reference table from /0 to /32.</p>
+      </div>
+
+      <div class="card p-6 mb-8">
+        <input id="mask-lookup-input" type="text" class="input-field h-10 text-sm font-mono mb-4" placeholder="Filter chart by prefix, mask, or host count..." />
+        <div class="max-h-[600px] overflow-y-auto border border-[var(--color-hairline)] dark:border-[#27272A] rounded-md text-xs">
+          <table class="w-full text-left">
+            <thead class="sticky top-0 bg-[var(--color-canvas-soft)] dark:bg-[#18181B] border-b border-[var(--color-hairline)] dark:border-[#27272A]">
+              <tr>
+                <th class="p-2.5 font-mono font-semibold text-[var(--color-mute)]">CIDR</th>
+                <th class="p-2.5 font-mono font-semibold text-[var(--color-mute)]">Subnet Mask</th>
+                <th class="p-2.5 font-mono font-semibold text-[var(--color-mute)]">Usable Hosts</th>
+                <th class="p-2.5 font-mono font-semibold text-[var(--color-mute)] hidden sm:table-cell">Wildcard Mask</th>
+              </tr>
+            </thead>
+            <tbody id="mask-lookup-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="space-y-6 text-[15px] leading-relaxed text-[var(--color-body)] dark:text-[#a0a0a0] max-w-3xl">
+        <div class="card p-6">
+          <h2 class="text-lg font-semibold text-[var(--color-ink)] dark:text-white mb-2">How to Read This CIDR Chart</h2>
+          <p>Each row shows a CIDR prefix length from /0 (the entire IPv4 space) to /32 (a single host). The subnet mask column shows the dotted-decimal equivalent, usable hosts subtracts the network and broadcast addresses, and the wildcard mask is the bitwise inverse used in ACLs and routing protocols like OSPF.</p>
+          <p class="mt-2">Common prefixes in practice: /24 is the standard for most local networks (254 hosts), /16 for large organisations (65,534 hosts), and /30 or /29 for point-to-point links between routers (2 or 6 usable addresses).</p>
+        </div>
+
+        <div class="card p-6">
+          <h2 class="text-lg font-semibold text-[var(--color-ink)] dark:text-white mb-2">Choosing the Right Prefix</h2>
+          <p>The /24 subnet is the most widely used in office and home networks because it provides 254 usable host addresses&#8212;enough for most LANs while keeping broadcast domains manageable. For cloud VPCs, AWS and Azure default to /16 for the VPC and /24 for subnets. Point-to-point links between routers typically use /30 (2 usable IPs) or /31 (2 usable IPs, no broadcast) when supported.</p>
+          <p class="mt-2">For data centre designs with many VLANs, you might split a /24 into four /26 subnets (62 hosts each) or two /25 subnets (126 hosts each) depending on your rack density.</p>
+        </div>
+      </div>
+    </div>
+  </main>
+</Layout>
+
+<script type="module">
+  import '../scripts/calculator.js';
+</script>

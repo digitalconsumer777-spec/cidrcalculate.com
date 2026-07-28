@@ -1,0 +1,174 @@
+---
+import Layout from '../layouts/Layout.astro';
+const title = 'Binary IP Calculator - Convert IP Address & Subnet Mask to Binary';
+const desc = 'Free online binary IP calculator. Convert IPv4 addresses and subnet masks to 32-bit binary notation with interactive bit manipulation.';
+const canonical = '/binary-ip-calculator';
+---
+<Layout title={title} description={desc} canonical={canonical}>
+  <script type="application/ld+json" set:html={JSON.stringify({
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [{
+      "@type": "Question",
+      "name": "What is binary IP?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Binary IP is the representation of an IP address in base-2 binary format instead of the familiar dotted decimal notation. Since computers and network devices operate using binary, every IP address is ultimately stored and processed as a 32-bit binary number. For example, 192.168.1.1 in decimal becomes 11000000.10101000.00000001.00000001 in binary. Understanding binary IP is essential for subnetting, routing, and troubleshooting network problems at the packet level." }
+    }, {
+      "@type": "Question",
+      "name": "What is 192.168 in binary?",
+      "acceptedAnswer": { "@type": "Answer", "text": "192.168 in binary is 11000000.10101000. 192 converts to 11000000 (128+64), and 168 converts to 10101000 (128+32+8). Together, the first two octets of a 192.168.x.x address in binary are 11000000.10101000. This binary pattern identifies it as a Class C private address under RFC 1918, and the leading 110 bits confirm its Class C classification." }
+    }, {
+      "@type": "Question",
+      "name": "What is the /24 subnet mask in binary?",
+      "acceptedAnswer": { "@type": "Answer", "text": "A /24 subnet mask in binary is 11111111.11111111.11111111.00000000. In decimal, this is 255.255.255.0. The first 24 bits are all 1s, representing the network portion, and the last 8 bits are all 0s, representing the host portion. This binary structure means there are 2^8 - 2 = 254 usable host addresses in a /24 subnet." }
+    }, {
+      "@type": "Question",
+      "name": "What is 192.168.1.1 in binary?",
+      "acceptedAnswer": { "@type": "Answer", "text": "192.168.1.1 in binary is 11000000.10101000.00000001.00000001. Broken down: 192 = 11000000, 168 = 10101000, 1 = 00000001, and 1 = 00000001. This is a common default gateway address used by many home routers. In a /24 subnet, the binary network portion is the first 24 bits (11000000.10101000.00000001) and the host portion is the last 8 bits (00000001)." }
+    }, {
+      "@type": "Question",
+      "name": "Is IP full form?",
+      "acceptedAnswer": { "@type": "Answer", "text": "The full form of IP is Internet Protocol. It is the principal communications protocol in the Internet protocol suite for relaying datagrams across network boundaries. IP provides the addressing and routing functions that enable devices on different networks to communicate with each other. The two main versions in use are IPv4 (32-bit addresses) and IPv6 (128-bit addresses). Without IP, devices would not be able to locate or send data to each other across the internet." }
+    }]
+  })} />
+  <main class="py-10 sm:py-14 min-h-[80vh]">
+    <div class="container-calc max-w-4xl">
+      <div class="mb-6">
+        <a href="/" class="text-xs text-[var(--color-link)] hover:underline flex items-center gap-1 mb-2">&larr; Back to Main Calculator</a>
+        <h1 class="text-2xl sm:text-3xl font-bold text-[var(--color-ink)] dark:text-white tracking-tight">Binary IP Calculator</h1>
+        <p class="text-sm text-[var(--color-body)] dark:text-[#A1A1AA] mt-1">Convert IP addresses and subnet masks to binary bits.</p>
+      </div>
+
+      <div class="card p-6 mb-8">
+        <label class="block text-xs font-semibold text-[var(--color-mute)] mb-1" for="ip-input">IP Address / Prefix</label>
+        <input id="ip-input" type="text" class="input-field h-11 text-base font-mono mb-4" value="192.168.1.0/24" placeholder="192.168.1.0/24" />
+        <input id="prefix-input" type="hidden" value="24" />
+        <div id="validation-messages" class="mb-3"></div>
+        <button id="calc-btn" class="btn-primary w-full text-sm h-10 mb-5">Convert to Binary</button>
+
+        <h2 class="text-sm font-semibold text-[var(--color-ink)] dark:text-white mb-3">Binary Bit Representation</h2>
+        <div id="binary-bits" class="flex flex-wrap gap-1 items-center justify-center p-4 rounded-lg bg-[var(--color-canvas-soft)] dark:bg-[#121214] mb-4"></div>
+        <div id="color-bar" class="h-2 rounded-full overflow-hidden flex bg-[var(--color-canvas-soft-2)] dark:bg-[#27272A]"></div>
+        <div id="grouped-results" class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-5"></div>
+        <div class="flex gap-2 mt-4 pt-4 border-t border-[var(--color-hairline)] dark:border-[#27272A]">
+          <button id="copy-all-btn" class="flex items-center gap-1.5 rounded-lg border border-[#6366f1] text-[#6366f1] hover:bg-[#6366f1] hover:text-white dark:border-[#818cf8] dark:text-[#818cf8] dark:hover:bg-[#818cf8] dark:hover:text-[#0f172a] text-xs font-medium h-9 px-3 transition-colors duration-150">
+            <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+            Copy All
+          </button>
+          <button id="share-btn" class="flex items-center gap-1.5 rounded-lg border border-[#10b981] text-[#10b981] hover:bg-[#10b981] hover:text-white dark:border-[#34d399] dark:text-[#34d399] dark:hover:bg-[#34d399] dark:hover:text-[#0f172a] text-xs font-medium h-9 px-3 transition-colors duration-150">
+            <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/></svg>
+            Share
+          </button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <section class="pb-16 sm:pb-20">
+    <div class="container-calc max-w-4xl mx-auto">
+      <div class="card p-6 sm:p-8 lg:p-10">
+        <article>
+          <div class="flex items-center gap-2 text-xs font-semibold text-[#6366f1] dark:text-[#818cf8] uppercase tracking-wider mb-3">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+            <span>Networking Guide</span>
+          </div>
+
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-[var(--color-ink)] dark:text-white tracking-tight leading-tight mb-4">Binary IP: The Foundation of All Network Communication</h2>
+
+          <p class="text-sm text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-8">Every IP address you see in dotted decimal format—192.168.1.1, 10.0.0.1, 172.16.0.1—is just a human-friendly representation of a 32-bit binary number. Beneath the surface, network devices process IP addresses exclusively in binary. Understanding binary IP is the key to mastering subnetting, routing, access control lists, and virtually every other networking concept. Without binary, the underlying logic of how networks operate remains hidden behind a decimal curtain.</p>
+
+          <h3 class="text-lg sm:text-xl font-bold text-[var(--color-ink)] dark:text-white flex items-center gap-2 mb-3">
+            <span class="w-1.5 h-5 rounded-full bg-[#6366f1] shrink-0"></span>
+            What Is Binary IP and Why Does It Matter?
+          </h3>
+          <p class="text-sm sm:text-base text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-4">An IPv4 address is a 32-bit binary number divided into four 8-bit octets. Each octet can represent a value from 0 to 255. When you see 192.168.1.1, your router sees 11000000.10101000.00000001.00000001. The conversion between decimal and binary is not arbitrary—every network operation, from calculating a subnet mask to determining whether a destination is local or remote, happens through binary logic. The subnet mask is a binary pattern of consecutive 1s followed by 0s. The network address is the result of a bitwise AND between the IP and the mask. All of these operations are binary at their core.</p>
+
+          <p class="text-sm sm:text-base text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-6">Learning to read and convert binary IP addresses unlocks a deeper understanding of networking. It explains why certain subnet masks work the way they do, why network addresses always end with zero bits in the host portion, and how routers make forwarding decisions. The binary IP calculator on this page makes these concepts visual by showing each bit of the IP address, subnet mask, and network address in color-coded binary format, helping you see exactly how the bits align and where the network-host boundary falls.</p>
+
+          <h3 class="text-lg sm:text-xl font-bold text-[var(--color-ink)] dark:text-white flex items-center gap-2 mb-3">
+            <span class="w-1.5 h-5 rounded-full bg-[#6366f1] shrink-0"></span>
+            How to Convert Decimal IP to Binary
+          </h3>
+          <p class="text-sm sm:text-base text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-4">Converting an IP address from decimal to binary is straightforward. Take each decimal octet and convert it to its 8-bit binary equivalent using the powers of 2: 128, 64, 32, 16, 8, 4, 2, 1. For example, to convert 192: subtract 128 (leaving 64), subtract 64 (leaving 0), so the first two bits are 11, and the remaining six bits are 000000, giving 11000000. For 168: 128 leaves 40, 32 leaves 8, 8 leaves 0, so the bits are 10101000. For 1: just 00000001. The complete address 192.168.1.1 becomes 11000000.10101000.00000001.00000001.</p>
+
+          <p class="text-sm sm:text-base text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-6">Converting binary back to decimal is even simpler. Write the 8-bit binary number under the powers of 2 and add up the values where there is a 1. For example, 11000000 means 128+64 = 192. 10101000 means 128+32+8 = 168. 00000001 means 1. With practice, you can quickly recognize common binary patterns—11111111 is 255, 11110000 is 240, 11111100 is 252, and 11000000 is 192. The binary IP calculator does these conversions instantly, letting you focus on understanding the network concepts rather than manual arithmetic.</p>
+
+          <h3 class="text-lg sm:text-xl font-bold text-[var(--color-ink)] dark:text-white flex items-center gap-2 mb-3">
+            <span class="w-1.5 h-5 rounded-full bg-[#6366f1] shrink-0"></span>
+            Binary Operations That Drive Network Logic
+          </h3>
+          <p class="text-sm sm:text-base text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-4">Three binary operations form the foundation of IP networking. The AND operation (IP AND mask) produces the network address, identifying which subnet an IP belongs to. The OR operation (network OR NOT mask) produces the broadcast address. The NOT operation inverts the subnet mask to produce the wildcard mask used in ACLs. These operations happen on every packet, on every router, every time data travels across a network. Visualizing these operations in binary is the most effective way to understand subnetting at a fundamental level.</p>
+
+          <p class="text-sm sm:text-base text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-4">For example, take IP 192.168.1.100 with mask 255.255.255.0. In binary: IP = 11000000.10101000.00000001.01100100, Mask = 11111111.11111111.11111111.00000000. The AND gives 11000000.10101000.00000001.00000000 = 192.168.1.0, the network address. The NOT of the mask gives 0.0.0.255, the wildcard mask. The OR gives 192.168.1.255, the broadcast address. These simple bitwise operations are the engine behind every routing decision and every ACL evaluation in every network device worldwide.</p>
+
+          <p class="text-sm sm:text-base text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-6">The importance of binary IP extends to subnetting, where you borrow host bits to create additional subnets. Each borrowed bit doubles the number of subnets and halves the number of hosts per subnet. Understanding this at the binary level—rather than memorizing tables—gives you the flexibility to design any subnetting scheme. Network professionals who master binary IP can quickly determine optimal subnet sizes, recognize address conflicts, and troubleshoot routing issues without relying on calculators. However, when you need a quick visual reference, this binary IP calculator provides the binary breakdown for any IP address, subnet mask, and network address.</p>
+
+          <p class="text-sm sm:text-base text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed">Whether you are studying for a CCNA certification, configuring a complex enterprise network, or simply curious about how the internet works at its most fundamental level, binary IP is the foundation upon which all networking knowledge is built. Use this calculator to explore the binary representation of any IP address and watch as the relationships between IPs, masks, networks, and broadcasts become visually clear.</p>
+        </article>
+      </div>
+
+      <hr class="my-10 border-[var(--color-hairline)] dark:border-[#27272A]" />
+
+      <div itemscope itemtype="https://schema.org/FAQPage">
+        <h2 class="text-xl sm:text-2xl font-bold text-[var(--color-ink)] dark:text-white mb-6">Frequently Asked Questions</h2>
+
+        <details class="card p-0 overflow-hidden mb-4 group" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+          <summary class="flex items-center justify-between px-5 sm:px-6 py-4 cursor-pointer text-base font-semibold text-[var(--color-ink)] dark:text-white hover:bg-[var(--color-canvas-soft)] dark:hover:bg-[#18181B] transition-colors list-none marker:hidden" itemprop="name">
+            <span>What is binary IP?</span>
+            <svg class="w-4 h-4 shrink-0 text-[var(--color-body)] dark:text-[#A1A1AA] transition-transform duration-200 group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </summary>
+          <div itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
+            <p itemprop="text" class="px-5 sm:px-6 pb-4 text-sm text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed">Binary IP is the representation of an IP address in base-2 binary format instead of the familiar dotted decimal notation. Since computers and network devices operate using binary, every IP address is ultimately stored and processed as a 32-bit binary number. For example, 192.168.1.1 in decimal becomes 11000000.10101000.00000001.00000001 in binary. Understanding binary IP is essential for subnetting, routing, and troubleshooting network problems at the packet level.</p>
+          </div>
+        </details>
+
+        <details class="card p-0 overflow-hidden mb-4 group" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+          <summary class="flex items-center justify-between px-5 sm:px-6 py-4 cursor-pointer text-base font-semibold text-[var(--color-ink)] dark:text-white hover:bg-[var(--color-canvas-soft)] dark:hover:bg-[#18181B] transition-colors list-none marker:hidden" itemprop="name">
+            <span>What is 192.168 in binary?</span>
+            <svg class="w-4 h-4 shrink-0 text-[var(--color-body)] dark:text-[#A1A1AA] transition-transform duration-200 group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </summary>
+          <div itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
+            <p itemprop="text" class="px-5 sm:px-6 pb-4 text-sm text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed">192.168 in binary is 11000000.10101000. 192 converts to 11000000 (128+64), and 168 converts to 10101000 (128+32+8). Together, the first two octets of a 192.168.x.x address in binary are 11000000.10101000. This binary pattern identifies it as a Class C private address under RFC 1918, and the leading 110 bits confirm its Class C classification.</p>
+          </div>
+        </details>
+
+        <details class="card p-0 overflow-hidden mb-4 group" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+          <summary class="flex items-center justify-between px-5 sm:px-6 py-4 cursor-pointer text-base font-semibold text-[var(--color-ink)] dark:text-white hover:bg-[var(--color-canvas-soft)] dark:hover:bg-[#18181B] transition-colors list-none marker:hidden" itemprop="name">
+            <span>What is the /24 subnet mask in binary?</span>
+            <svg class="w-4 h-4 shrink-0 text-[var(--color-body)] dark:text-[#A1A1AA] transition-transform duration-200 group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </summary>
+          <div itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
+            <p itemprop="text" class="px-5 sm:px-6 pb-4 text-sm text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed">A /24 subnet mask in binary is 11111111.11111111.11111111.00000000. In decimal, this is 255.255.255.0. The first 24 bits are all 1s, representing the network portion, and the last 8 bits are all 0s, representing the host portion. This binary structure means there are 2^8 - 2 = 254 usable host addresses in a /24 subnet.</p>
+          </div>
+        </details>
+
+        <details class="card p-0 overflow-hidden mb-4 group" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+          <summary class="flex items-center justify-between px-5 sm:px-6 py-4 cursor-pointer text-base font-semibold text-[var(--color-ink)] dark:text-white hover:bg-[var(--color-canvas-soft)] dark:hover:bg-[#18181B] transition-colors list-none marker:hidden" itemprop="name">
+            <span>What is 192.168.1.1 in binary?</span>
+            <svg class="w-4 h-4 shrink-0 text-[var(--color-body)] dark:text-[#A1A1AA] transition-transform duration-200 group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </summary>
+          <div itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
+            <p itemprop="text" class="px-5 sm:px-6 pb-4 text-sm text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed">192.168.1.1 in binary is 11000000.10101000.00000001.00000001. Broken down: 192 = 11000000, 168 = 10101000, 1 = 00000001, and 1 = 00000001. This is a common default gateway address used by many home routers. In a /24 subnet, the binary network portion is the first 24 bits (11000000.10101000.00000001) and the host portion is the last 8 bits (00000001).</p>
+          </div>
+        </details>
+
+        <details class="card p-0 overflow-hidden mb-4 group" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+          <summary class="flex items-center justify-between px-5 sm:px-6 py-4 cursor-pointer text-base font-semibold text-[var(--color-ink)] dark:text-white hover:bg-[var(--color-canvas-soft)] dark:hover:bg-[#18181B] transition-colors list-none marker:hidden" itemprop="name">
+            <span>Is IP full form?</span>
+            <svg class="w-4 h-4 shrink-0 text-[var(--color-body)] dark:text-[#A1A1AA] transition-transform duration-200 group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </summary>
+          <div itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
+            <p itemprop="text" class="px-5 sm:px-6 pb-4 text-sm text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed">The full form of IP is Internet Protocol. It is the principal communications protocol in the Internet protocol suite for relaying datagrams across network boundaries. IP provides the addressing and routing functions that enable devices on different networks to communicate with each other. The two main versions in use are IPv4 (32-bit addresses) and IPv6 (128-bit addresses). Without IP, devices would not be able to locate or send data to each other across the internet.</p>
+          </div>
+        </details>
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<script type="module">
+  import '../scripts/calculator.js';
+  document.getElementById('calc-btn')?.addEventListener('click', () => {
+    const event = new Event('input', { bubbles: true });
+    document.getElementById('ip-input')?.dispatchEvent(event);
+  });
+</script>

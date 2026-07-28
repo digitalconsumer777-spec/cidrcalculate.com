@@ -1,0 +1,183 @@
+---
+import Layout from '../layouts/Layout.astro';
+const title = 'Bulk CIDR Calculator - Calculate Multiple CIDR Ranges at Once';
+const desc = 'Free online bulk CIDR calculator. Calculate hundreds of IPv4 CIDR ranges at once with CSV and JSON export. Perfect for network planning and auditing.';
+const canonical = '/bulk-cidr-calculator';
+---
+<Layout title={title} description={desc} canonical={canonical}>
+  <script type="application/ld+json" set:html={JSON.stringify({
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [{
+      "@type": "Question",
+      "name": "Is CIDR only for IPv4?",
+      "acceptedAnswer": { "@type": "Answer", "text": "<p>No, CIDR is not only for IPv4. CIDR notation is also used for IPv6 addressing. In fact, IPv6 relies heavily on CIDR for its addressing architecture. IPv6 addresses are written in CIDR notation just like IPv4, such as 2001:db8::/32. The prefix length (the number after the slash) works the same way, indicating how many bits represent the network portion. IPv6 typically uses /64 for standard subnets, /48 for customer allocations, and /32 for ISP assignments.</p>" }
+    }, {
+      "@type": "Question",
+      "name": "What year was CIDR first introduced?",
+      "acceptedAnswer": { "@type": "Answer", "text": "<p>CIDR was first introduced in 1993 by the Internet Engineering Task Force (IETF) in RFC 1518 and RFC 1519. It was created to solve the problem of rapidly growing routing tables and the impending exhaustion of IPv4 addresses under the classful addressing system. By 1994, CIDR was being widely deployed across the internet backbone.</p>" }
+    }, {
+      "@type": "Question",
+      "name": "Who invented CIDR?",
+      "acceptedAnswer": { "@type": "Answer", "text": "<p>CIDR was developed by a group of internet engineers in the early 1990s, with key contributions from Phil Karn, Tony Li, and Yakov Rekhter. The foundational RFCs (1518 and 1519) were authored by Tony Li, Yakov Rekhter, and other members of the IETF. CIDR was a collaborative effort within the internet engineering community to address the scaling problems of the classful IP addressing system.</p>" }
+    }, {
+      "@type": "Question",
+      "name": "What is the longest IP?",
+      "acceptedAnswer": { "@type": "Answer", "text": "<p>The longest IP address in terms of prefix length is /32 for IPv4, which represents a single host address with no subnet. For IPv6, the longest prefix is /128, which also represents a single host. These are used for loopback interfaces, specific server addresses, and point-to-point links where only two devices need to communicate directly. A /32 IPv4 address has a subnet mask of 255.255.255.255.</p>" }
+    }, {
+      "@type": "Question",
+      "name": "Which country has the highest IP?",
+      "acceptedAnswer": { "@type": "Answer", "text": "<p>The United States has the highest number of IP addresses allocated of any country, with over 1.5 billion IPv4 addresses, representing roughly 35% of all available IPv4 addresses worldwide. This is due to the early adoption of the internet in the US and the historical allocation process. China, despite having a much larger population, has significantly fewer IPv4 addresses, which is why IPv6 adoption has been faster in countries with limited IPv4 allocations.</p>" }
+    }]
+  })} />
+
+  <main class="py-10 sm:py-14 min-h-[80vh]">
+    <div class="container-calc max-w-3xl">
+      <div class="mb-6">
+        <a href="/" class="text-xs text-[var(--color-link)] hover:underline flex items-center gap-1 mb-2">&larr; Back to Main Calculator</a>
+        <h1 class="text-2xl sm:text-3xl font-bold text-[var(--color-ink)] dark:text-white tracking-tight">Bulk CIDR Calculator</h1>
+        <p class="text-sm text-[var(--color-body)] dark:text-[#A1A1AA] mt-1">Calculate hundreds of CIDR ranges at once. Enter one CIDR per line.</p>
+      </div>
+
+      <div class="card p-6">
+        <h2 class="text-base font-semibold text-[var(--color-ink)] dark:text-white mb-3">Bulk Calculator</h2>
+        <textarea id="bulk-input" class="input-field h-40 text-xs pt-2 resize-none mb-3 font-mono" placeholder={"192.168.1.0/24\n10.0.0.0/16\n172.16.0.0/20"}>{`10.0.0.0/24
+10.0.1.0/24
+10.0.2.0/24
+172.16.0.0/16
+192.168.1.0/24`}</textarea>
+        <div class="flex gap-1.5 mb-3 flex-wrap">
+          <button id="bulk-calc-btn" class="btn-primary text-sm h-10 px-5 cursor-pointer">Calculate</button>
+          <button id="bulk-csv-btn" class="btn-ghost btn-sm">CSV</button>
+          <button id="bulk-json-btn" class="btn-ghost btn-sm">JSON</button>
+          <button id="bulk-clear-btn" class="btn-ghost btn-sm">Clear</button>
+        </div>
+        <p id="bulk-summary" class="text-xs text-[var(--color-mute)] mb-2"></p>
+        <div id="bulk-results" class="text-xs max-h-96 overflow-y-auto"></div>
+        <div class="flex gap-2 mt-4 pt-4 border-t border-[var(--color-hairline)] dark:border-[#27272A]">
+          <button id="copy-all-btn" class="flex items-center gap-1.5 rounded-lg border border-[#6366f1] text-[#6366f1] hover:bg-[#6366f1] hover:text-white dark:border-[#818cf8] dark:text-[#818cf8] dark:hover:bg-[#818cf8] dark:hover:text-[#0f172a] text-xs font-medium h-9 px-3 transition-colors duration-150">
+            <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+            Copy
+          </button>
+          <button id="share-btn" class="flex items-center gap-1.5 rounded-lg border border-[#10b981] text-[#10b981] hover:bg-[#10b981] hover:text-white dark:border-[#34d399] dark:text-[#34d399] dark:hover:bg-[#34d399] dark:hover:text-[#0f172a] text-xs font-medium h-9 px-3 transition-colors duration-150">
+            <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/></svg>
+            Share
+          </button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <section class="pb-16 sm:pb-20">
+    <div class="container-calc max-w-4xl mx-auto">
+      <div class="card p-6 sm:p-8 lg:p-10">
+        <article>
+          <div class="flex items-center gap-2 text-xs font-semibold text-[#6366f1] dark:text-[#818cf8] uppercase tracking-wider mb-3">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+            <span>Networking Guide</span>
+          </div>
+
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-[var(--color-ink)] dark:text-white tracking-tight leading-tight mb-4">Why Do We Need CIDR? The Critical Role of Classless Inter-Domain Routing</h2>
+
+          <p class="text-sm text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-8">CIDR (Classless Inter-Domain Routing) is essential to the functioning of the modern internet. Without CIDR, the global routing table would have collapsed decades ago, ISPs would be unable to allocate IP addresses efficiently, and organizations would waste millions of addresses under the rigid classful system. CIDR was created to solve three fundamental problems: IP address exhaustion, routing table explosion, and the lack of flexibility in address allocation. Understanding why we need CIDR is key to appreciating how the internet continues to scale.</p>
+
+          <h3 class="text-lg sm:text-xl font-bold text-[var(--color-ink)] dark:text-white flex items-center gap-2 mb-3">
+            <span class="w-1.5 h-5 rounded-full bg-[#6366f1] shrink-0"></span>
+            The Problem CIDR Solved
+          </h3>
+          <p class="text-sm sm:text-base text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-4">Before CIDR, the internet used classful addressing with fixed network sizes: Class A (/8), Class B (/16), and Class C (/24). This system was extremely wasteful. A company needing 100 IP addresses would receive a full Class C block of 254 addresses, wasting over 60%. A mid-sized organization needing 1,000 addresses would receive a Class B block of 65,534 addresses, wasting over 98% of the allocation. With only 4.3 billion IPv4 addresses available, this waste was unsustainable.</p>
+
+          <p class="text-sm sm:text-base text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-6">CIDR eliminated this waste by allowing any prefix length between /0 and /32. Organizations can now request exactly the number of addresses they need. For example, a small office with 10 devices can use a /28 (14 usable hosts), while a larger department with 200 devices can use a /24 (254 hosts). This flexibility, known as Variable Length Subnet Masking (VLSM), ensures that every IPv4 address is used as efficiently as possible, extending the life of the IPv4 address space.</p>
+
+          <h3 class="text-lg sm:text-xl font-bold text-[var(--color-ink)] dark:text-white flex items-center gap-2 mb-3">
+            <span class="w-1.5 h-5 rounded-full bg-[#6366f1] shrink-0"></span>
+            Routing Table Efficiency
+          </h3>
+          <p class="text-sm sm:text-base text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-4">One of the most critical reasons we need CIDR is routing table management. In the classful era, each Class C network had to be advertised individually in the global routing tables. As the internet grew, the number of routes exploded, threatening to overwhelm router memory and CPU capacity. CIDR introduced route summarization (supernetting), which allows multiple networks to be advertised as a single aggregated block.</p>
+
+          <p class="text-sm sm:text-base text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-6">For example, instead of advertising 256 separate Class C networks, an ISP can advertise a single /16 block covering all of them. This reduces the global BGP routing table from potentially millions of entries to under one million. Every router on the internet benefits from this reduction—less memory required, faster route lookups, quicker convergence during failures, and lower bandwidth consumption for routing updates. Without CIDR's aggregation capabilities, the cost and complexity of internet routing would be prohibitive.</p>
+
+          <h3 class="text-lg sm:text-xl font-bold text-[var(--color-ink)] dark:text-white flex items-center gap-2 mb-3">
+            <span class="w-1.5 h-5 rounded-full bg-[#6366f1] shrink-0"></span>
+            CIDR in Modern Networking
+          </h3>
+          <p class="text-sm sm:text-base text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-4">CIDR remains indispensable in modern networking for several reasons. Cloud computing platforms like AWS, Azure, and Google Cloud are built entirely on CIDR-based networking. When you create a Virtual Private Cloud (VPC), you specify a CIDR block, and all subnets within that VPC are carved from it using CIDR principles. Security groups, network ACLs, and route tables all use CIDR notation to define traffic rules and routing paths.</p>
+
+          <p class="text-sm sm:text-base text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-4">Enterprise network design depends on CIDR for hierarchical addressing. By carefully planning CIDR allocations, network engineers can create scalable, organized networks that are easy to manage and troubleshoot. CIDR also enables efficient VPN connectivity between offices, where summarized routes minimize the number of entries in routing tables and keep VPN configurations simple.</p>
+
+          <p class="text-sm sm:text-base text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-6">IPv6, the successor to IPv4, also uses CIDR notation and principles. With 128-bit addresses, IPv6 provides an enormous address space, but efficient routing still depends on CIDR-based aggregation. ISPs assign /32 or /48 blocks to customers, who then subdivide them using standard CIDR practices. Without the CIDR framework, even the vast IPv6 address space would result in unmanageable routing tables.</p>
+
+          <h3 class="text-lg sm:text-xl font-bold text-[var(--color-ink)] dark:text-white flex items-center gap-2 mb-3">
+            <span class="w-1.5 h-5 rounded-full bg-[#6366f1] shrink-0"></span>
+            The Benefits of Using a Bulk CIDR Calculator
+          </h3>
+          <p class="text-sm sm:text-base text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-4">When working with multiple CIDR blocks—whether planning a new network, auditing existing allocations, or preparing documentation—calculating each block individually is time-consuming and error-prone. A bulk CIDR calculator like this one processes hundreds of CIDR ranges instantly, showing network address, broadcast address, first and last usable host, subnet mask, and total hosts for every entry.</p>
+
+          <p class="text-sm sm:text-base text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-4">Bulk calculations are especially valuable for network audits and migrations. If you're consolidating multiple data centers or migrating to the cloud, you need to understand exactly what IP space you're using. A bulk calculator provides a complete overview of your address utilization, helping you identify waste, plan migrations, and ensure no overlaps exist. Export to CSV or JSON makes integration with spreadsheets and automation tools seamless.</p>
+
+          <p class="text-sm sm:text-base text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed">CIDR is not just a technical standard—it is the foundation that enables the internet to scale. From the smallest home network to the largest global ISP, every device and router depends on CIDR for addressing, routing, and network design. As the internet continues to grow, CIDR principles remain as relevant today as they were when first introduced in 1993.</p>
+        </article>
+      </div>
+
+      <hr class="my-10 border-[var(--color-hairline)] dark:border-[#27272A]" />
+
+      <div itemscope itemtype="https://schema.org/FAQPage">
+        <h2 class="text-xl sm:text-2xl font-bold text-[var(--color-ink)] dark:text-white mb-6">Frequently Asked Questions</h2>
+
+        <details class="card p-0 overflow-hidden mb-4 group" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+          <summary class="flex items-center justify-between px-5 sm:px-6 py-4 cursor-pointer text-base font-semibold text-[var(--color-ink)] dark:text-white hover:bg-[var(--color-canvas-soft)] dark:hover:bg-[#18181B] transition-colors list-none marker:hidden" itemprop="name">
+            <span>Is CIDR only for IPv4?</span>
+            <svg class="w-4 h-4 shrink-0 text-[var(--color-body)] dark:text-[#A1A1AA] transition-transform duration-200 group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </summary>
+          <div itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
+            <p itemprop="text" class="px-5 sm:px-6 pb-4 text-sm text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed">No, CIDR is not only for IPv4. CIDR notation is also used for IPv6 addressing. In fact, IPv6 relies heavily on CIDR for its addressing architecture. IPv6 addresses are written in CIDR notation just like IPv4, such as 2001:db8::/32. The prefix length (the number after the slash) works the same way, indicating how many bits represent the network portion. IPv6 typically uses /64 for standard subnets, /48 for customer allocations, and /32 for ISP assignments.</p>
+          </div>
+        </details>
+
+        <details class="card p-0 overflow-hidden mb-4 group" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+          <summary class="flex items-center justify-between px-5 sm:px-6 py-4 cursor-pointer text-base font-semibold text-[var(--color-ink)] dark:text-white hover:bg-[var(--color-canvas-soft)] dark:hover:bg-[#18181B] transition-colors list-none marker:hidden" itemprop="name">
+            <span>What year was CIDR first introduced?</span>
+            <svg class="w-4 h-4 shrink-0 text-[var(--color-body)] dark:text-[#A1A1AA] transition-transform duration-200 group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </summary>
+          <div itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
+            <p itemprop="text" class="px-5 sm:px-6 pb-4 text-sm text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed">CIDR was first introduced in 1993 by the Internet Engineering Task Force (IETF) in RFC 1518 and RFC 1519. It was created to solve the problem of rapidly growing routing tables and the impending exhaustion of IPv4 addresses under the classful addressing system. By 1994, CIDR was being widely deployed across the internet backbone.</p>
+          </div>
+        </details>
+
+        <details class="card p-0 overflow-hidden mb-4 group" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+          <summary class="flex items-center justify-between px-5 sm:px-6 py-4 cursor-pointer text-base font-semibold text-[var(--color-ink)] dark:text-white hover:bg-[var(--color-canvas-soft)] dark:hover:bg-[#18181B] transition-colors list-none marker:hidden" itemprop="name">
+            <span>Who invented CIDR?</span>
+            <svg class="w-4 h-4 shrink-0 text-[var(--color-body)] dark:text-[#A1A1AA] transition-transform duration-200 group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </summary>
+          <div itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
+            <p itemprop="text" class="px-5 sm:px-6 pb-4 text-sm text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed">CIDR was developed by a group of internet engineers in the early 1990s, with key contributions from Phil Karn, Tony Li, and Yakov Rekhter. The foundational RFCs (1518 and 1519) were authored by Tony Li, Yakov Rekhter, and other members of the IETF. CIDR was a collaborative effort within the internet engineering community to address the scaling problems of the classful IP addressing system.</p>
+          </div>
+        </details>
+
+        <details class="card p-0 overflow-hidden mb-4 group" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+          <summary class="flex items-center justify-between px-5 sm:px-6 py-4 cursor-pointer text-base font-semibold text-[var(--color-ink)] dark:text-white hover:bg-[var(--color-canvas-soft)] dark:hover:bg-[#18181B] transition-colors list-none marker:hidden" itemprop="name">
+            <span>What is the longest IP?</span>
+            <svg class="w-4 h-4 shrink-0 text-[var(--color-body)] dark:text-[#A1A1AA] transition-transform duration-200 group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </summary>
+          <div itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
+            <p itemprop="text" class="px-5 sm:px-6 pb-4 text-sm text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed">The longest IP address in terms of prefix length is /32 for IPv4, which represents a single host address with no subnet. For IPv6, the longest prefix is /128, which also represents a single host. These are used for loopback interfaces, specific server addresses, and point-to-point links where only two devices need to communicate directly. A /32 IPv4 address has a subnet mask of 255.255.255.255.</p>
+          </div>
+        </details>
+
+        <details class="card p-0 overflow-hidden mb-4 group" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+          <summary class="flex items-center justify-between px-5 sm:px-6 py-4 cursor-pointer text-base font-semibold text-[var(--color-ink)] dark:text-white hover:bg-[var(--color-canvas-soft)] dark:hover:bg-[#18181B] transition-colors list-none marker:hidden" itemprop="name">
+            <span>Which country has the highest IP?</span>
+            <svg class="w-4 h-4 shrink-0 text-[var(--color-body)] dark:text-[#A1A1AA] transition-transform duration-200 group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </summary>
+          <div itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
+            <p itemprop="text" class="px-5 sm:px-6 pb-4 text-sm text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed">The United States has the highest number of IP addresses allocated of any country, with over 1.5 billion IPv4 addresses, representing roughly 35% of all available IPv4 addresses worldwide. This is due to the early adoption of the internet in the US and the historical allocation process. China, despite having a much larger population, has significantly fewer IPv4 addresses, which is why IPv6 adoption has been faster in countries with limited IPv4 allocations.</p>
+          </div>
+        </details>
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<script type="module">
+  import '../scripts/calculator.js';
+</script>

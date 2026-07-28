@@ -1,0 +1,174 @@
+---
+import Layout from '../layouts/Layout.astro';
+const title = 'IPv6 Calculator - IPv6 Subnet & Address Calculator';
+const desc = 'Free online IPv6 calculator. Calculate IPv6 network addresses, prefix lengths, host counts, subnet counts, and convert between compressed and expanded formats.';
+const canonical = '/ipv6-calculator';
+---
+<Layout title={title} description={desc} canonical={canonical}>
+  <script type="application/ld+json" set:html={JSON.stringify({
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [{
+      "@type": "Question",
+      "name": "What exactly does IPv6 do?",
+      "acceptedAnswer": { "@type": "Answer", "text": "<p>IPv6 (Internet Protocol version 6) provides a vastly larger address space than IPv4 using 128-bit addresses, solving the problem of IPv4 address exhaustion. It handles the identification and location of devices on networks so traffic can be routed between them. IPv6 also includes built-in security with IPsec, stateless address autoconfiguration (SLAAC), simplified header processing for faster router performance, and eliminates the need for Network Address Translation (NAT).</p>" }
+    }, {
+      "@type": "Question",
+      "name": "How many addresses are in IPv6?",
+      "acceptedAnswer": { "@type": "Answer", "text": "<p>IPv6 uses 128-bit addresses, providing 2^128 total addresses, which is approximately 340 undecillion (3.4 x 10^38). This is enough to assign over 65 quintillion addresses per square meter of the Earth's surface. A standard /64 subnet contains 2^64 (about 18.4 quintillion) addresses, which is more than the entire IPv4 address space. The massive address pool eliminates the need for conservation and NAT.</p>" }
+    }, {
+      "@type": "Question",
+      "name": "Is IPv6 a real IP?",
+      "acceptedAnswer": { "@type": "Answer", "text": "<p>Yes, IPv6 is a real IP address that functions exactly like IPv4 for identifying devices and routing traffic on networks. It is the official successor to IPv4, standardized by the IETF in RFC 2460. Every device with an IPv6 address can send and receive data just like with IPv4. Many operating systems, including Windows, macOS, Linux, iOS, and Android, enable IPv6 by default alongside IPv4 in a dual-stack configuration.</p>" }
+    }, {
+      "@type": "Question",
+      "name": "What is the IPv6 DNS address?",
+      "acceptedAnswer": { "@type": "Answer", "text": "<p>Public IPv6 DNS addresses include Google's 2001:4860:4860::8888 and 2001:4860:4860::8844, Cloudflare's 2606:4700:4700::1111 and 2606:4700:4700::1001, and Quad9's 2620:fe::fe and 2620:fe::9. These DNS servers accept queries over both IPv6 and IPv4. The IPv6 DNS address format is an AAAA record (quad-A) in DNS, which maps a domain name to an IPv6 address, just as an A record maps to an IPv4 address.</p>" }
+    }, {
+      "@type": "Question",
+      "name": "Does IPv6 use TCP or UDP?",
+      "acceptedAnswer": { "@type": "Answer", "text": "<p>IPv6 is a layer 3 protocol that works with both TCP and UDP at layer 4, just like IPv4. IPv6 itself does not replace TCP or UDP—it replaces only the IP layer. Applications continue to use TCP (connection-oriented) or UDP (connectionless) for transport. The same ports and protocols work over IPv6, so web traffic uses TCP port 80/443, DNS uses UDP/TCP port 53, and all other applications function identically over IPv6.</p>" }
+    }]
+  })} />
+
+  <main class="py-10 sm:py-14 min-h-[80vh]">
+    <div class="container-calc max-w-3xl">
+      <div class="mb-6">
+        <a href="/" class="text-xs text-[var(--color-link)] hover:underline flex items-center gap-1 mb-2">&larr; Back to Main Calculator</a>
+        <h1 class="text-2xl sm:text-3xl font-bold text-[var(--color-ink)] dark:text-white tracking-tight">IPv6 Subnet Calculator</h1>
+        <p class="text-sm text-[var(--color-body)] dark:text-[#A1A1AA] mt-1">Calculate network details, compressed/expanded addresses, and subnets for IPv6.</p>
+      </div>
+
+      <div class="card p-6">
+        <h2 class="text-base font-semibold text-[var(--color-ink)] dark:text-white mb-3">IPv6 Calculator</h2>
+        <div class="flex gap-2 mb-3">
+          <input id="ipv6-input" type="text" class="input-field h-10 text-sm font-mono flex-1" placeholder="2001:db8::/32" value="2001:db8::" />
+          <input id="ipv6-prefix" type="number" class="input-field h-10 text-sm w-16 font-mono" min="0" max="128" value="64" />
+        </div>
+        <button id="ipv6-calc-btn" class="btn-primary text-xs px-5 h-10 font-semibold cursor-pointer">Calculate IPv6</button>
+        <div id="ipv6-results" class="mt-4 text-xs"></div>
+        <div class="flex gap-2 mt-4 pt-4 border-t border-[var(--color-hairline)] dark:border-[#27272A]">
+          <button id="copy-all-btn" class="flex items-center gap-1.5 rounded-lg border border-[#6366f1] text-[#6366f1] hover:bg-[#6366f1] hover:text-white dark:border-[#818cf8] dark:text-[#818cf8] dark:hover:bg-[#818cf8] dark:hover:text-[#0f172a] text-xs font-medium h-9 px-3 transition-colors duration-150">
+            <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+            Copy
+          </button>
+          <button id="share-btn" class="flex items-center gap-1.5 rounded-lg border border-[#10b981] text-[#10b981] hover:bg-[#10b981] hover:text-white dark:border-[#34d399] dark:text-[#34d399] dark:hover:bg-[#34d399] dark:hover:text-[#0f172a] text-xs font-medium h-9 px-3 transition-colors duration-150">
+            <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/></svg>
+            Share
+          </button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <section class="pb-16 sm:pb-20">
+    <div class="container-calc max-w-4xl mx-auto">
+      <div class="card p-6 sm:p-8 lg:p-10">
+        <article>
+          <div class="flex items-center gap-2 text-xs font-semibold text-[#6366f1] dark:text-[#818cf8] uppercase tracking-wider mb-3">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+            <span>Networking Guide</span>
+          </div>
+
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-[var(--color-ink)] dark:text-white tracking-tight leading-tight mb-4">What Is IPv6 and Why Its Significance Matters for the Future of Networking</h2>
+
+          <p class="text-sm text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-8">IPv6 (Internet Protocol version 6) is the most recent version of the Internet Protocol, designed to replace IPv4 which has been in use since 1983. While IPv4 provides approximately 4.3 billion addresses, IPv6 offers a virtually unlimited pool of 340 undecillion addresses. This massive expansion solves the problem of IPv4 address exhaustion and lays the foundation for the continued growth of the internet, IoT, and global connectivity.</p>
+
+          <h3 class="text-lg sm:text-xl font-bold text-[var(--color-ink)] dark:text-white flex items-center gap-2 mb-3">
+            <span class="w-1.5 h-5 rounded-full bg-[#6366f1] shrink-0"></span>
+            What Exactly Does IPv6 Do?
+          </h3>
+          <p class="text-sm sm:text-base text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-4">IPv6 performs the same core function as IPv4—it provides unique addresses for devices on a network and routes data between them. However, IPv6 does this with several critical improvements. Its 128-bit address format allows for 2^128 addresses, eliminating the need for Network Address Translation (NAT) and allowing every device to have a globally unique, routable address. This simplifies network architecture, improves peer-to-peer communication, and removes the complexity that NAT introduces.</p>
+
+          <p class="text-sm sm:text-base text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-6">IPv6 also includes built-in features that were optional or added later in IPv4. IPsec (Internet Protocol Security) is mandatory in IPv6, providing encryption and authentication at the network layer. Stateless Address Autoconfiguration (SLAAC) allows devices to automatically generate their own IPv6 addresses without a DHCP server. The simplified header format with fixed-length fields enables faster routing table lookups, improving router performance. Multicast is built into IPv6, replacing the broadcast mechanism used in IPv4 for more efficient network traffic.</p>
+
+          <h3 class="text-lg sm:text-xl font-bold text-[var(--color-ink)] dark:text-white flex items-center gap-2 mb-3">
+            <span class="w-1.5 h-5 rounded-full bg-[#6366f1] shrink-0"></span>
+            How Many Addresses Does IPv6 Provide?
+          </h3>
+          <p class="text-sm sm:text-base text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-4">The IPv6 address space is 128 bits, providing 2^128 addresses—approximately 340 undecillion or 3.4 x 10^38. To put this in perspective, this is enough to assign over 65 quintillion addresses to every square meter of the Earth's surface. A standard /64 subnet in IPv6 contains 2^64 addresses (18.4 quintillion), which is more than the entire IPv4 address space. This enormous address pool means network engineers never need to worry about address conservation, NAT exhaustion, or complicated subnetting schemes.</p>
+
+          <p class="text-sm sm:text-base text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-6">The address allocation hierarchy is also more organized in IPv6. The Internet Assigned Numbers Authority (IANA) assigns /12 blocks to Regional Internet Registries (RIRs), which allocate /32 blocks to Internet Service Providers (ISPs). ISPs typically assign /48 or /56 blocks to end customers, who then create /64 subnets for each network segment. This hierarchical structure allows for efficient route aggregation, keeping global routing tables manageable despite the enormous address space.</p>
+
+          <h3 class="text-lg sm:text-xl font-bold text-[var(--color-ink)] dark:text-white flex items-center gap-2 mb-3">
+            <span class="w-1.5 h-5 rounded-full bg-[#6366f1] shrink-0"></span>
+            Is IPv6 a Real IP and How Is It Used?
+          </h3>
+          <p class="text-sm sm:text-base text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-4">Yes, IPv6 is a real, production-grade IP protocol. Every major operating system—Windows, macOS, Linux, iOS, and Android—supports IPv6 natively and enables it by default alongside IPv4 in a configuration called dual-stack. In dual-stack mode, devices use both protocols simultaneously; applications prefer IPv6 when available and fall back to IPv4 otherwise. Major websites like Google, YouTube, Facebook, and Netflix are all reachable over IPv6, and over 40% of global internet traffic already uses IPv6.</p>
+
+          <p class="text-sm sm:text-base text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-6">DNS for IPv6 uses AAAA records (quad-A records) to map domain names to IPv6 addresses. Public DNS resolvers like Google (2001:4860:4860::8888), Cloudflare (2606:4700:4700::1111), and Quad9 (2620:fe::fe) all support IPv6 queries. When a client with an IPv6 address queries a DNS server, the server returns both A and AAAA records, and the client chooses the best available option. This seamless integration makes the transition to IPv6 invisible to end users.</p>
+
+          <h3 class="text-lg sm:text-xl font-bold text-[var(--color-ink)] dark:text-white flex items-center gap-2 mb-3">
+            <span class="w-1.5 h-5 rounded-full bg-[#6366f1] shrink-0"></span>
+            Does IPv6 Use TCP or UDP?
+          </h3>
+          <p class="text-sm sm:text-base text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-4">IPv6 operates at Layer 3 (Network layer) of the OSI model and works with both TCP and UDP at Layer 4 (Transport layer), exactly like IPv4. IPv6 does not replace TCP or UDP—it only replaces the IP layer. All the same transport protocols, ports, and application protocols work over IPv6. Web traffic still uses TCP port 80 (HTTP) and 443 (HTTPS). DNS still uses UDP port 53 for queries and TCP port 53 for zone transfers. Email uses TCP port 25 (SMTP), 143 (IMAP), and 993 (IMAPS).</p>
+
+          <p class="text-sm sm:text-base text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-6">This means any application that works over IPv4 will work over IPv6 without modification—as long as the operating system and network support IPv6. The application simply opens a socket and lets the OS handle the underlying protocol. Network administrators only need to ensure their routers, firewalls, and DNS infrastructure are configured for IPv6. The IPv6 calculator helps with this planning by computing network addresses, prefix lengths, and subnet structures for any IPv6 allocation.</p>
+
+          <p class="text-sm sm:text-base text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed">The significance of IPv6 cannot be overstated. As the world becomes more connected with billions of smartphones, IoT sensors, cloud servers, and smart devices, the IPv4 address space has long been exhausted. IPv6 ensures that every device can have a unique, globally routable address without NAT, enabling true end-to-end connectivity. For network professionals, understanding IPv6 addressing and subnetting is now an essential skill for building and maintaining modern networks.</p>
+        </article>
+      </div>
+
+      <hr class="my-10 border-[var(--color-hairline)] dark:border-[#27272A]" />
+
+      <div itemscope itemtype="https://schema.org/FAQPage">
+        <h2 class="text-xl sm:text-2xl font-bold text-[var(--color-ink)] dark:text-white mb-6">Frequently Asked Questions</h2>
+
+        <details class="card p-0 overflow-hidden mb-4 group" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+          <summary class="flex items-center justify-between px-5 sm:px-6 py-4 cursor-pointer text-base font-semibold text-[var(--color-ink)] dark:text-white hover:bg-[var(--color-canvas-soft)] dark:hover:bg-[#18181B] transition-colors list-none marker:hidden" itemprop="name">
+            <span>What exactly does IPv6 do?</span>
+            <svg class="w-4 h-4 shrink-0 text-[var(--color-body)] dark:text-[#A1A1AA] transition-transform duration-200 group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </summary>
+          <div itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
+            <p itemprop="text" class="px-5 sm:px-6 pb-4 text-sm text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed">IPv6 (Internet Protocol version 6) provides a vastly larger address space than IPv4 using 128-bit addresses, solving the problem of IPv4 address exhaustion. It handles the identification and location of devices on networks so traffic can be routed between them. IPv6 also includes built-in security with IPsec, stateless address autoconfiguration (SLAAC), simplified header processing for faster router performance, and eliminates the need for Network Address Translation (NAT).</p>
+          </div>
+        </details>
+
+        <details class="card p-0 overflow-hidden mb-4 group" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+          <summary class="flex items-center justify-between px-5 sm:px-6 py-4 cursor-pointer text-base font-semibold text-[var(--color-ink)] dark:text-white hover:bg-[var(--color-canvas-soft)] dark:hover:bg-[#18181B] transition-colors list-none marker:hidden" itemprop="name">
+            <span>How many addresses are in IPv6?</span>
+            <svg class="w-4 h-4 shrink-0 text-[var(--color-body)] dark:text-[#A1A1AA] transition-transform duration-200 group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </summary>
+          <div itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
+            <p itemprop="text" class="px-5 sm:px-6 pb-4 text-sm text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed">IPv6 uses 128-bit addresses, providing 2^128 total addresses, which is approximately 340 undecillion (3.4 x 10^38). This is enough to assign over 65 quintillion addresses per square meter of the Earth's surface. A standard /64 subnet contains 2^64 (about 18.4 quintillion) addresses, which is more than the entire IPv4 address space. The massive address pool eliminates the need for conservation and NAT.</p>
+          </div>
+        </details>
+
+        <details class="card p-0 overflow-hidden mb-4 group" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+          <summary class="flex items-center justify-between px-5 sm:px-6 py-4 cursor-pointer text-base font-semibold text-[var(--color-ink)] dark:text-white hover:bg-[var(--color-canvas-soft)] dark:hover:bg-[#18181B] transition-colors list-none marker:hidden" itemprop="name">
+            <span>Is IPv6 a real IP?</span>
+            <svg class="w-4 h-4 shrink-0 text-[var(--color-body)] dark:text-[#A1A1AA] transition-transform duration-200 group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </summary>
+          <div itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
+            <p itemprop="text" class="px-5 sm:px-6 pb-4 text-sm text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed">Yes, IPv6 is a real IP address that functions exactly like IPv4 for identifying devices and routing traffic on networks. It is the official successor to IPv4, standardized by the IETF in RFC 2460. Every device with an IPv6 address can send and receive data just like with IPv4. Many operating systems, including Windows, macOS, Linux, iOS, and Android, enable IPv6 by default alongside IPv4 in a dual-stack configuration.</p>
+          </div>
+        </details>
+
+        <details class="card p-0 overflow-hidden mb-4 group" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+          <summary class="flex items-center justify-between px-5 sm:px-6 py-4 cursor-pointer text-base font-semibold text-[var(--color-ink)] dark:text-white hover:bg-[var(--color-canvas-soft)] dark:hover:bg-[#18181B] transition-colors list-none marker:hidden" itemprop="name">
+            <span>What is the IPv6 DNS address?</span>
+            <svg class="w-4 h-4 shrink-0 text-[var(--color-body)] dark:text-[#A1A1AA] transition-transform duration-200 group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </summary>
+          <div itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
+            <p itemprop="text" class="px-5 sm:px-6 pb-4 text-sm text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed">Public IPv6 DNS addresses include Google's 2001:4860:4860::8888 and 2001:4860:4860::8844, Cloudflare's 2606:4700:4700::1111 and 2606:4700:4700::1001, and Quad9's 2620:fe::fe and 2620:fe::9. These DNS servers accept queries over both IPv6 and IPv4. The IPv6 DNS address format is an AAAA record (quad-A) in DNS, which maps a domain name to an IPv6 address, just as an A record maps to an IPv4 address.</p>
+          </div>
+        </details>
+
+        <details class="card p-0 overflow-hidden mb-4 group" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+          <summary class="flex items-center justify-between px-5 sm:px-6 py-4 cursor-pointer text-base font-semibold text-[var(--color-ink)] dark:text-white hover:bg-[var(--color-canvas-soft)] dark:hover:bg-[#18181B] transition-colors list-none marker:hidden" itemprop="name">
+            <span>Does IPv6 use TCP or UDP?</span>
+            <svg class="w-4 h-4 shrink-0 text-[var(--color-body)] dark:text-[#A1A1AA] transition-transform duration-200 group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </summary>
+          <div itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
+            <p itemprop="text" class="px-5 sm:px-6 pb-4 text-sm text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed">IPv6 is a layer 3 protocol that works with both TCP and UDP at layer 4, just like IPv4. IPv6 itself does not replace TCP or UDP—it replaces only the IP layer. Applications continue to use TCP (connection-oriented) or UDP (connectionless) for transport. The same ports and protocols work over IPv6, so web traffic uses TCP port 80/443, DNS uses UDP/TCP port 53, and all other applications function identically over IPv6.</p>
+          </div>
+        </details>
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<script type="module">
+  import '../scripts/calculator.js';
+</script>

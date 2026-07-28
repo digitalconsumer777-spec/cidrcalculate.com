@@ -1,0 +1,176 @@
+---
+import Layout from '../layouts/Layout.astro';
+const title = 'Supernet Calculator - Find Summary Routes for CIDR Blocks';
+const desc = 'Free online supernet calculator. Find the smallest summary route (supernet) that encompasses multiple CIDR blocks. Essential for route aggregation.';
+const canonical = '/supernet-calculator';
+---
+<Layout title={title} description={desc} canonical={canonical}>
+  <script type="application/ld+json" set:html={JSON.stringify({
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [{
+      "@type": "Question",
+      "name": "What is supernetting used for?",
+      "acceptedAnswer": { "@type": "Answer", "text": "<p>Supernetting is used for route aggregation (also called route summarization) to combine multiple smaller subnetworks into a single larger network advertisement. This reduces the size of routing tables, improves router performance, lowers bandwidth usage for routing updates, and simplifies network management. ISPs and cloud providers use supernetting extensively to minimize the number of routes they advertise across the internet.</p>" }
+    }, {
+      "@type": "Question",
+      "name": "What are the limitations of supernetting?",
+      "acceptedAnswer": { "@type": "Answer", "text": "<p>The main limitations of supernetting include: 1) Subnets must be contiguous (adjacent) to be aggregated into a single supernet. 2) All subnets must use the same highest-order bits. 3) Supernetting can cause routing inefficiencies if networks are not carefully planned, leading to suboptimal routing paths. 4) It requires compatible routing protocols that support CIDR, like RIPv2, OSPF, or BGP.</p>" }
+    }, {
+      "@type": "Question",
+      "name": "What is considered a supernet?",
+      "acceptedAnswer": { "@type": "Answer", "text": "<p>A supernet is any IP network that encompasses two or more smaller subnets through route aggregation. In CIDR notation, a supernet has a smaller prefix length (shorter mask) than the subnets it contains. For example, 10.0.0.0/22 is a supernet of 10.0.0.0/24, 10.0.1.0/24, 10.0.2.0/24, and 10.0.3.0/24. The supernet always represents a larger IP address range than any of its constituent subnets.</p>" }
+    }, {
+      "@type": "Question",
+      "name": "Is supernetting the same as subnetting?",
+      "acceptedAnswer": { "@type": "Answer", "text": "<p>No, supernetting and subnetting are opposite processes. Subnetting divides a larger network into smaller subnetworks by increasing the prefix length (using a longer subnet mask). Supernetting combines smaller networks into a larger one by decreasing the prefix length (using a shorter mask). Subnetting creates more specific routes, while supernetting creates more general summary routes.</p>" }
+    }, {
+      "@type": "Question",
+      "name": "What is the difference between CIDR and supernetting?",
+      "acceptedAnswer": { "@type": "Answer", "text": "<p>CIDR (Classless Inter-Domain Routing) is the overall addressing standard that replaced classful IP addressing and allows arbitrary prefix lengths. Supernetting is a specific technique within CIDR that aggregates multiple contiguous subnets into a single summarized route. In other words, CIDR is the system that makes supernetting possible by removing the fixed class boundaries. Supernetting is one of the key practical applications enabled by CIDR.</p>" }
+    }]
+  })} />
+
+  <main class="py-10 sm:py-14 min-h-[80vh]">
+    <div class="container-calc max-w-4xl">
+      <div class="mb-6">
+        <a href="/" class="text-xs text-[var(--color-link)] hover:underline flex items-center gap-1 mb-2">&larr; Back to Main Calculator</a>
+        <h1 class="text-2xl sm:text-3xl font-bold text-[var(--color-ink)] dark:text-white tracking-tight">Supernet Calculator</h1>
+        <p class="text-sm text-[var(--color-body)] dark:text-[#A1A1AA] mt-1">Calculate the smallest summary route (supernet) for multiple CIDR blocks.</p>
+      </div>
+
+      <div class="card p-6 mb-8">
+        <h2 class="text-base font-semibold text-[var(--color-ink)] dark:text-white mb-3">Route Summarization</h2>
+        <div class="mb-3">
+          <label class="block text-xs font-medium text-[var(--color-mute)] mb-1" for="supernet-input">CIDR Blocks (one per line or comma separated)</label>
+          <textarea id="supernet-input" class="input-field h-24 text-sm font-mono pt-2 resize-y" placeholder={"10.0.0.0/24\n10.0.1.0/24\n10.0.2.0/24"}>10.0.0.0/24&#10;10.0.1.0/24</textarea>
+        </div>
+        <button id="calc-supernet-btn" class="btn-primary text-xs px-5 h-10 font-semibold cursor-pointer">Calculate Supernet</button>
+        <div id="supernet-results" class="mt-4 text-xs"></div>
+        <div class="flex gap-2 mt-4 pt-4 border-t border-[var(--color-hairline)] dark:border-[#27272A]">
+          <button id="copy-all-btn" class="flex items-center gap-1.5 rounded-lg border border-[#6366f1] text-[#6366f1] hover:bg-[#6366f1] hover:text-white dark:border-[#818cf8] dark:text-[#818cf8] dark:hover:bg-[#818cf8] dark:hover:text-[#0f172a] text-xs font-medium h-9 px-3 transition-colors duration-150">
+            <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+            Copy
+          </button>
+          <button id="share-btn" class="flex items-center gap-1.5 rounded-lg border border-[#10b981] text-[#10b981] hover:bg-[#10b981] hover:text-white dark:border-[#34d399] dark:text-[#34d399] dark:hover:bg-[#34d399] dark:hover:text-[#0f172a] text-xs font-medium h-9 px-3 transition-colors duration-150">
+            <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/></svg>
+            Share
+          </button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <section class="pb-16 sm:pb-20">
+    <div class="container-calc max-w-4xl mx-auto">
+      <div class="card p-6 sm:p-8 lg:p-10">
+        <article>
+          <div class="flex items-center gap-2 text-xs font-semibold text-[#6366f1] dark:text-[#818cf8] uppercase tracking-wider mb-3">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+            <span>Networking Guide</span>
+          </div>
+
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-[var(--color-ink)] dark:text-white tracking-tight leading-tight mb-4">What is Supernetting? A Complete Guide to Route Summarization</h2>
+
+          <p class="text-sm text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-8">Supernetting, also known as route summarization or route aggregation, is the process of combining multiple adjacent IP subnetworks into a single larger network. While subnetting divides a network into smaller pieces, supernetting does the reverse—it merges smaller networks into a larger block represented by a shorter prefix length. This technique is fundamental to keeping the internet routing table manageable and is used by every major ISP and cloud provider worldwide.</p>
+
+          <h3 class="text-lg sm:text-xl font-bold text-[var(--color-ink)] dark:text-white flex items-center gap-2 mb-3">
+            <span class="w-1.5 h-5 rounded-full bg-[#6366f1] shrink-0"></span>
+            Understanding Supernetting
+          </h3>
+          <p class="text-sm sm:text-base text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-4">Supernetting works by finding a common prefix that spans multiple contiguous subnets. For example, four /24 networks (192.168.0.0/24 through 192.168.3.0/24) can be summarized into a single /22 supernet: 192.168.0.0/22. The /22 prefix contains all addresses from 192.168.0.0 to 192.168.3.255, covering all four original subnets. Instead of advertising four separate routes, a router only needs to advertise one.</p>
+
+          <p class="text-sm sm:text-base text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-6">The key requirement for supernetting is that the subnets must be contiguous and aligned to binary boundaries. You cannot supernet non-adjacent networks or networks that do not fall on proper power-of-two boundaries. For instance, 10.0.1.0/24 and 10.0.2.0/24 can be supernetted into 10.0.0.0/22 only if 10.0.0.0/24 and 10.0.3.0/24 are also included. Otherwise, the supernet would include addresses outside the intended range.</p>
+
+          <h3 class="text-lg sm:text-xl font-bold text-[var(--color-ink)] dark:text-white flex items-center gap-2 mb-3">
+            <span class="w-1.5 h-5 rounded-full bg-[#6366f1] shrink-0"></span>
+            Benefits of Supernetting
+          </h3>
+          <p class="text-sm sm:text-base text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-4">The primary benefit of supernetting is routing table reduction. The global BGP routing table contains nearly one million routes, and without supernetting, that number would be several orders of magnitude higher. By aggregating customer prefixes into larger blocks, ISPs dramatically reduce the memory and CPU requirements of their core routers. This translates directly to lower hardware costs and more stable network operations.</p>
+
+          <p class="text-sm sm:text-base text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-4">Supernetting also improves network performance and stability. Smaller routing tables mean faster route lookups and quicker convergence when network topology changes occur. During a link failure, routers with summarized routes can recalculate paths more efficiently because there are fewer entries to process. This leads to shorter downtime and more resilient networks.</p>
+
+          <p class="text-sm sm:text-base text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-6">Another important benefit is reduced routing protocol overhead. Routing protocols like OSPF and BGP exchange routing information between routers. By summarizing routes at network boundaries, administrators can significantly reduce the amount of routing data that traverses WAN links and internet connections. This conserves bandwidth and improves the overall efficiency of the routing infrastructure.</p>
+
+          <h3 class="text-lg sm:text-xl font-bold text-[var(--color-ink)] dark:text-white flex items-center gap-2 mb-3">
+            <span class="w-1.5 h-5 rounded-full bg-[#6366f1] shrink-0"></span>
+            Supernetting vs. Subnetting
+          </h3>
+          <p class="text-sm sm:text-base text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-4">Supernetting and subnetting are opposite operations. Subnetting takes a large network and divides it into smaller pieces by increasing the prefix length. For example, a /24 network can be subnetted into four /26 networks. Supernetting takes smaller networks and combines them into a larger one by decreasing the prefix length, such as combining four /24 networks into a /22. Understanding both concepts is essential for effective IP network design.</p>
+
+          <p class="text-sm sm:text-base text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-6">In practice, network engineers use both techniques together. An organization might receive a /20 block from their ISP, subnet it into /24 networks for different departments, and then use supernetting to advertise the entire /20 back to the ISP as a single route. This hierarchical approach—subnetting internally and supernetting externally—is the foundation of efficient IP address management.</p>
+
+          <h3 class="text-lg sm:text-xl font-bold text-[var(--color-ink)] dark:text-white flex items-center gap-2 mb-3">
+            <span class="w-1.5 h-5 rounded-full bg-[#6366f1] shrink-0"></span>
+            Practical Applications of Supernetting
+          </h3>
+          <p class="text-sm sm:text-base text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-4">Supernetting is used extensively in real-world networking. Internet Service Providers use it to aggregate customer allocations into minimal route advertisements. Without BGP route aggregation, the internet would have collapsed under the weight of individual /24 advertisements. Cloud providers like AWS, Azure, and GCP use supernetting when advertising VPC blocks to on-premises networks via VPN or Direct Connect, ensuring route table limits are never exceeded.</p>
+
+          <p class="text-sm sm:text-base text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-4">Enterprise networks use supernetting at distribution and core layers to summarize routes from access switches. Instead of carrying routes for every VLAN, core routers only need to know the summarized supernet for each building or floor. This reduces the routing table size on core devices and speeds up convergence during network changes.</p>
+
+          <p class="text-sm sm:text-base text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed">IPv6 networking also relies heavily on supernetting. With 128-bit addresses, IPv6 routing tables could grow enormous without proper aggregation. The hierarchical nature of IPv6 address allocation—where ISPs receive /32 blocks and assign /48 or /56 to customers—is designed specifically to enable efficient supernetting and keep the IPv6 routing table manageable for decades to come.</p>
+        </article>
+      </div>
+
+      <hr class="my-10 border-[var(--color-hairline)] dark:border-[#27272A]" />
+
+      <div itemscope itemtype="https://schema.org/FAQPage">
+        <h2 class="text-xl sm:text-2xl font-bold text-[var(--color-ink)] dark:text-white mb-6">Frequently Asked Questions</h2>
+
+        <details class="card p-0 overflow-hidden mb-4 group" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+          <summary class="flex items-center justify-between px-5 sm:px-6 py-4 cursor-pointer text-base font-semibold text-[var(--color-ink)] dark:text-white hover:bg-[var(--color-canvas-soft)] dark:hover:bg-[#18181B] transition-colors list-none marker:hidden" itemprop="name">
+            <span>What is supernetting used for?</span>
+            <svg class="w-4 h-4 shrink-0 text-[var(--color-body)] dark:text-[#A1A1AA] transition-transform duration-200 group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </summary>
+          <div itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
+            <p itemprop="text" class="px-5 sm:px-6 pb-4 text-sm text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed">Supernetting is used for route aggregation (also called route summarization) to combine multiple smaller subnetworks into a single larger network advertisement. This reduces the size of routing tables, improves router performance, lowers bandwidth usage for routing updates, and simplifies network management. ISPs and cloud providers use supernetting extensively to minimize the number of routes they advertise across the internet.</p>
+          </div>
+        </details>
+
+        <details class="card p-0 overflow-hidden mb-4 group" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+          <summary class="flex items-center justify-between px-5 sm:px-6 py-4 cursor-pointer text-base font-semibold text-[var(--color-ink)] dark:text-white hover:bg-[var(--color-canvas-soft)] dark:hover:bg-[#18181B] transition-colors list-none marker:hidden" itemprop="name">
+            <span>What are the limitations of supernetting?</span>
+            <svg class="w-4 h-4 shrink-0 text-[var(--color-body)] dark:text-[#A1A1AA] transition-transform duration-200 group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </summary>
+          <div itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
+            <p itemprop="text" class="px-5 sm:px-6 pb-4 text-sm text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed">The main limitations of supernetting include: 1) Subnets must be contiguous (adjacent) to be aggregated into a single supernet. 2) All subnets must use the same highest-order bits. 3) Supernetting can cause routing inefficiencies if networks are not carefully planned, leading to suboptimal routing paths. 4) It requires compatible routing protocols that support CIDR, like RIPv2, OSPF, or BGP.</p>
+          </div>
+        </details>
+
+        <details class="card p-0 overflow-hidden mb-4 group" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+          <summary class="flex items-center justify-between px-5 sm:px-6 py-4 cursor-pointer text-base font-semibold text-[var(--color-ink)] dark:text-white hover:bg-[var(--color-canvas-soft)] dark:hover:bg-[#18181B] transition-colors list-none marker:hidden" itemprop="name">
+            <span>What is considered a supernet?</span>
+            <svg class="w-4 h-4 shrink-0 text-[var(--color-body)] dark:text-[#A1A1AA] transition-transform duration-200 group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </summary>
+          <div itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
+            <p itemprop="text" class="px-5 sm:px-6 pb-4 text-sm text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed">A supernet is any IP network that encompasses two or more smaller subnets through route aggregation. In CIDR notation, a supernet has a smaller prefix length (shorter mask) than the subnets it contains. For example, 10.0.0.0/22 is a supernet of 10.0.0.0/24, 10.0.1.0/24, 10.0.2.0/24, and 10.0.3.0/24. The supernet always represents a larger IP address range than any of its constituent subnets.</p>
+          </div>
+        </details>
+
+        <details class="card p-0 overflow-hidden mb-4 group" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+          <summary class="flex items-center justify-between px-5 sm:px-6 py-4 cursor-pointer text-base font-semibold text-[var(--color-ink)] dark:text-white hover:bg-[var(--color-canvas-soft)] dark:hover:bg-[#18181B] transition-colors list-none marker:hidden" itemprop="name">
+            <span>Is supernetting the same as subnetting?</span>
+            <svg class="w-4 h-4 shrink-0 text-[var(--color-body)] dark:text-[#A1A1AA] transition-transform duration-200 group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </summary>
+          <div itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
+            <p itemprop="text" class="px-5 sm:px-6 pb-4 text-sm text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed">No, supernetting and subnetting are opposite processes. Subnetting divides a larger network into smaller subnetworks by increasing the prefix length (using a longer subnet mask). Supernetting combines smaller networks into a larger one by decreasing the prefix length (using a shorter mask). Subnetting creates more specific routes, while supernetting creates more general summary routes.</p>
+          </div>
+        </details>
+
+        <details class="card p-0 overflow-hidden mb-4 group" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+          <summary class="flex items-center justify-between px-5 sm:px-6 py-4 cursor-pointer text-base font-semibold text-[var(--color-ink)] dark:text-white hover:bg-[var(--color-canvas-soft)] dark:hover:bg-[#18181B] transition-colors list-none marker:hidden" itemprop="name">
+            <span>What is the difference between CIDR and supernetting?</span>
+            <svg class="w-4 h-4 shrink-0 text-[var(--color-body)] dark:text-[#A1A1AA] transition-transform duration-200 group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </summary>
+          <div itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
+            <p itemprop="text" class="px-5 sm:px-6 pb-4 text-sm text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed">CIDR (Classless Inter-Domain Routing) is the overall addressing standard that replaced classful IP addressing and allows arbitrary prefix lengths. Supernetting is a specific technique within CIDR that aggregates multiple contiguous subnets into a single summarized route. In other words, CIDR is the system that makes supernetting possible by removing the fixed class boundaries. Supernetting is one of the key practical applications enabled by CIDR.</p>
+          </div>
+        </details>
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<script type="module">
+  import '../scripts/calculator.js';
+</script>

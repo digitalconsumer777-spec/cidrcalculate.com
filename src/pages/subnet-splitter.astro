@@ -1,0 +1,191 @@
+---
+import Layout from '../layouts/Layout.astro';
+const title = 'Subnet Splitter - Divide Networks into Equal Subnets';
+const desc = 'Free online subnet splitter. Divide any network into 2, 4, 8, 16, 32, or 64 equal-sized subnets instantly.';
+const canonical = '/subnet-splitter';
+---
+<Layout title={title} description={desc} canonical={canonical}>
+  <script type="application/ld+json" set:html={JSON.stringify({
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [{
+      "@type": "Question",
+      "name": "How to split a subnet?",
+      "acceptedAnswer": { "@type": "Answer", "text": "<p>To split a subnet, decide how many equal-sized subnets you need (e.g., 2, 4, 8, 16). Each split adds one bit to the prefix length. Splitting a /24 into 2 subnets gives two /25s; into 4 gives four /26s; into 8 gives eight /27s. Use a subnet splitter tool to automatically calculate the network address, broadcast address, and usable host range for each resulting subnet.</p>" }
+    }, {
+      "@type": "Question",
+      "name": "How to divide IP address into 4 subnets?",
+      "acceptedAnswer": { "@type": "Answer", "text": "<p>To divide an IP network into 4 equal subnets, add 2 bits to the prefix length (since 2^2 = 4). For example, 192.168.1.0/24 divided into 4 gives 192.168.1.0/26, 192.168.1.64/26, 192.168.1.128/26, and 192.168.1.192/26. Each /26 subnet provides 62 usable host addresses. Simply enter your network CIDR and select 4 subnets in the subnet splitter to see the full breakdown.</p>" }
+    }, {
+      "@type": "Question",
+      "name": "How many parts an IP address is split?",
+      "acceptedAnswer": { "@type": "Answer", "text": "<p>An IP address is split into two logical parts: the network portion (identifying the network) and the host portion (identifying individual devices). The subnet mask or CIDR prefix determines the boundary. For 192.168.1.0/24, the first 24 bits are the network part and the last 8 bits are the host part. When you split a subnet, you borrow bits from the host portion to create additional network bits for the new subnets.</p>" }
+    }, {
+      "@type": "Question",
+      "name": "What is L1, L2, L3, and L4 in networking?",
+      "acceptedAnswer": { "@type": "Answer", "text": "<p>L1, L2, L3, and L4 refer to layers of the OSI model. L1 (Physical layer) handles raw bit transmission over physical media. L2 (Data Link layer) handles framing and MAC addressing within a local network. L3 (Network layer) handles IP addressing, routing, and subnetting. L4 (Transport layer) handles end-to-end communication with TCP or UDP. Subnet splitting operates at L3 since it involves IP address division.</p>" }
+    }, {
+      "@type": "Question",
+      "name": "Do subnet splitting works in IPv6?",
+      "acceptedAnswer": { "@type": "Answer", "text": "<p>Yes, subnet splitting works in IPv6 just as in IPv4. The same binary principles apply—splitting a /48 into 4 subnets gives four /50s. However, IPv6 has a vastly larger address space, so subnets are typically assigned in /64 blocks. The subnet splitter tool works with any valid CIDR notation, including IPv6, allowing you to split IPv6 networks into equal-sized subnets for organized address allocation.</p>" }
+    }]
+  })} />
+
+  <main class="py-10 sm:py-14 min-h-[80vh]">
+    <div class="container-calc max-w-4xl">
+      <div class="mb-6">
+        <a href="/" class="text-xs text-[var(--color-link)] hover:underline flex items-center gap-1 mb-2">&larr; Back to Main Calculator</a>
+        <h1 class="text-2xl sm:text-3xl font-bold text-[var(--color-ink)] dark:text-white tracking-tight">Subnet Splitter</h1>
+        <p class="text-sm text-[var(--color-body)] dark:text-[#A1A1AA] mt-1">Split a network into equal-sized subnets.</p>
+      </div>
+
+      <div class="card p-6 mb-8">
+        <h2 class="text-base font-semibold text-[var(--color-ink)] dark:text-white mb-3">Equal Subnet Division</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-3">
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-medium text-[var(--color-mute)] mb-1" for="split-cidr">Network CIDR</label>
+            <input id="split-cidr" type="text" class="input-field h-10 text-sm font-mono" value="10.0.0.0/24" placeholder="10.0.0.0/24" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-[var(--color-mute)] mb-1" for="split-count">Subnets Count</label>
+            <select id="split-count" class="input-field h-10 text-sm cursor-pointer">
+              <option value="2">2 Subnets</option>
+              <option value="4" selected>4 Subnets</option>
+              <option value="8">8 Subnets</option>
+              <option value="16">16 Subnets</option>
+            </select>
+          </div>
+        </div>
+        <button id="split-btn" class="btn-primary text-xs px-5 h-10 font-semibold cursor-pointer">Split Network</button>
+        <div id="split-results" class="mt-4 text-xs"></div>
+        <div class="flex gap-2 mt-4 pt-4 border-t border-[var(--color-hairline)] dark:border-[#27272A]">
+          <button id="copy-all-btn" class="flex items-center gap-1.5 rounded-lg border border-[#6366f1] text-[#6366f1] hover:bg-[#6366f1] hover:text-white dark:border-[#818cf8] dark:text-[#818cf8] dark:hover:bg-[#818cf8] dark:hover:text-[#0f172a] text-xs font-medium h-9 px-3 transition-colors duration-150">
+            <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+            Copy
+          </button>
+          <button id="share-btn" class="flex items-center gap-1.5 rounded-lg border border-[#10b981] text-[#10b981] hover:bg-[#10b981] hover:text-white dark:border-[#34d399] dark:text-[#34d399] dark:hover:bg-[#34d399] dark:hover:text-[#0f172a] text-xs font-medium h-9 px-3 transition-colors duration-150">
+            <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/></svg>
+            Share
+          </button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <section class="pb-16 sm:pb-20">
+    <div class="container-calc max-w-4xl mx-auto">
+      <div class="card p-6 sm:p-8 lg:p-10">
+        <article>
+          <div class="flex items-center gap-2 text-xs font-semibold text-[#6366f1] dark:text-[#818cf8] uppercase tracking-wider mb-3">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+            <span>Networking Guide</span>
+          </div>
+
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-[var(--color-ink)] dark:text-white tracking-tight leading-tight mb-4">What Is Subnet Splitting and Why Is It Important?</h2>
+
+          <p class="text-sm text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-8">Subnet splitting is the process of dividing a larger IP network into smaller, equal-sized subnets. It is a fundamental technique in network design that enables efficient address allocation, improved network performance, and better security segmentation. Whether you are managing a small office network or a large enterprise infrastructure, understanding subnet splitting is essential for building scalable and organized networks.</p>
+
+          <h3 class="text-lg sm:text-xl font-bold text-[var(--color-ink)] dark:text-white flex items-center gap-2 mb-3">
+            <span class="w-1.5 h-5 rounded-full bg-[#6366f1] shrink-0"></span>
+            How Subnet Splitting Works
+          </h3>
+          <p class="text-sm sm:text-base text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-4">Subnet splitting works by borrowing bits from the host portion of an IP address to create additional network bits. Each time you split a subnet, you add one bit to the prefix length. Splitting a /24 into 2 subnets requires one additional bit, producing two /25 subnets. Splitting into 4 subnets requires two additional bits, producing four /26 subnets. The number of resulting subnets is always 2^n where n is the number of bits borrowed.</p>
+
+          <p class="text-sm sm:text-base text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-6">For example, take the network 10.0.0.0/24. Splitting it into 4 subnets means borrowing 2 bits from the host portion, giving a new prefix of /26. The four subnets are: 10.0.0.0/26, 10.0.0.64/26, 10.0.0.128/26, and 10.0.0.192/26. Each /26 provides 62 usable host addresses. The subnet splitter tool automates this calculation and displays the complete details for each resulting subnet.</p>
+
+          <h3 class="text-lg sm:text-xl font-bold text-[var(--color-ink)] dark:text-white flex items-center gap-2 mb-3">
+            <span class="w-1.5 h-5 rounded-full bg-[#6366f1] shrink-0"></span>
+            Why Subnet Splitting Is Important
+          </h3>
+          <p class="text-sm sm:text-base text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-4">Subnet splitting is important for several reasons. First, it improves network performance by reducing broadcast domain sizes. In a single large network, broadcast traffic reaches every device, consuming bandwidth and CPU cycles. By splitting the network into smaller subnets, broadcasts are contained within each subnet, reducing unnecessary traffic and improving overall network performance.</p>
+
+          <p class="text-sm sm:text-base text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-4">Second, subnet splitting enhances security by creating logical network boundaries. Different departments, functions, or security zones can be placed in separate subnets. Network administrators can then apply firewall rules and access control lists (ACLs) between subnets to control traffic flow. This segmentation is a cornerstone of the zero-trust security model and is critical for protecting sensitive resources.</p>
+
+          <p class="text-sm sm:text-base text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-6">Third, subnet splitting enables efficient IP address management. Instead of assigning a large block of addresses to a small team, you can split the network into appropriately sized subnets. This conserves IP address space and ensures that addresses are available for future growth. In large organizations, proper subnet splitting reduces routing table complexity through route summarization, making the network more efficient and easier to manage.</p>
+
+          <h3 class="text-lg sm:text-xl font-bold text-[var(--color-ink)] dark:text-white flex items-center gap-2 mb-3">
+            <span class="w-1.5 h-5 rounded-full bg-[#6366f1] shrink-0"></span>
+            Splitting IP Addresses Into Equal Subnets
+          </h3>
+          <p class="text-sm sm:text-base text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-4">To split an IP address into equal subnets, follow these steps. Identify your base network in CIDR notation, for example 192.168.1.0/24. Decide how many subnets you need: 2, 4, 8, or 16. Calculate the new prefix length by adding log2(number of subnets) to the original prefix. For 4 subnets from a /24, the new prefix is /26. Each subnet will have the same number of host addresses, making this approach ideal for scenarios where all departments or segments have similar size requirements.</p>
+
+          <p class="text-sm sm:text-base text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-6">The subnet splitter tool supports splitting into 2, 4, 8, and 16 subnets. For each resulting subnet, the tool displays the network address, broadcast address, subnet mask, CIDR notation, and usable host range. This makes it easy to configure routers, switches, firewalls, and DHCP scopes with the correct subnet information. Whether you are planning a new network deployment or reorganizing an existing one, the subnet splitter provides instant, accurate results.</p>
+
+          <h3 class="text-lg sm:text-xl font-bold text-[var(--color-ink)] dark:text-white flex items-center gap-2 mb-3">
+            <span class="w-1.5 h-5 rounded-full bg-[#6366f1] shrink-0"></span>
+            Subnet Splitting in the OSI Model
+          </h3>
+          <p class="text-sm sm:text-base text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-4">Subnet splitting operates at Layer 3 (Network layer) of the OSI model. This is the layer responsible for IP addressing and routing. The L1 (Physical) layer handles electrical signals, L2 (Data Link) handles MAC addresses and frames, L3 handles IP addresses and routing decisions, and L4 (Transport) handles TCP/UDP connections. Understanding this layering helps network professionals troubleshoot issues and design networks with proper separation of concerns.</p>
+
+          <p class="text-sm sm:text-base text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-6">When you split a subnet at L3, the L2 layer below it must also be configured correctly. Each subnet typically maps to a separate VLAN (Virtual Local Area Network) at L2, ensuring that traffic is isolated at both layers. Switches handle L2 segmentation with VLANs, while routers handle L3 routing between subnets. This two-layer approach provides robust traffic isolation and forms the foundation of modern enterprise network design.</p>
+
+          <h3 class="text-lg sm:text-xl font-bold text-[var(--color-ink)] dark:text-white flex items-center gap-2 mb-3">
+            <span class="w-1.5 h-5 rounded-full bg-[#6366f1] shrink-0"></span>
+            Subnet Splitting in IPv6
+          </h3>
+          <p class="text-sm sm:text-base text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed">Subnet splitting works the same way in IPv6 as in IPv4. The same binary math applies—bits are borrowed from the host portion to create additional subnets. IPv6 networks are typically assigned in /48 or /56 blocks, with individual subnets using /64 prefixes. The subnet splitter tool supports IPv6 CIDR notation, making it easy to plan and document IPv6 address allocations. With the massive address space of IPv6, subnet splitting ensures organized and hierarchical address management across your entire network infrastructure.</p>
+        </article>
+      </div>
+
+      <hr class="my-10 border-[var(--color-hairline)] dark:border-[#27272A]" />
+
+      <div itemscope itemtype="https://schema.org/FAQPage">
+        <h2 class="text-xl sm:text-2xl font-bold text-[var(--color-ink)] dark:text-white mb-6">Frequently Asked Questions</h2>
+
+        <details class="card p-0 overflow-hidden mb-4 group" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+          <summary class="flex items-center justify-between px-5 sm:px-6 py-4 cursor-pointer text-base font-semibold text-[var(--color-ink)] dark:text-white hover:bg-[var(--color-canvas-soft)] dark:hover:bg-[#18181B] transition-colors list-none marker:hidden" itemprop="name">
+            <span>How to split a subnet?</span>
+            <svg class="w-4 h-4 shrink-0 text-[var(--color-body)] dark:text-[#A1A1AA] transition-transform duration-200 group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </summary>
+          <div itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
+            <p itemprop="text" class="px-5 sm:px-6 pb-4 text-sm text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed">To split a subnet, decide how many equal-sized subnets you need (e.g., 2, 4, 8, 16). Each split adds one bit to the prefix length. Splitting a /24 into 2 subnets gives two /25s; into 4 gives four /26s; into 8 gives eight /27s. Use a subnet splitter tool to automatically calculate the network address, broadcast address, and usable host range for each resulting subnet.</p>
+          </div>
+        </details>
+
+        <details class="card p-0 overflow-hidden mb-4 group" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+          <summary class="flex items-center justify-between px-5 sm:px-6 py-4 cursor-pointer text-base font-semibold text-[var(--color-ink)] dark:text-white hover:bg-[var(--color-canvas-soft)] dark:hover:bg-[#18181B] transition-colors list-none marker:hidden" itemprop="name">
+            <span>How to divide IP address into 4 subnets?</span>
+            <svg class="w-4 h-4 shrink-0 text-[var(--color-body)] dark:text-[#A1A1AA] transition-transform duration-200 group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </summary>
+          <div itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
+            <p itemprop="text" class="px-5 sm:px-6 pb-4 text-sm text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed">To divide an IP network into 4 equal subnets, add 2 bits to the prefix length (since 2^2 = 4). For example, 192.168.1.0/24 divided into 4 gives 192.168.1.0/26, 192.168.1.64/26, 192.168.1.128/26, and 192.168.1.192/26. Each /26 subnet provides 62 usable host addresses. Simply enter your network CIDR and select 4 subnets in the subnet splitter to see the full breakdown.</p>
+          </div>
+        </details>
+
+        <details class="card p-0 overflow-hidden mb-4 group" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+          <summary class="flex items-center justify-between px-5 sm:px-6 py-4 cursor-pointer text-base font-semibold text-[var(--color-ink)] dark:text-white hover:bg-[var(--color-canvas-soft)] dark:hover:bg-[#18181B] transition-colors list-none marker:hidden" itemprop="name">
+            <span>How many parts an IP address is split?</span>
+            <svg class="w-4 h-4 shrink-0 text-[var(--color-body)] dark:text-[#A1A1AA] transition-transform duration-200 group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </summary>
+          <div itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
+            <p itemprop="text" class="px-5 sm:px-6 pb-4 text-sm text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed">An IP address is split into two logical parts: the network portion (identifying the network) and the host portion (identifying individual devices). The subnet mask or CIDR prefix determines the boundary. For 192.168.1.0/24, the first 24 bits are the network part and the last 8 bits are the host part. When you split a subnet, you borrow bits from the host portion to create additional network bits for the new subnets.</p>
+          </div>
+        </details>
+
+        <details class="card p-0 overflow-hidden mb-4 group" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+          <summary class="flex items-center justify-between px-5 sm:px-6 py-4 cursor-pointer text-base font-semibold text-[var(--color-ink)] dark:text-white hover:bg-[var(--color-canvas-soft)] dark:hover:bg-[#18181B] transition-colors list-none marker:hidden" itemprop="name">
+            <span>What is L1, L2, L3, and L4 in networking?</span>
+            <svg class="w-4 h-4 shrink-0 text-[var(--color-body)] dark:text-[#A1A1AA] transition-transform duration-200 group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </summary>
+          <div itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
+            <p itemprop="text" class="px-5 sm:px-6 pb-4 text-sm text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed">L1, L2, L3, and L4 refer to layers of the OSI model. L1 (Physical layer) handles raw bit transmission over physical media. L2 (Data Link layer) handles framing and MAC addressing within a local network. L3 (Network layer) handles IP addressing, routing, and subnetting. L4 (Transport layer) handles end-to-end communication with TCP or UDP. Subnet splitting operates at L3 since it involves IP address division.</p>
+          </div>
+        </details>
+
+        <details class="card p-0 overflow-hidden mb-4 group" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+          <summary class="flex items-center justify-between px-5 sm:px-6 py-4 cursor-pointer text-base font-semibold text-[var(--color-ink)] dark:text-white hover:bg-[var(--color-canvas-soft)] dark:hover:bg-[#18181B] transition-colors list-none marker:hidden" itemprop="name">
+            <span>Do subnet splitting works in IPv6?</span>
+            <svg class="w-4 h-4 shrink-0 text-[var(--color-body)] dark:text-[#A1A1AA] transition-transform duration-200 group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </summary>
+          <div itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
+            <p itemprop="text" class="px-5 sm:px-6 pb-4 text-sm text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed">Yes, subnet splitting works in IPv6 just as in IPv4. The same binary principles apply—splitting a /48 into 4 subnets gives four /50s. However, IPv6 has a vastly larger address space, so subnets are typically assigned in /64 blocks. The subnet splitter tool works with any valid CIDR notation, including IPv6, allowing you to split IPv6 networks into equal-sized subnets for organized address allocation.</p>
+          </div>
+        </details>
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<script type="module">
+  import '../scripts/calculator.js';
+</script>

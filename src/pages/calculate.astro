@@ -1,0 +1,36 @@
+---
+import Layout from '../layouts/Layout.astro';
+
+const { ip, prefix } = Astro.url.searchParams;
+const canonical = `/calculate?ip=${encodeURIComponent(ip || '192.168.1.0')}&prefix=${prefix || '24'}`;
+const title = `CIDR Calculator - ${ip || '192.168.1.0'}/${prefix || '24'} Subnet Results`;
+const description = `View detailed subnet calculation for ${ip || '192.168.1.0'}/${prefix || '24'}. Includes network address, broadcast address, host range, and binary visualization.`;
+---
+
+<Layout title={title} description={description} canonical={canonical}>
+  <div id="app">
+    <main class="py-12">
+      <div class="container-calc max-w-[800px]">
+        <div class="card p-6 text-center" role="status" aria-live="polite">
+          <p class="text-sm text-[var(--color-body)] dark:text-[#a0a0a0]">Loading calculation for <strong class="font-mono text-[var(--color-ink)] dark:text-white">{ip || '192.168.1.0'}/{prefix || '24'}</strong>...</p>
+          <p class="text-xs text-[var(--color-mute)] mt-2">
+            <a href="/" class="text-[var(--color-link)] hover:underline">Open the full calculator</a> for complete results.
+          </p>
+        </div>
+      </div>
+    </main>
+  </div>
+</Layout>
+
+<script type="module">
+  import { calculate } from '../lib/ipv4.js';
+
+  const params = new URLSearchParams(window.location.search);
+  const ip = params.get('ip') || '192.168.1.0';
+  const prefix = parseInt(params.get('prefix') || '24', 10);
+
+  if (ip && !isNaN(prefix)) {
+    // Redirect to main page with pre-filled values
+    window.location.href = `/?ip=${encodeURIComponent(ip)}&prefix=${prefix}`;
+  }
+</script>

@@ -1,0 +1,705 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout>
+  <div id="app">
+    <main>
+      <!-- Hero + Calculator (above the fold) -->
+      <section id="calculator" class="pt-6 pb-8 sm:pb-12" aria-label="CIDR Calculator">
+        <div class="container-calc">
+          <!-- Compact hero -->
+          <div class="text-center mb-6">
+            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[var(--color-canvas-soft-2)] dark:bg-[#18181B] text-xs text-[var(--color-body)] dark:text-[#A1A1AA] border border-[var(--color-hairline)] dark:border-[#27272A] mb-4 font-mono">
+              <span class="relative flex h-1.5 w-1.5">
+                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
+                <span class="relative inline-flex rounded-full h-1.5 w-1.5 bg-green-500"></span>
+              </span>
+              Free &bull; Instant
+            </div>
+            <h1 class="text-[clamp(2rem,5vw,3rem)] font-extrabold tracking-tight leading-[1.05] mb-2 bg-gradient-to-br from-[var(--color-ink)] to-[var(--color-link)] dark:from-white dark:to-[#60A5FA] [background-clip:text] [-webkit-background-clip:text] [-webkit-text-fill-color:transparent]" fetchpriority="high">
+              CIDR Calculator
+            </h1>
+            <p class="text-sm sm:text-base text-[var(--color-body)] dark:text-[#A1A1AA] max-w-[560px] mx-auto">
+              Instant subnet calculations with interactive binary visualization.
+            </p>
+          </div>
+
+          <!-- Input Card -->
+          <div class="card p-4 sm:p-5 mb-4 animate-fade-in-up">
+            <div class="flex flex-col sm:flex-row gap-2 sm:gap-3">
+              <div class="flex-1 min-w-0">
+                <label for="ip-input" class="section-label block mb-1.5">IP/CIDR</label>
+                <input
+                  id="ip-input"
+                  type="text"
+                  class="input-field font-mono"
+                  placeholder="192.168.1.0/24"
+                  value="192.168.1.0/24"
+                  autocomplete="off"
+                  spellcheck="false"
+                  aria-describedby="input-help"
+                />
+              </div>
+              <div class="sm:w-[120px]">
+                <label for="prefix-input" class="section-label block mb-1.5">Prefix</label>
+                <div class="relative">
+                  <span class="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--color-mute)] dark:text-[#71717A] font-mono text-sm" aria-hidden="true">/</span>
+                  <input
+                    id="prefix-input"
+                    type="number"
+                    class="input-field font-mono pl-7"
+                    min="0"
+                    max="32"
+                    value="24"
+                    aria-label="Subnet prefix length"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <!-- Validation -->
+            <div id="validation-messages" class="mt-2" role="alert" aria-live="polite"></div>
+
+            <!-- Live IP Preview -->
+            <div id="ip-preview" class="mt-3 pt-3 border-t border-[var(--color-hairline)] dark:border-[#27272A] flex items-center justify-center"></div>
+
+            <!-- Presets -->
+            <div class="mt-3 pt-3 border-t border-[var(--color-hairline)] dark:border-[#27272A]">
+              <div class="flex flex-wrap gap-1" role="group" aria-label="Quick prefix presets">
+                <button class="preset-btn px-2.5 py-1 text-xs font-mono rounded-md border border-[var(--color-hairline)] dark:border-[#27272A] text-[var(--color-body)] dark:text-[#A1A1AA] hover:bg-[var(--color-canvas-soft-2)] dark:hover:bg-[#18181B] transition-colors cursor-pointer" data-prefix="8">/8</button>
+                <button class="preset-btn px-2.5 py-1 text-xs font-mono rounded-md border border-[var(--color-hairline)] dark:border-[#27272A] text-[var(--color-body)] dark:text-[#A1A1AA] hover:bg-[var(--color-canvas-soft-2)] dark:hover:bg-[#18181B] transition-colors cursor-pointer" data-prefix="15">/15</button>
+                <button class="preset-btn px-2.5 py-1 text-xs font-mono rounded-md border border-[var(--color-hairline)] dark:border-[#27272A] text-[var(--color-body)] dark:text-[#A1A1AA] hover:bg-[var(--color-canvas-soft-2)] dark:hover:bg-[#18181B] transition-colors cursor-pointer" data-prefix="16">/16</button>
+                <button class="preset-btn px-2.5 py-1 text-xs font-mono rounded-md border bg-[var(--color-link-bg-soft)] dark:bg-[#2563EB22] border-[var(--color-link)]/30 dark:border-[#2563EB]/30 text-[var(--color-link)] dark:text-[#60A5FA] cursor-pointer" data-prefix="24">/24</button>
+                <button class="preset-btn px-2.5 py-1 text-xs font-mono rounded-md border border-[var(--color-hairline)] dark:border-[#27272A] text-[var(--color-body)] dark:text-[#A1A1AA] hover:bg-[var(--color-canvas-soft-2)] dark:hover:bg-[#18181B] transition-colors cursor-pointer" data-prefix="25">/25</button>
+                <button class="preset-btn px-2.5 py-1 text-xs font-mono rounded-md border border-[var(--color-hairline)] dark:border-[#27272A] text-[var(--color-body)] dark:text-[#A1A1AA] hover:bg-[var(--color-canvas-soft-2)] dark:hover:bg-[#18181B] transition-colors cursor-pointer" data-prefix="26">/26</button>
+                <button class="preset-btn px-2.5 py-1 text-xs font-mono rounded-md border border-[var(--color-hairline)] dark:border-[#27272A] text-[var(--color-body)] dark:text-[#A1A1AA] hover:bg-[var(--color-canvas-soft-2)] dark:hover:bg-[#18181B] transition-colors cursor-pointer" data-prefix="27">/27</button>
+                <button class="preset-btn px-2.5 py-1 text-xs font-mono rounded-md border border-[var(--color-hairline)] dark:border-[#27272A] text-[var(--color-body)] dark:text-[#A1A1AA] hover:bg-[var(--color-canvas-soft-2)] dark:hover:bg-[#18181B] transition-colors cursor-pointer" data-prefix="28">/28</button>
+                <button class="preset-btn px-2.5 py-1 text-xs font-mono rounded-md border border-[var(--color-hairline)] dark:border-[#27272A] text-[var(--color-body)] dark:text-[#A1A1AA] hover:bg-[var(--color-canvas-soft-2)] dark:hover:bg-[#18181B] transition-colors cursor-pointer" data-prefix="29">/29</button>
+                <button class="preset-btn px-2.5 py-1 text-xs font-mono rounded-md border border-[var(--color-hairline)] dark:border-[#27272A] text-[var(--color-body)] dark:text-[#A1A1AA] hover:bg-[var(--color-canvas-soft-2)] dark:hover:bg-[#18181B] transition-colors cursor-pointer" data-prefix="30">/30</button>
+                <button class="preset-btn px-2.5 py-1 text-xs font-mono rounded-md border border-[var(--color-hairline)] dark:border-[#27272A] text-[var(--color-body)] dark:text-[#A1A1AA] hover:bg-[var(--color-canvas-soft-2)] dark:hover:bg-[#18181B] transition-colors cursor-pointer" data-prefix="31">/31</button>
+                <button class="preset-btn px-2.5 py-1 text-xs font-mono rounded-md border border-[var(--color-hairline)] dark:border-[#27272A] text-[var(--color-body)] dark:text-[#A1A1AA] hover:bg-[var(--color-canvas-soft-2)] dark:hover:bg-[#18181B] transition-colors cursor-pointer" data-prefix="32">/32</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Results Area -->
+          <div id="results-area">
+            <!-- Desktop two-column layout -->
+            <div class="lg:grid lg:grid-cols-[1fr_280px] lg:gap-4">
+              <!-- Main content -->
+              <div class="space-y-4">
+                <!-- Binary Visualization (HERO) -->
+                <div id="binary-section" class="card p-4 sm:p-5 animate-fade-in-up" role="region" aria-label="Binary visualization">
+                  <div class="flex items-center justify-between mb-3">
+                    <div class="flex items-center gap-2">
+                      <svg class="w-4 h-4 text-[var(--color-body)] dark:text-[#A1A1AA]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M7 20l4-16m2 16l4-16M6 9h14M4 15h14"/></svg>
+                      <h2 class="text-sm font-semibold text-[var(--color-ink)] dark:text-white tracking-tight">Binary Visualization</h2>
+                    </div>
+                    <div class="flex items-center gap-3 text-[11px] font-mono">
+                      <span class="flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-sm bg-[var(--color-network)]" aria-hidden="true"></span>
+                        <span class="text-[var(--color-mute)]">Network</span>
+                      </span>
+                      <span class="flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-sm bg-[var(--color-host)]" aria-hidden="true"></span>
+                        <span class="text-[var(--color-mute)]">Host</span>
+                      </span>
+                    </div>
+                  </div>
+
+                  <div id="binary-bits" class="flex flex-wrap gap-0.5 sm:gap-1 justify-center mb-3" role="group" aria-label="32-bit binary representation"></div>
+
+                  <div id="color-bar" class="h-2 rounded-full overflow-hidden flex mb-3" role="img" aria-label="Network and host portion visualization"></div>
+
+                  <div class="flex flex-wrap justify-center gap-3 sm:gap-4 text-[11px] font-mono text-[var(--color-mute)] dark:text-[#71717A]">
+                    <span id="octet-label" class="tabular-nums">Octet: 1</span>
+                    <span id="position-label" class="tabular-nums">Bit: 0</span>
+                    <span id="value-label" class="tabular-nums">Value: 128</span>
+                  </div>
+                </div>
+
+                <!-- Grouped Results -->
+                <div id="grouped-results" class="space-y-3"></div>
+
+                <!-- Network Visualization -->
+                <div id="network-viz-section" class="card p-4 sm:p-5 animate-fade-in-up" role="region" aria-label="Network range">
+                  <div class="flex items-center gap-2 mb-3">
+                    <svg class="w-4 h-4 text-[var(--color-body)] dark:text-[#A1A1AA]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/></svg>
+                    <h2 class="text-sm font-semibold text-[var(--color-ink)] dark:text-white tracking-tight">Network Range</h2>
+                  </div>
+                  <div id="network-viz" class="network-viz-bar animate-fade-in" role="img" aria-label="Network to broadcast range visualization"></div>
+                  <div id="network-viz-labels" class="network-viz-labels"></div>
+                </div>
+
+                <!-- Utility Toolbar -->
+                <div id="utility-toolbar" class="card p-3 animate-fade-in-up" role="region" aria-label="Export and share">
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <button id="copy-all-btn" class="btn-ghost btn-sm" aria-label="Copy all results">
+                      <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+                      Copy
+                    </button>
+                    <button id="export-json-btn" class="btn-ghost btn-sm">
+                      <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                      JSON
+                    </button>
+                    <button id="export-csv-btn" class="btn-ghost btn-sm">
+                      <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                      CSV
+                    </button>
+                    <button id="share-btn" class="btn-ghost btn-sm">
+                      <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/></svg>
+                      Share
+                    </button>
+                    <button id="print-btn" class="btn-ghost btn-sm">
+                      <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+                      Print
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Sticky Summary Sidebar -->
+              <div class="hidden lg:block">
+                <div class="results-summary">
+                  <div class="card p-4 animate-fade-in-up">
+                    <div class="flex items-center gap-2 mb-3">
+                      <svg class="w-4 h-4 text-[var(--color-body)] dark:text-[#A1A1AA]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+                      <h3 class="text-xs font-semibold text-[var(--color-ink)] dark:text-white tracking-tight uppercase">Summary</h3>
+                    </div>
+                    <div id="results-summary-content" class="space-y-2.5"></div>
+                    <div class="mt-3 pt-3 border-t border-[var(--color-hairline)] dark:border-[#27272A]">
+                      <button id="copy-all-sidebar" class="btn-primary w-full text-xs" aria-label="Copy all results">
+                        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+                        Copy All
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Subnet Table (collapsible on mobile) -->
+            <div id="subnet-section" class="mt-4">
+              <div class="card overflow-hidden">
+                <button id="subnet-toggle" class="w-full flex items-center justify-between p-4 cursor-pointer bg-transparent border-none text-left" aria-expanded="false" aria-controls="subnet-content">
+                  <div class="flex items-center gap-2">
+                    <svg class="w-4 h-4 text-[var(--color-body)] dark:text-[#A1A1AA]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 10h16M4 14h16M4 18h16"/></svg>
+                    <span class="text-sm font-semibold text-[var(--color-ink)] dark:text-white tracking-tight">Subnet Table</span>
+                    <span id="subnet-count-badge" class="text-[11px] font-mono text-[var(--color-mute)] px-2 py-0.5 rounded-full bg-[var(--color-canvas-soft-2)] dark:bg-[#27272A]">0</span>
+                  </div>
+                  <svg id="subnet-chevron" class="w-4 h-4 text-[var(--color-body)] dark:text-[#A1A1AA] transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                </button>
+                <div id="subnet-content" class="accordion-collapse">
+                  <div>
+                    <div class="px-4 pb-4">
+                      <div class="flex items-center gap-2 mb-3">
+                        <input id="subnet-search" type="text" class="input-field h-9 text-xs flex-1" placeholder="Search subnets..." aria-label="Search subnets" />
+                        <button id="export-subnet-csv" class="btn-ghost btn-sm whitespace-nowrap">CSV</button>
+                      </div>
+                      <div class="overflow-x-auto -mx-4 sm:mx-0">
+                        <table class="w-full text-left text-xs min-w-[500px]" role="table" aria-label="Subnet list">
+                          <thead>
+                            <tr class="border-b border-[var(--color-hairline)] dark:border-[#27272A]">
+                              <th class="p-2 font-mono text-[11px] font-semibold text-[var(--color-mute)] dark:text-[#71717A] uppercase tracking-wider">Network</th>
+                              <th class="p-2 font-mono text-[11px] font-semibold text-[var(--color-mute)] dark:text-[#71717A] uppercase tracking-wider hidden sm:table-cell">Broadcast</th>
+                              <th class="p-2 font-mono text-[11px] font-semibold text-[var(--color-mute)] dark:text-[#71717A] uppercase tracking-wider">First</th>
+                              <th class="p-2 font-mono text-[11px] font-semibold text-[var(--color-mute)] dark:text-[#71717A] uppercase tracking-wider hidden md:table-cell">Last</th>
+                              <th class="p-2 font-mono text-[11px] font-semibold text-[var(--color-mute)] dark:text-[#71717A] uppercase tracking-wider">Hosts</th>
+                              <th class="p-2 font-mono text-[11px] font-semibold text-[var(--color-mute)] dark:text-[#71717A] uppercase tracking-wider">CIDR</th>
+                            </tr>
+                          </thead>
+                          <tbody id="subnet-tbody"></tbody>
+                        </table>
+                        <div id="no-subnets" class="hidden p-6 text-center text-xs text-[var(--color-body)] dark:text-[#A1A1AA]">
+                          No subnets to display. Enter a valid CIDR with a prefix less than 32.
+                        </div>
+                      </div>
+                      <div id="subnet-pagination" class="flex items-center justify-between mt-3 text-xs text-[var(--color-body)] dark:text-[#A1A1AA]">
+                        <span id="subnet-count" class="text-[11px]">0 subnets</span>
+                        <div class="flex gap-1.5">
+                          <button id="subnet-prev" class="btn-ghost btn-sm" disabled>Prev</button>
+                          <button id="subnet-next" class="btn-ghost btn-sm" disabled>Next</button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Educational SEO Section: What is CIDR? -->
+      <section class="py-10 sm:py-14 bg-[var(--color-canvas)] dark:bg-[#0D0D0D]" aria-label="Educational content">
+        <div class="container-calc max-w-[900px]">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="card p-5">
+              <div class="flex items-center gap-2 mb-3">
+                <svg class="w-4 h-4 text-[var(--color-link)]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>
+                <h3 class="text-sm font-semibold text-[var(--color-ink)] dark:text-white">What is CIDR?</h3>
+              </div>
+              <p class="text-[13px] text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed">Classless Inter-Domain Routing (CIDR) is a method for allocating IP addresses and routing that replaced the classful network architecture. It uses a prefix-length notation (e.g., <code class="font-mono text-[12px] bg-[var(--color-canvas-soft-2)] dark:bg-[#27272A] px-1 rounded">192.168.1.0/24</code>) to specify the network portion.</p>
+            </div>
+
+            <div class="card p-5">
+              <div class="flex items-center gap-2 mb-3">
+                <svg class="w-4 h-4 text-[var(--color-mask)]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+                <h3 class="text-sm font-semibold text-[var(--color-ink)] dark:text-white">CIDR vs Subnet Mask</h3>
+              </div>
+              <p class="text-[13px] text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed">CIDR notation (<code class="font-mono text-[12px] bg-[var(--color-canvas-soft-2)] dark:bg-[#27272A] px-1 rounded">/24</code>) and subnet mask (<code class="font-mono text-[12px] bg-[var(--color-canvas-soft-2)] dark:bg-[#27272A] px-1 rounded">255.255.255.0</code>) are two ways of expressing the same information. The prefix length is the number of consecutive 1-bits in the subnet mask.</p>
+            </div>
+
+            <div class="card p-5">
+              <div class="flex items-center gap-2 mb-3">
+                <svg class="w-4 h-4 text-[var(--color-warning)]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M20.59 13.41l-7.17 7.17a2 2 0 01-2.83 0L2 12V2h10l8.59 8.59a2 2 0 010 2.82zM7 7h.01"/></svg>
+                <h3 class="text-sm font-semibold text-[var(--color-ink)] dark:text-white">IPv4 Classes</h3>
+              </div>
+              <p class="text-[13px] text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed">Class A (1-126, /8), Class B (128-191, /16), and Class C (192-223, /24) define default network boundaries. CIDR replaced this rigid system with variable prefix lengths.</p>
+            </div>
+
+            <div class="card p-5">
+              <div class="flex items-center gap-2 mb-3">
+                <svg class="w-4 h-4 text-[var(--color-host)]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+                <h3 class="text-sm font-semibold text-[var(--color-ink)] dark:text-white">Reserved IP Ranges</h3>
+              </div>
+              <p class="text-[13px] text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed">Private ranges (10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16) are not routed on the internet. Other reserved ranges include loopback (127.0.0.0/8) and link-local (169.254.0.0/16).</p>
+            </div>
+
+            <div class="card p-5">
+              <div class="flex items-center gap-2 mb-3">
+                <svg class="w-4 h-4 text-[var(--color-binary)]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M7 20l4-16m2 16l4-16M6 9h14M4 15h14"/></svg>
+                <h3 class="text-sm font-semibold text-[var(--color-ink)] dark:text-white">Binary Explained</h3>
+              </div>
+              <p class="text-[13px] text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed">Every IPv4 address is a 32-bit binary number. The first <em>N</em> bits (the prefix) identify the network, the remaining 32-<em>N</em> bits identify the host on that network. Our binary visualization makes this clear.</p>
+            </div>
+
+            <div class="card p-5">
+              <div class="flex items-center gap-2 mb-3">
+                <svg class="w-4 h-4 text-[var(--color-link)]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 7v10c0 2 1 3 3 3h10c2 0 3-1 3-3V7c0-2-1-3-3-3H7c-2 0-3 1-3 3z"/></svg>
+                <h3 class="text-sm font-semibold text-[var(--color-ink)] dark:text-white">Common Prefixes</h3>
+              </div>
+              <div class="text-[12px] font-mono space-y-1">
+                <div class="flex justify-between py-1 px-2 rounded bg-[var(--color-canvas-soft-2)] dark:bg-[#27272A]"><span>/24</span><span class="text-[var(--color-mute)]">255.255.255.0</span><span class="text-[var(--color-success)]">254 hosts</span></div>
+                <div class="flex justify-between py-1 px-2 rounded bg-[var(--color-canvas-soft-2)] dark:bg-[#27272A]"><span>/16</span><span class="text-[var(--color-mute)]">255.255.0.0</span><span class="text-[var(--color-success)]">65,534 hosts</span></div>
+                <div class="flex justify-between py-1 px-2 rounded bg-[var(--color-canvas-soft-2)] dark:bg-[#27272A]"><span>/8</span><span class="text-[var(--color-mute)]">255.0.0.0</span><span class="text-[var(--color-success)]">16.7M hosts</span></div>
+                <div class="flex justify-between py-1 px-2 rounded bg-[var(--color-canvas-soft-2)] dark:bg-[#27272A]"><span>/30</span><span class="text-[var(--color-mute)]">255.255.255.252</span><span class="text-[var(--color-success)]">2 hosts</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- FAQ Section -->
+      <section class="py-10 sm:py-14" aria-label="Frequently Asked Questions">
+        <div class="container-calc max-w-[900px]">
+          <div class="text-center mb-6">
+            <h2 class="text-lg sm:text-xl font-bold tracking-tight text-[var(--color-ink)] dark:text-white">Frequently Asked Questions</h2>
+          </div>
+          <div class="space-y-2">
+            <details class="card group">
+              <summary class="flex items-center justify-between cursor-pointer p-4 text-sm font-medium text-[var(--color-ink)] dark:text-white list-none">
+                <span>How does CIDR notation work?</span>
+                <svg class="w-3.5 h-3.5 text-[var(--color-body)] dark:text-[#A1A1AA] transition-transform group-open:rotate-180 shrink-0 ml-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+              </summary>
+              <div class="px-4 pb-4 text-[13px] text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed">
+                <p>CIDR notation represents an IP address followed by a slash and the prefix length (e.g., 192.168.1.0/24). The prefix length indicates how many of the 32 bits are used for the network portion. The remaining bits identify hosts on that network. This flexible system replaced the rigid class-based addressing (A, B, C) and allows efficient allocation of address space.</p>
+              </div>
+            </details>
+            <details class="card group">
+              <summary class="flex items-center justify-between cursor-pointer p-4 text-sm font-medium text-[var(--color-ink)] dark:text-white list-none">
+                <span>How many usable hosts in common CIDR blocks?</span>
+                <svg class="w-3.5 h-3.5 text-[var(--color-body)] dark:text-[#A1A1AA] transition-transform group-open:rotate-180 shrink-0 ml-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+              </summary>
+              <div class="px-4 pb-4 text-[13px] text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed">
+                <p>/24 = 254 hosts, /25 = 126 hosts, /26 = 62 hosts, /27 = 30 hosts, /28 = 14 hosts, /29 = 6 hosts, /30 = 2 hosts (point-to-point), /32 = 1 host (single device). The formula is 2<sup>(32-prefix)</sup> - 2 (subtracting the network and broadcast addresses). For /31, there are 2 usable hosts (no network/broadcast reserved).</p>
+              </div>
+            </details>
+            <details class="card group">
+              <summary class="flex items-center justify-between cursor-pointer p-4 text-sm font-medium text-[var(--color-ink)] dark:text-white list-none">
+                <span>What is the difference between public and private IPs?</span>
+                <svg class="w-3.5 h-3.5 text-[var(--color-body)] dark:text-[#A1A1AA] transition-transform group-open:rotate-180 shrink-0 ml-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+              </summary>
+              <div class="px-4 pb-4 text-[13px] text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed">
+                <p>Public IP addresses are globally unique and routable on the internet. Private IP addresses (10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16) are only valid within local networks and are not routed on the internet. NAT (Network Address Translation) allows private IPs to access the internet through a public IP.</p>
+              </div>
+            </details>
+            <details class="card group">
+              <summary class="flex items-center justify-between cursor-pointer p-4 text-sm font-medium text-[var(--color-ink)] dark:text-white list-none">
+                <span>What is a subnet mask?</span>
+                <svg class="w-3.5 h-3.5 text-[var(--color-body)] dark:text-[#A1A1AA] transition-transform group-open:rotate-180 shrink-0 ml-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+              </summary>
+              <div class="px-4 pb-4 text-[13px] text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed">
+                <p>A subnet mask is a 32-bit number that divides an IP address into network and host portions. Network bits are set to 1, host bits to 0. For example, 255.255.255.0 (binary: 24 ones followed by 8 zeros) means the first 24 bits identify the network. The subnet mask is equivalent to CIDR prefix /24.</p>
+              </div>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tools Section (compact) -->
+      <section id="tools" class="py-10 sm:py-14 bg-[var(--color-canvas)] dark:bg-[#0D0D0D]" aria-labelledby="tools-title">
+        <div class="container-calc">
+          <div class="text-center mb-6">
+            <h2 id="tools-title" class="text-lg sm:text-xl font-bold tracking-tight text-[var(--color-ink)] dark:text-white">Network Tools</h2>
+            <p class="text-sm text-[var(--color-body)] dark:text-[#A1A1AA] mt-1">Advanced tools for network engineers</p>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+            <div class="card p-4 animate-fade-in-up stagger-1">
+              <h3 class="text-sm font-semibold text-[var(--color-ink)] dark:text-white tracking-tight mb-1">Host Requirement Calculator</h3>
+              <p class="text-xs text-[var(--color-body)] dark:text-[#A1A1AA] mb-3">Find the minimum CIDR prefix for a given number of hosts.</p>
+              <div class="flex gap-2 mb-2">
+                <input id="host-req-input" type="number" class="input-field h-9 text-xs flex-1" placeholder="e.g., 500" min="1" max="1073741822" />
+                <button id="calc-host-btn" class="btn-primary text-xs h-9">Calc</button>
+              </div>
+              <div id="host-req-results" class="hidden text-xs">
+                <div class="grid grid-cols-3 gap-1.5 pt-2 border-t border-[var(--color-hairline)] dark:border-[#27272A]">
+                  <div><span class="text-[var(--color-mute)] block">CIDR</span><span id="host-req-cidr" class="font-mono font-semibold text-[var(--color-ink)] dark:text-white">/24</span></div>
+                  <div><span class="text-[var(--color-mute)] block">Mask</span><span id="host-req-mask" class="font-mono text-[var(--color-ink)] dark:text-white">255.255.255.0</span></div>
+                  <div><span class="text-[var(--color-mute)] block">Hosts</span><span id="host-req-usable" class="font-mono text-[var(--color-ink)] dark:text-white">254</span></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card p-4 animate-fade-in-up stagger-2">
+              <h3 class="text-sm font-semibold text-[var(--color-ink)] dark:text-white tracking-tight mb-1">CIDR Comparison</h3>
+              <p class="text-xs text-[var(--color-body)] dark:text-[#A1A1AA] mb-3">Check overlap and containment between two subnets.</p>
+              <div class="flex gap-2 mb-2">
+                <input id="cidr-a" type="text" class="input-field h-9 text-xs flex-1" placeholder="10.0.0.0/16" />
+                <input id="cidr-b" type="text" class="input-field h-9 text-xs flex-1" placeholder="10.0.1.0/24" />
+              </div>
+              <div id="compare-results" class="text-xs text-[var(--color-body)] dark:text-[#A1A1AA] min-h-[20px]"></div>
+            </div>
+
+            <div class="card p-4 animate-fade-in-up stagger-3">
+              <h3 class="text-sm font-semibold text-[var(--color-ink)] dark:text-white tracking-tight mb-1">Supernet Calculator</h3>
+              <p class="text-xs text-[var(--color-body)] dark:text-[#A1A1AA] mb-3">Find the smallest summary route for multiple CIDRs.</p>
+              <textarea id="supernet-input" class="input-field h-16 text-xs pt-2 resize-none mb-2" placeholder={"10.0.0.0/24\n10.0.1.0/24\n10.0.2.0/24"}></textarea>
+              <button id="calc-supernet-btn" class="btn-primary text-xs h-9 mb-2">Calculate</button>
+              <div id="supernet-results" class="text-xs"></div>
+            </div>
+
+            <div class="card p-4 animate-fade-in-up stagger-4">
+              <h3 class="text-sm font-semibold text-[var(--color-ink)] dark:text-white tracking-tight mb-1">Subnet Splitter</h3>
+              <p class="text-xs text-[var(--color-body)] dark:text-[#A1A1AA] mb-3">Split a network into equal-sized subnets.</p>
+              <div class="flex gap-2 mb-2">
+                <input id="split-cidr" type="text" class="input-field h-9 text-xs flex-1" placeholder="10.0.0.0/24" />
+                <select id="split-count" class="input-field h-9 text-xs appearance-none cursor-pointer w-16">
+                  <option value="2">2</option>
+                  <option value="4">4</option>
+                  <option value="8">8</option>
+                  <option value="16">16</option>
+                </select>
+                <button id="split-btn" class="btn-primary text-xs h-9">Split</button>
+              </div>
+              <div id="split-results" class="text-xs"></div>
+            </div>
+
+            <div class="card p-4 animate-fade-in-up stagger-5">
+              <h3 class="text-sm font-semibold text-[var(--color-ink)] dark:text-white tracking-tight mb-1">VLSM Calculator</h3>
+              <p class="text-xs text-[var(--color-body)] dark:text-[#A1A1AA] mb-3">Variable Length Subnet Masking with host requirements.</p>
+              <input id="vlsm-network" type="text" class="input-field h-9 text-xs mb-2" placeholder="192.168.1.0/24" />
+              <input id="vlsm-hosts" type="text" class="input-field h-9 text-xs mb-2" placeholder="Host requirements: 50, 20, 10, 5" />
+              <button id="vlsm-btn" class="btn-primary text-xs h-9 mb-2">Calculate VLSM</button>
+              <div id="vlsm-results" class="text-xs"></div>
+            </div>
+
+            <div class="card p-4 animate-fade-in-up stagger-6">
+              <h3 class="text-sm font-semibold text-[var(--color-ink)] dark:text-white tracking-tight mb-1">Subnet Mask Lookup</h3>
+              <p class="text-xs text-[var(--color-body)] dark:text-[#A1A1AA] mb-3">Complete reference table from /1 to /32.</p>
+              <input id="mask-lookup-input" type="text" class="input-field h-9 text-xs mb-2" placeholder="Search /24 or 255.255.255.0" />
+              <div id="mask-lookup-table-wrapper" class="max-h-40 overflow-y-auto border border-[var(--color-hairline)] dark:border-[#27272A] rounded-md text-xs">
+                <table class="w-full text-left">
+                  <thead>
+                    <tr class="bg-[var(--color-canvas-soft)] dark:bg-[#18181B]">
+                      <th class="p-1.5 font-mono font-semibold text-[var(--color-mute)]">CIDR</th>
+                      <th class="p-1.5 font-mono font-semibold text-[var(--color-mute)]">Mask</th>
+                      <th class="p-1.5 font-mono font-semibold text-[var(--color-mute)]">Hosts</th>
+                      <th class="p-1.5 font-mono font-semibold text-[var(--color-mute)] hidden sm:table-cell">Wildcard</th>
+                    </tr>
+                  </thead>
+                  <tbody id="mask-lookup-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- IPv6 + Cloud Tools -->
+      <section id="ipv6" class="py-10 sm:py-14" aria-labelledby="ipv6-title">
+        <div class="container-calc">
+          <div class="text-center mb-6">
+            <h2 id="ipv6-title" class="text-lg sm:text-xl font-bold tracking-tight text-[var(--color-ink)] dark:text-white">IPv6 & Cloud Tools</h2>
+            <p class="text-sm text-[var(--color-body)] dark:text-[#A1A1AA] mt-1">IPv6 calculations and cloud subnet planning</p>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+            <div class="card p-4 animate-fade-in-up stagger-1">
+              <h3 class="text-sm font-semibold text-[var(--color-ink)] dark:text-white tracking-tight mb-1">IPv6 Calculator</h3>
+              <p class="text-xs text-[var(--color-body)] dark:text-[#A1A1AA] mb-3">Calculate network details for any IPv6 address.</p>
+              <div class="flex gap-2 mb-2">
+                <input id="ipv6-input" type="text" class="input-field h-9 text-xs flex-1" placeholder="2001:db8::/32" />
+                <input id="ipv6-prefix" type="number" class="input-field h-9 text-xs w-14" min="0" max="128" value="64" />
+              </div>
+              <button id="ipv6-calc-btn" class="btn-primary text-xs h-9 mb-2">Calculate</button>
+              <div id="ipv6-results" class="text-xs"></div>
+            </div>
+
+            <div class="card p-4 animate-fade-in-up stagger-2">
+              <h3 class="text-sm font-semibold text-[var(--color-ink)] dark:text-white tracking-tight mb-1">IPv4 &#8596; IPv6 Converter</h3>
+              <p class="text-xs text-[var(--color-body)] dark:text-[#A1A1AA] mb-3">Convert between IPv4 and IPv6 formats.</p>
+              <input id="ipv4-to-ipv6-input" type="text" class="input-field h-9 text-xs mb-2" placeholder="192.168.1.1" />
+              <button id="ipv4-to-ipv6-btn" class="btn-primary text-xs h-9 mb-2">Convert</button>
+              <div id="ipv4-to-ipv6-results" class="text-xs"></div>
+            </div>
+
+            <div class="card p-4 animate-fade-in-up stagger-3">
+              <h3 class="text-sm font-semibold text-[var(--color-ink)] dark:text-white tracking-tight mb-1">AWS VPC Planner</h3>
+              <p class="text-xs text-[var(--color-body)] dark:text-[#A1A1AA] mb-3">Plan VPC subnets across Availability Zones.</p>
+              <div class="flex gap-2 mb-2">
+                <input id="aws-vpc" type="text" class="input-field h-9 text-xs flex-1" placeholder="10.0.0.0/16" />
+                <select id="aws-azs" class="input-field h-9 text-xs appearance-none cursor-pointer w-14">
+                  <option value="2">2</option>
+                  <option value="3">3</option>
+                </select>
+              </div>
+              <button id="aws-plan-btn" class="btn-primary text-xs h-9 mb-2">Plan VPC</button>
+              <div id="aws-results" class="text-xs"></div>
+            </div>
+
+            <div class="card p-4 animate-fade-in-up stagger-4">
+              <h3 class="text-sm font-semibold text-[var(--color-ink)] dark:text-white tracking-tight mb-1">Azure VNet Planner</h3>
+              <p class="text-xs text-[var(--color-body)] dark:text-[#A1A1AA] mb-3">Plan Azure Virtual Network subnets.</p>
+              <input id="azure-vnet" type="text" class="input-field h-9 text-xs mb-2" placeholder="10.0.0.0/16" />
+              <button id="azure-plan-btn" class="btn-primary text-xs h-9 mb-2">Plan VNet</button>
+              <div id="azure-results" class="text-xs"></div>
+            </div>
+
+            <div class="card p-4 animate-fade-in-up stagger-5">
+              <h3 class="text-sm font-semibold text-[var(--color-ink)] dark:text-white tracking-tight mb-1">GCP VPC Planner</h3>
+              <p class="text-xs text-[var(--color-body)] dark:text-[#A1A1AA] mb-3">Plan Google Cloud VPC subnets by region.</p>
+              <input id="gcp-vpc" type="text" class="input-field h-9 text-xs mb-2" placeholder="10.0.0.0/16" />
+              <button id="gcp-plan-btn" class="btn-primary text-xs h-9 mb-2">Plan VPC</button>
+              <div id="gcp-results" class="text-xs"></div>
+            </div>
+
+            <div class="card p-4 animate-fade-in-up stagger-6">
+              <h3 class="text-sm font-semibold text-[var(--color-ink)] dark:text-white tracking-tight mb-1">Terraform Generator</h3>
+              <p class="text-xs text-[var(--color-body)] dark:text-[#A1A1AA] mb-3">Generate Terraform configs from CIDR blocks.</p>
+              <input id="tf-cidr" type="text" class="input-field h-9 text-xs mb-2" placeholder="10.0.0.0/16" />
+              <button id="tf-gen-btn" class="btn-primary text-xs h-9 mb-2">Generate</button>
+              <div id="tf-results" class="text-xs"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Network Planner + ACL Generator -->
+      <section id="network-planner" class="py-10 sm:py-14 bg-[var(--color-canvas)] dark:bg-[#0D0D0D]" aria-labelledby="planner-title">
+        <div class="container-calc">
+          <div class="text-center mb-6">
+            <h2 id="planner-title" class="text-lg sm:text-xl font-bold tracking-tight text-[var(--color-ink)] dark:text-white">Network Planner & ACL Generator</h2>
+            <p class="text-sm text-[var(--color-body)] dark:text-[#A1A1AA] mt-1">Design network segments and generate firewall rules</p>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div class="card p-4">
+              <h3 class="text-sm font-semibold text-[var(--color-ink)] dark:text-white tracking-tight mb-1">Network Segments</h3>
+              <p class="text-xs text-[var(--color-body)] dark:text-[#A1A1AA] mb-3">Define segments with host requirements.</p>
+              <div class="flex gap-1.5 mb-2">
+                <input id="planner-name" type="text" class="input-field h-9 text-xs flex-1" placeholder="Name" />
+                <input id="planner-hosts" type="number" class="input-field h-9 text-xs w-16" placeholder="Hosts" min="1" />
+                <button id="planner-add-btn" class="btn-ghost btn-sm">+</button>
+              </div>
+              <input id="planner-base" type="text" class="input-field h-9 text-xs mb-2" placeholder="Base network (e.g., 10.0.0.0/16)" />
+              <button id="planner-calc-btn" class="btn-primary text-xs h-9 mb-2">Plan</button>
+              <div id="planner-segments" class="max-h-32 overflow-y-auto space-y-1 mb-2"></div>
+              <div id="planner-results" class="text-xs"></div>
+            </div>
+
+            <div class="card p-4">
+              <h3 class="text-sm font-semibold text-[var(--color-ink)] dark:text-white tracking-tight mb-1">ACL Generator</h3>
+              <p class="text-xs text-[var(--color-body)] dark:text-[#A1A1AA] mb-3">Generate ACL rules for any platform.</p>
+              <div class="flex gap-2 mb-2">
+                <input id="acl-cidr" type="text" class="input-field h-9 text-xs flex-1" placeholder="10.0.0.0/24" />
+                <select id="acl-platform" class="input-field h-9 text-xs appearance-none cursor-pointer flex-1">
+                  <option value="cisco">Cisco</option>
+                  <option value="iptables">iptables</option>
+                  <option value="aws">AWS SG</option>
+                  <option value="azure">Azure NSG</option>
+                  <option value="terraform">Terraform</option>
+                </select>
+              </div>
+              <button id="acl-gen-btn" class="btn-primary text-xs h-9 mb-2">Generate</button>
+              <div id="acl-results" class="text-xs"></div>
+            </div>
+
+            <div class="card p-4">
+              <h3 class="text-sm font-semibold text-[var(--color-ink)] dark:text-white tracking-tight mb-1">Bulk Calculator</h3>
+              <p class="text-xs text-[var(--color-body)] dark:text-[#A1A1AA] mb-3">Calculate hundreds of CIDRs at once.</p>
+              <textarea id="bulk-input" class="input-field h-16 text-xs pt-2 resize-none mb-2" placeholder={"192.168.1.0/24\n10.0.0.0/16"}></textarea>
+              <div class="flex gap-1.5 mb-2 flex-wrap">
+                <button id="bulk-calc-btn" class="btn-primary text-xs h-8">Calculate</button>
+                <button id="bulk-csv-btn" class="btn-ghost btn-sm">CSV</button>
+                <button id="bulk-json-btn" class="btn-ghost btn-sm">JSON</button>
+                <button id="bulk-clear-btn" class="btn-ghost btn-sm">Clear</button>
+              </div>
+              <div id="bulk-results" class="text-xs max-h-32 overflow-y-auto"></div>
+              <p id="bulk-summary" class="text-[11px] text-[var(--color-mute)] mt-1"></p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- History & Favorites -->
+      <section id="history-section" class="py-10 sm:py-14" aria-label="Calculation history">
+        <div class="container-calc">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="card p-4">
+              <div class="flex items-center justify-between mb-3">
+                <h2 class="text-sm font-semibold text-[var(--color-ink)] dark:text-white tracking-tight">History</h2>
+                <button id="clear-history-btn" class="text-xs text-[var(--color-error)] hover:underline cursor-pointer bg-transparent border-none">Clear</button>
+              </div>
+              <div id="history-list" class="space-y-1 max-h-[240px] overflow-y-auto"></div>
+              <p id="history-empty" class="text-xs text-[var(--color-mute)] py-3 text-center">No history yet</p>
+            </div>
+            <div class="card p-4">
+              <div class="flex items-center justify-between mb-3">
+                <h2 class="text-sm font-semibold text-[var(--color-ink)] dark:text-white tracking-tight">Favorites</h2>
+              </div>
+              <div id="favorites-list" class="space-y-1 max-h-[240px] overflow-y-auto"></div>
+              <p id="favorites-empty" class="text-xs text-[var(--color-mute)] py-3 text-center">No favorites yet</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Learn & Practice -->
+      <section id="learn" class="py-10 sm:py-14 bg-[var(--color-canvas)] dark:bg-[#0D0D0D]" aria-labelledby="learn-title">
+        <div class="container-calc">
+          <div class="text-center mb-6">
+            <h2 id="learn-title" class="text-lg sm:text-xl font-bold tracking-tight text-[var(--color-ink)] dark:text-white">Learn & Practice</h2>
+            <p class="text-sm text-[var(--color-body)] dark:text-[#A1A1AA] mt-1">Master subnetting with practice modes and quizzes</p>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div class="card p-4 animate-fade-in-up stagger-1">
+              <h3 class="text-sm font-semibold text-[var(--color-ink)] dark:text-white tracking-tight mb-1">Subnetting Practice</h3>
+              <p class="text-xs text-[var(--color-body)] dark:text-[#A1A1AA] mb-3">Random subnetting questions with timer and scoring.</p>
+              <div id="practice-area">
+                <div id="practice-question" class="text-xs font-mono text-[var(--color-ink)] dark:text-white mb-2 min-h-[40px]"></div>
+                <input id="practice-answer" type="text" class="input-field h-9 text-xs mb-1.5" placeholder="Your answer..." />
+                <div class="flex gap-1.5 mb-2">
+                  <button id="practice-submit-btn" class="btn-primary text-xs h-8">Submit</button>
+                  <button id="practice-next-btn" class="btn-ghost btn-sm">Next</button>
+                  <button id="practice-new-btn" class="btn-ghost btn-sm">New</button>
+                </div>
+                <div id="practice-feedback" class="text-xs min-h-[16px]"></div>
+                <div class="flex justify-between text-xs text-[var(--color-mute)] mt-1">
+                  <span>Score: <strong id="practice-score" class="text-[var(--color-ink)] dark:text-white">0</strong></span>
+                  <span>Timer: <strong id="practice-timer" class="text-[var(--color-ink)] dark:text-white">0s</strong></span>
+                </div>
+              </div>
+            </div>
+
+            <div class="card p-4 animate-fade-in-up stagger-2">
+              <h3 class="text-sm font-semibold text-[var(--color-ink)] dark:text-white tracking-tight mb-1">Subnetting Quiz</h3>
+              <p class="text-xs text-[var(--color-body)] dark:text-[#A1A1AA] mb-3">Test your knowledge with timed quizzes.</p>
+              <div class="flex gap-2 mb-2">
+                <select id="quiz-length" class="input-field h-9 text-xs flex-1 appearance-none cursor-pointer">
+                  <option value="10">10 Questions</option>
+                  <option value="20">20 Questions</option>
+                  <option value="0">Unlimited</option>
+                </select>
+                <button id="quiz-start-btn" class="btn-primary text-xs h-9">Start</button>
+              </div>
+              <div id="quiz-area" class="hidden">
+                <div id="quiz-progress" class="text-xs text-[var(--color-mute)] mb-1"></div>
+                <div id="quiz-question" class="text-xs font-mono text-[var(--color-ink)] dark:text-white mb-2"></div>
+                <input id="quiz-answer" type="text" class="input-field h-9 text-xs mb-1.5" placeholder="Your answer..." />
+                <div class="flex gap-1.5 mb-2">
+                  <button id="quiz-submit-btn" class="btn-primary text-xs h-8">Submit</button>
+                  <button id="quiz-skip-btn" class="btn-ghost btn-sm">Skip</button>
+                </div>
+                <div id="quiz-feedback" class="text-xs min-h-[16px]"></div>
+              </div>
+            </div>
+
+            <div class="card p-4 animate-fade-in-up stagger-3">
+              <h3 class="text-sm font-semibold text-[var(--color-ink)] dark:text-white tracking-tight mb-1">Interview Questions</h3>
+              <p class="text-xs text-[var(--color-body)] dark:text-[#A1A1AA] mb-3">100 networking interview Q&A.</p>
+              <input id="iq-search" type="text" class="input-field h-9 text-xs mb-2" placeholder="Search questions..." />
+              <div id="iq-list" class="max-h-48 overflow-y-auto space-y-0.5 text-xs"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Cheat Sheets -->
+      <section id="cheat-sheets" class="py-10 sm:py-14" aria-labelledby="cheat-title">
+        <div class="container-calc">
+          <div class="text-center mb-6">
+            <h2 id="cheat-title" class="text-lg sm:text-xl font-bold tracking-tight text-[var(--color-ink)] dark:text-white">Cheat Sheets</h2>
+            <p class="text-sm text-[var(--color-body)] dark:text-[#A1A1AA] mt-1">Quick reference for networking information</p>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+            <div class="card p-3">
+              <h3 class="text-[11px] font-mono font-semibold text-[var(--color-ink)] dark:text-white mb-2 uppercase">Private IPs</h3>
+              <div class="space-y-1.5 text-xs font-mono">
+                <div class="p-1.5 rounded bg-[var(--color-canvas-soft-2)] dark:bg-[#27272A]">10.0.0.0/8</div>
+                <div class="p-1.5 rounded bg-[var(--color-canvas-soft-2)] dark:bg-[#27272A]">172.16.0.0/12</div>
+                <div class="p-1.5 rounded bg-[var(--color-canvas-soft-2)] dark:bg-[#27272A]">192.168.0.0/16</div>
+              </div>
+            </div>
+            <div class="card p-3">
+              <h3 class="text-[11px] font-mono font-semibold text-[var(--color-ink)] dark:text-white mb-2 uppercase">Special</h3>
+              <div class="space-y-1.5 text-xs font-mono">
+                <div class="p-1.5 rounded bg-[var(--color-canvas-soft-2)] dark:bg-[#27272A]">127.0.0.0/8</div>
+                <div class="p-1.5 rounded bg-[var(--color-canvas-soft-2)] dark:bg-[#27272A]">169.254.0.0/16</div>
+                <div class="p-1.5 rounded bg-[var(--color-canvas-soft-2)] dark:bg-[#27272A]">224.0.0.0/4</div>
+              </div>
+            </div>
+            <div class="card p-3">
+              <h3 class="text-[11px] font-mono font-semibold text-[var(--color-ink)] dark:text-white mb-2 uppercase">Quick CIDR</h3>
+              <div class="space-y-1.5 text-xs font-mono">
+                <div class="p-1.5 rounded bg-[var(--color-canvas-soft-2)] dark:bg-[#27272A] flex justify-between"><span>/24</span><span>254</span></div>
+                <div class="p-1.5 rounded bg-[var(--color-canvas-soft-2)] dark:bg-[#27272A] flex justify-between"><span>/16</span><span>65K</span></div>
+                <div class="p-1.5 rounded bg-[var(--color-canvas-soft-2)] dark:bg-[#27272A] flex justify-between"><span>/8</span><span>16.7M</span></div>
+              </div>
+            </div>
+            <div class="card p-3">
+              <h3 class="text-[11px] font-mono font-semibold text-[var(--color-ink)] dark:text-white mb-2 uppercase">RFCs</h3>
+              <div class="space-y-1.5 text-xs">
+                <div class="p-1.5 rounded bg-[var(--color-canvas-soft-2)] dark:bg-[#27272A]"><span class="font-mono">RFC 1918</span></div>
+                <div class="p-1.5 rounded bg-[var(--color-canvas-soft-2)] dark:bg-[#27272A]"><span class="font-mono">RFC 4632</span></div>
+                <div class="p-1.5 rounded bg-[var(--color-canvas-soft-2)] dark:bg-[#27272A]"><span class="font-mono">RFC 5737</span></div>
+              </div>
+            </div>
+            <div class="card p-3">
+              <h3 class="text-[11px] font-mono font-semibold text-[var(--color-ink)] dark:text-white mb-2 uppercase">Classes</h3>
+              <div class="space-y-1.5 text-xs font-mono">
+                <div class="p-1.5 rounded bg-[var(--color-canvas-soft-2)] dark:bg-[#27272A]">A: 1-126</div>
+                <div class="p-1.5 rounded bg-[var(--color-canvas-soft-2)] dark:bg-[#27272A]">B: 128-191</div>
+                <div class="p-1.5 rounded bg-[var(--color-canvas-soft-2)] dark:bg-[#27272A]">C: 192-223</div>
+              </div>
+            </div>
+            <div class="card p-3">
+              <h3 class="text-[11px] font-mono font-semibold text-[var(--color-ink)] dark:text-white mb-2 uppercase">Reserved</h3>
+              <div class="space-y-1.5 text-xs font-mono">
+                <div class="p-1.5 rounded bg-[var(--color-canvas-soft-2)] dark:bg-[#27272A]">0.0.0.0/8</div>
+                <div class="p-1.5 rounded bg-[var(--color-canvas-soft-2)] dark:bg-[#27272A]">100.64.0.0/10</div>
+                <div class="p-1.5 rounded bg-[var(--color-canvas-soft-2)] dark:bg-[#27272A]">198.18.0.0/15</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <div id="toast-container" class="fixed top-4 right-4 z-[100] flex flex-col gap-2 pointer-events-none"></div>
+</Layout>
+
+<script type="module">
+  import '../scripts/calculator.js';
+</script>

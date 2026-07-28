@@ -1,0 +1,217 @@
+---
+import Layout from '../layouts/Layout.astro';
+const title = 'CIDR Calculator - Subnet Mask, Network Address & Host Range Calculator';
+const desc = 'Free online CIDR calculator. Calculate subnet masks, network addresses, broadcast addresses, host ranges, wildcard masks, and binary representations instantly.';
+const canonical = '/cidr-calculator';
+---
+<Layout title={title} description={desc} canonical={canonical}>
+  <script type="application/ld+json" set:html={JSON.stringify({
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [{
+      "@type": "Question",
+      "name": "How to calculate CIDR?",
+      "acceptedAnswer": { "@type": "Answer", "text": "<p>To calculate CIDR, first identify the network prefix length (the number after the slash, e.g., /24). The prefix length indicates how many bits are reserved for the network portion. Subtract the prefix from 32 to get the host bits, then calculate usable hosts as 2^(32-prefix) - 2. The subnet mask is derived by setting the first prefix bits to 1 and the rest to 0. Use this CIDR calculator to get instant results for any IP and prefix combination.</p>" }
+    }, {
+      "@type": "Question",
+      "name": "What is the IP CIDR calculator?",
+      "acceptedAnswer": { "@type": "Answer", "text": "<p>An IP CIDR calculator is a tool that takes an IP address in CIDR notation (like 10.0.0.0/8) and computes the subnet mask, network address, broadcast address, first and last usable host addresses, total number of hosts, and binary representation. It helps network engineers plan IP address allocations and subnetting efficiently.</p>" }
+    }, {
+      "@type": "Question",
+      "name": "What are the 4 types of IP addresses?",
+      "acceptedAnswer": { "@type": "Answer", "text": "<p>The 4 types of IP addresses are: 1) Public IP addresses - globally unique addresses routable on the internet. 2) Private IP addresses - reserved ranges (10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16) used within local networks. 3) Static IP addresses - permanently assigned addresses that never change. 4) Dynamic IP addresses - temporarily assigned by DHCP that can change over time.</p>" }
+    }, {
+      "@type": "Question",
+      "name": "Is 192.168.1.1 a real IP?",
+      "acceptedAnswer": { "@type": "Answer", "text": "<p>Yes, 192.168.1.1 is a real IP address, but it is a private IP address reserved for local area networks (LANs). It belongs to the 192.168.0.0/16 private range defined in RFC 1918. This address cannot be routed on the public internet and is commonly used as the default gateway for home and small business routers.</p>" }
+    }, {
+      "@type": "Question",
+      "name": "Why is 192.168.1.1 so popular?",
+      "acceptedAnswer": { "@type": "Answer", "text": "<p>192.168.1.1 is popular because it is the default gateway address used by many router manufacturers including Linksys, TP-Link, D-Link, and Netgear. It falls within the private IP range (192.168.0.0/16), making it safe for internal use. Its simplicity, easy memorability, and wide adoption by router vendors have made it the most commonly used router access address worldwide.</p>" }
+    }]
+  })} />
+
+  <main class="py-8 sm:py-12 min-h-[80vh]">
+    <div class="container-calc">
+      <div class="text-center max-w-2xl mx-auto mb-8">
+        <h1 class="text-2xl sm:text-4xl font-extrabold text-[var(--color-ink)] dark:text-white tracking-tight">CIDR & Subnet Calculator</h1>
+        <p class="text-sm sm:text-base text-[var(--color-body)] dark:text-[#A1A1AA] mt-2">Instant IP subnet calculations, binary visualization, and network planning.</p>
+      </div>
+
+      <!-- Main Input Card -->
+      <div class="card p-6 sm:p-8 max-w-3xl mx-auto mb-8">
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 mb-4">
+          <div class="sm:col-span-3">
+            <label class="block text-xs font-semibold text-[var(--color-mute)] mb-1" for="ip-input">IP Address / CIDR</label>
+            <input id="ip-input" type="text" class="input-field h-11 text-base font-mono font-semibold" value="192.168.1.0/24" placeholder="192.168.1.0/24" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-[var(--color-mute)] mb-1" for="prefix-input">Prefix</label>
+            <div class="flex items-center">
+              <span class="text-sm font-mono text-[var(--color-mute)] mr-1">/</span>
+              <input id="prefix-input" type="number" min="0" max="32" value="24" class="input-field h-11 text-base font-mono font-semibold" />
+            </div>
+          </div>
+        </div>
+        <div id="validation-messages" class="mb-3"></div>
+        <div id="ip-preview" class="mt-4 pt-4 border-t border-[var(--color-hairline)] dark:border-[#27272A]"></div>
+      </div>
+
+      <!-- Hero Results Grid -->
+      <div class="max-w-5xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="lg:col-span-2 space-y-6">
+          <div class="card p-6">
+            <h2 class="text-sm font-semibold text-[var(--color-ink)] dark:text-white mb-3">Binary Bit Representation</h2>
+            <div id="binary-bits" class="flex flex-wrap gap-1 items-center justify-center p-3 rounded-lg bg-[var(--color-canvas-soft)] dark:bg-[#121214]"></div>
+            <div id="color-bar" class="h-2 rounded-full overflow-hidden flex mt-4 bg-[var(--color-canvas-soft-2)] dark:bg-[#27272A]"></div>
+          </div>
+          <div id="grouped-results" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+        </div>
+
+        <div class="space-y-6">
+          <div class="card p-6">
+            <h2 class="text-sm font-semibold text-[var(--color-ink)] dark:text-white mb-3">Quick Summary</h2>
+            <div id="results-summary-content" class="space-y-2 text-xs"></div>
+            <button id="copy-all-sidebar" class="flex items-center justify-center gap-1.5 w-full text-xs font-medium mt-4 h-9 rounded-lg border border-[#6366f1] text-[#6366f1] hover:bg-[#6366f1] hover:text-white dark:border-[#818cf8] dark:text-[#818cf8] dark:hover:bg-[#818cf8] dark:hover:text-[#0f172a] transition-colors duration-150 px-3">
+              <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+              Copy All Results
+            </button>
+            <button id="share-btn" class="flex items-center justify-center gap-1.5 w-full text-xs font-medium mt-2 h-9 rounded-lg border border-[#10b981] text-[#10b981] hover:bg-[#10b981] hover:text-white dark:border-[#34d399] dark:text-[#34d399] dark:hover:bg-[#34d399] dark:hover:text-[#0f172a] transition-colors duration-150 px-3">
+              <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/></svg>
+              Share
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <section class="pb-16 sm:pb-20">
+    <div class="container-calc max-w-4xl mx-auto">
+      <div class="card p-6 sm:p-8 lg:p-10">
+        <article>
+          <div class="flex items-center gap-2 text-xs font-semibold text-[#6366f1] dark:text-[#818cf8] uppercase tracking-wider mb-3">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+            <span>Networking Guide</span>
+          </div>
+
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-[var(--color-ink)] dark:text-white tracking-tight leading-tight mb-4">What is CIDR? A Complete Guide to Classless Inter-Domain Routing</h2>
+
+          <p class="text-sm text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-8">CIDR (Classless Inter-Domain Routing) is a method for allocating IP addresses and routing Internet Protocol packets that replaced the older classful addressing system. Introduced in 1993 by the Internet Engineering Task Force (IETF) in RFC 1518 and RFC 1519, CIDR was designed to slow the growth of routing tables and help delay the exhaustion of IPv4 addresses. Today, it is the foundation of modern IP networking and subnetting.</p>
+
+          <h3 class="text-lg sm:text-xl font-bold text-[var(--color-ink)] dark:text-white flex items-center gap-2 mb-3">
+            <span class="w-1.5 h-5 rounded-full bg-[#6366f1] shrink-0"></span>
+            The Problem with Classful Addressing
+          </h3>
+          <p class="text-sm sm:text-base text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-4">Under the classful system, IP addresses were divided into fixed classes: Class A (1.0.0.0 to 126.0.0.0 with a /8 mask), Class B (128.0.0.0 to 191.255.0.0 with a /16 mask), and Class C (192.0.0.0 to 223.255.255.0 with a /24 mask). This rigid structure led to massive address waste because organizations received far more addresses than they needed. A company requiring only 50 hosts would be forced to take a Class C block of 254 addresses, wasting over 80% of the allocation. The internet routing table was also growing at an unsustainable rate.</p>
+
+          <p class="text-sm sm:text-base text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-6">CIDR solves this problem by allowing any prefix length from /0 to /32. Instead of being locked into /8, /16, or /24, network administrators can choose the exact prefix that matches their host requirements. For example, an office with 30 devices can use a /27 prefix (providing 30 usable hosts) instead of a wasteful /24. This flexibility is known as Variable Length Subnet Masking (VLSM), which enables hierarchical subnetting where different subnets within the same network can have different sizes.</p>
+
+          <h3 class="text-lg sm:text-xl font-bold text-[var(--color-ink)] dark:text-white flex items-center gap-2 mb-3">
+            <span class="w-1.5 h-5 rounded-full bg-[#6366f1] shrink-0"></span>
+            How CIDR Notation Works
+          </h3>
+          <p class="text-sm sm:text-base text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-4">CIDR notation combines an IP address with a prefix length separated by a slash. The format is <code class="px-1.5 py-0.5 rounded bg-[var(--color-canvas-soft)] dark:bg-[#18181B] text-[#6366f1] dark:text-[#818cf8] font-mono text-sm">192.168.1.0/24</code>. The number after the slash tells you how many bits are used for the network portion. Since IPv4 addresses are 32 bits total, the remaining bits are available for host addresses. In <code class="px-1.5 py-0.5 rounded bg-[var(--color-canvas-soft)] dark:bg-[#18181B] text-[#6366f1] dark:text-[#818cf8] font-mono text-sm">192.168.1.0/24</code>, the first 24 bits are the network, leaving 8 bits for hosts, which gives 2^8 - 2 = 254 usable addresses (subtracting the network address and broadcast address).</p>
+
+          <p class="text-sm sm:text-base text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-6">Calculating the subnet mask from the prefix length is straightforward. Write the prefix as a binary number of that many 1s followed by 0s for the remaining bits, then convert to dotted decimal. A /24 becomes 24 ones followed by 8 zeros: <code class="px-1.5 py-0.5 rounded bg-[var(--color-canvas-soft)] dark:bg-[#18181B] text-[#6366f1] dark:text-[#818cf8] font-mono text-sm">11111111.11111111.11111111.00000000</code>, which is 255.255.255.0. A /26 is 255.255.255.192, providing 62 usable hosts. Each increment in prefix length halves the number of available host addresses.</p>
+
+          <div class="rounded-lg bg-[var(--color-canvas-soft)] dark:bg-[#121214] p-4 sm:p-5 mb-6 border border-[var(--color-hairline)] dark:border-[#27272A]">
+            <p class="text-xs font-semibold text-[var(--color-mute)] uppercase tracking-wider mb-2">Quick Reference</p>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs font-mono">
+              <div class="bg-white dark:bg-[#18181B] rounded px-3 py-2 border border-[var(--color-hairline)] dark:border-[#27272A]"><span class="text-[var(--color-ink)] dark:text-white font-semibold">/24</span> <span class="text-[var(--color-body)] dark:text-[#A1A1AA]">255.255.255.0</span></div>
+              <div class="bg-white dark:bg-[#18181B] rounded px-3 py-2 border border-[var(--color-hairline)] dark:border-[#27272A]"><span class="text-[var(--color-ink)] dark:text-white font-semibold">/26</span> <span class="text-[var(--color-body)] dark:text-[#A1A1AA]">255.255.255.192</span></div>
+              <div class="bg-white dark:bg-[#18181B] rounded px-3 py-2 border border-[var(--color-hairline)] dark:border-[#27272A]"><span class="text-[var(--color-ink)] dark:text-white font-semibold">/28</span> <span class="text-[var(--color-body)] dark:text-[#A1A1AA]">255.255.255.240</span></div>
+              <div class="bg-white dark:bg-[#18181B] rounded px-3 py-2 border border-[var(--color-hairline)] dark:border-[#27272A]"><span class="text-[var(--color-ink)] dark:text-white font-semibold">/30</span> <span class="text-[var(--color-body)] dark:text-[#A1A1AA]">255.255.255.252</span></div>
+            </div>
+          </div>
+
+          <h3 class="text-lg sm:text-xl font-bold text-[var(--color-ink)] dark:text-white flex items-center gap-2 mb-3">
+            <span class="w-1.5 h-5 rounded-full bg-[#6366f1] shrink-0"></span>
+            Key CIDR Calculations
+          </h3>
+          <p class="text-sm sm:text-base text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-4">Every CIDR calculation produces several critical values. The <strong class="text-[var(--color-ink)] dark:text-white">network address</strong> is the first address in the block where all host bits are zero. The <strong class="text-[var(--color-ink)] dark:text-white">broadcast address</strong> is the last address where all host bits are one. Between them lie the <strong class="text-[var(--color-ink)] dark:text-white">usable host addresses</strong>. The <strong class="text-[var(--color-ink)] dark:text-white">wildcard mask</strong> is the inverse of the subnet mask and is used in access control lists (ACLs). The total number of hosts is 2^(32-prefix), and the usable hosts subtracts the network and broadcast addresses (2^(32-prefix) - 2).</p>
+
+          <p class="text-sm sm:text-base text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-4">For example, take <code class="px-1.5 py-0.5 rounded bg-[var(--color-canvas-soft)] dark:bg-[#18181B] text-[#6366f1] dark:text-[#818cf8] font-mono text-sm">10.0.0.0/8</code>. The prefix is 8, meaning 8 network bits and 24 host bits. The subnet mask is 255.0.0.0. The network address is 10.0.0.0, broadcast is 10.255.255.255. The first usable host is 10.0.0.1 and the last is 10.255.255.254. Total hosts are 2^24 = 16,777,216, with 16,777,214 usable. This massive range is why large organizations use /8 blocks.</p>
+
+          <p class="text-sm sm:text-base text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-6">In contrast, <code class="px-1.5 py-0.5 rounded bg-[var(--color-canvas-soft)] dark:bg-[#18181B] text-[#6366f1] dark:text-[#818cf8] font-mono text-sm">192.168.1.128/28</code> has a 28-bit prefix, mask 255.255.255.240, network address 192.168.1.128, broadcast 192.168.1.143, and only 14 usable hosts. This is perfect for a small department or a point-to-point link where only a few addresses are needed.</p>
+
+          <h3 class="text-lg sm:text-xl font-bold text-[var(--color-ink)] dark:text-white flex items-center gap-2 mb-3">
+            <span class="w-1.5 h-5 rounded-full bg-[#6366f1] shrink-0"></span>
+            CIDR to Subnet Mask Conversion Table
+          </h3>
+          <p class="text-sm sm:text-base text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-6">Understanding the relationship between CIDR prefixes and subnet masks is essential. A /24 corresponds to 255.255.255.0, /25 to 255.255.255.128, /26 to 255.255.255.192, /27 to 255.255.255.224, /28 to 255.255.255.240, /29 to 255.255.255.248, and /30 to 255.255.255.252. Each step increases the network portion by one bit, halving the available host addresses. This table is a fundamental reference for any network engineer working with IP planning and subnet design.</p>
+
+          <h3 class="text-lg sm:text-xl font-bold text-[var(--color-ink)] dark:text-white flex items-center gap-2 mb-3">
+            <span class="w-1.5 h-5 rounded-full bg-[#6366f1] shrink-0"></span>
+            Practical Applications of CIDR
+          </h3>
+          <p class="text-sm sm:text-base text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-4">CIDR is fundamental to modern networking. Internet Service Providers (ISPs) use CIDR to allocate address blocks to customers efficiently. Without CIDR, the global routing table would have collapsed under the weight of classful routing entries. Route summarization (also called supernetting) allows multiple CIDR blocks to be advertised as a single larger block, reducing routing table size. For instance, four /24 networks (192.168.0.0/24 through 192.168.3.0/24) can be summarized as 192.168.0.0/22.</p>
+
+          <p class="text-sm sm:text-base text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-4">Cloud providers like AWS, Azure, and GCP rely on CIDR for Virtual Private Cloud (VPC) design. When creating a VPC on AWS, you specify a CIDR block such as 10.0.0.0/16, then carve it into smaller subnets across availability zones. Understanding CIDR is essential for designing scalable cloud architectures, avoiding IP overlap when connecting networks via VPN or peering, and managing security group rules.</p>
+
+          <p class="text-sm sm:text-base text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed">CIDR also plays a vital role in firewall rules, routing policies, and network access control lists. A single CIDR rule can permit or deny traffic to an entire address range, simplifying security management. As IPv4 exhaustion continues, efficient CIDR usage becomes even more critical, and tools like this CIDR calculator help network professionals make precise allocations quickly.</p>
+        </article>
+      </div>
+
+      <hr class="my-10 border-[var(--color-hairline)] dark:border-[#27272A]" />
+
+      <div itemscope itemtype="https://schema.org/FAQPage">
+        <h2 class="text-xl sm:text-2xl font-bold text-[var(--color-ink)] dark:text-white mb-6">Frequently Asked Questions</h2>
+
+        <details class="card p-0 overflow-hidden mb-4 group" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+          <summary class="flex items-center justify-between px-5 sm:px-6 py-4 cursor-pointer text-base font-semibold text-[var(--color-ink)] dark:text-white hover:bg-[var(--color-canvas-soft)] dark:hover:bg-[#18181B] transition-colors list-none marker:hidden" itemprop="name">
+            <span>How to calculate CIDR?</span>
+            <svg class="w-4 h-4 shrink-0 text-[var(--color-body)] dark:text-[#A1A1AA] transition-transform duration-200 group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </summary>
+          <div itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
+            <p itemprop="text" class="px-5 sm:px-6 pb-4 text-sm text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed">To calculate CIDR, first identify the network prefix length (the number after the slash, e.g., /24). The prefix length indicates how many bits are reserved for the network portion. Subtract the prefix from 32 to get the host bits, then calculate usable hosts as 2^(32-prefix) - 2. The subnet mask is derived by setting the first prefix bits to 1 and the rest to 0. Use this CIDR calculator to get instant results for any IP and prefix combination.</p>
+          </div>
+        </details>
+
+        <details class="card p-0 overflow-hidden mb-4 group" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+          <summary class="flex items-center justify-between px-5 sm:px-6 py-4 cursor-pointer text-base font-semibold text-[var(--color-ink)] dark:text-white hover:bg-[var(--color-canvas-soft)] dark:hover:bg-[#18181B] transition-colors list-none marker:hidden" itemprop="name">
+            <span>What is the IP CIDR calculator?</span>
+            <svg class="w-4 h-4 shrink-0 text-[var(--color-body)] dark:text-[#A1A1AA] transition-transform duration-200 group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </summary>
+          <div itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
+            <p itemprop="text" class="px-5 sm:px-6 pb-4 text-sm text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed">An IP CIDR calculator is a tool that takes an IP address in CIDR notation (like 10.0.0.0/8) and computes the subnet mask, network address, broadcast address, first and last usable host addresses, total number of hosts, and binary representation. It helps network engineers plan IP address allocations and subnetting efficiently.</p>
+          </div>
+        </details>
+
+        <details class="card p-0 overflow-hidden mb-4 group" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+          <summary class="flex items-center justify-between px-5 sm:px-6 py-4 cursor-pointer text-base font-semibold text-[var(--color-ink)] dark:text-white hover:bg-[var(--color-canvas-soft)] dark:hover:bg-[#18181B] transition-colors list-none marker:hidden" itemprop="name">
+            <span>What are the 4 types of IP addresses?</span>
+            <svg class="w-4 h-4 shrink-0 text-[var(--color-body)] dark:text-[#A1A1AA] transition-transform duration-200 group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </summary>
+          <div itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
+            <p itemprop="text" class="px-5 sm:px-6 pb-4 text-sm text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed">The 4 types of IP addresses are: 1) Public IP addresses - globally unique addresses routable on the internet. 2) Private IP addresses - reserved ranges (10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16) used within local networks. 3) Static IP addresses - permanently assigned addresses that never change. 4) Dynamic IP addresses - temporarily assigned by DHCP that can change over time.</p>
+          </div>
+        </details>
+
+        <details class="card p-0 overflow-hidden mb-4 group" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+          <summary class="flex items-center justify-between px-5 sm:px-6 py-4 cursor-pointer text-base font-semibold text-[var(--color-ink)] dark:text-white hover:bg-[var(--color-canvas-soft)] dark:hover:bg-[#18181B] transition-colors list-none marker:hidden" itemprop="name">
+            <span>Is 192.168.1.1 a real IP?</span>
+            <svg class="w-4 h-4 shrink-0 text-[var(--color-body)] dark:text-[#A1A1AA] transition-transform duration-200 group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </summary>
+          <div itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
+            <p itemprop="text" class="px-5 sm:px-6 pb-4 text-sm text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed">Yes, 192.168.1.1 is a real IP address, but it is a private IP address reserved for local area networks (LANs). It belongs to the 192.168.0.0/16 private range defined in RFC 1918. This address cannot be routed on the public internet and is commonly used as the default gateway for home and small business routers.</p>
+          </div>
+        </details>
+
+        <details class="card p-0 overflow-hidden mb-4 group" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+          <summary class="flex items-center justify-between px-5 sm:px-6 py-4 cursor-pointer text-base font-semibold text-[var(--color-ink)] dark:text-white hover:bg-[var(--color-canvas-soft)] dark:hover:bg-[#18181B] transition-colors list-none marker:hidden" itemprop="name">
+            <span>Why is 192.168.1.1 so popular?</span>
+            <svg class="w-4 h-4 shrink-0 text-[var(--color-body)] dark:text-[#A1A1AA] transition-transform duration-200 group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </summary>
+          <div itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
+            <p itemprop="text" class="px-5 sm:px-6 pb-4 text-sm text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed">192.168.1.1 is popular because it is the default gateway address used by many router manufacturers including Linksys, TP-Link, D-Link, and Netgear. It falls within the private IP range (192.168.0.0/16), making it safe for internal use. Its simplicity, easy memorability, and wide adoption by router vendors have made it the most commonly used router access address worldwide.</p>
+          </div>
+        </details>
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<script type="module">
+  import '../scripts/calculator.js';
+</script>

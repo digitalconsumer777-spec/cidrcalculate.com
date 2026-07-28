@@ -1,0 +1,182 @@
+---
+import Layout from '../layouts/Layout.astro';
+const title = 'VLSM Calculator - Variable Length Subnet Masking Tool';
+const desc = 'Free online VLSM calculator. Allocate subnets based on host requirements using Variable Length Subnet Masking. Automatically sorts and optimizes subnet allocation.';
+const canonical = '/vlsm-calculator';
+---
+<Layout title={title} description={desc} canonical={canonical}>
+  <script type="application/ld+json" set:html={JSON.stringify({
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [{
+      "@type": "Question",
+      "name": "What is VLSM with an example?",
+      "acceptedAnswer": { "@type": "Answer", "text": "<p>VLSM (Variable Length Subnet Masking) is a technique that allows different subnets within the same network to have different subnet masks. For example, given a 192.168.1.0/24 network, you could allocate a /25 subnet (126 hosts) to a large department, a /26 (62 hosts) to a medium team, two /27s (30 hosts each) to smaller teams, and a /30 (2 hosts) for a point-to-point link. This is far more efficient than using the same mask for every subnet.</p>" }
+    }, {
+      "@type": "Question",
+      "name": "How do I decide on subnet sizes with VLSM?",
+      "acceptedAnswer": { "@type": "Answer", "text": "<p>To decide subnet sizes with VLSM, first list your host requirements for each subnet. Sort them from largest to smallest. For each requirement, calculate the smallest prefix that accommodates it using the formula 2^(32-prefix) - 2 >= required hosts. Assign subnets starting with the largest requirement, using the next available address space. A VLSM calculator automates this process by sorting requirements and allocating subnets optimally.</p>" }
+    }, {
+      "@type": "Question",
+      "name": "How do you subnet with VLSM?",
+      "acceptedAnswer": { "@type": "Answer", "text": "<p>To subnet with VLSM, start with your base network CIDR. List all host requirements sorted from largest to smallest. For the largest requirement, calculate the needed prefix length, then allocate that subnet from the base network. Move to the next largest requirement and allocate from the next available address block, using whatever prefix length fits. Continue until all requirements are satisfied. Each subnet can have a different mask, maximizing address efficiency.</p>" }
+    }, {
+      "@type": "Question",
+      "name": "What is the VLSM strategy?",
+      "acceptedAnswer": { "@type": "Answer", "text": "<p>The VLSM strategy follows a simple principle: allocate the largest subnets first, then smaller ones from the remaining address space. This top-down approach ensures that address blocks align correctly on binary boundaries. The strategy involves sorting host requirements in descending order, calculating the appropriate prefix for each, assigning subnets contiguously, and always using the smallest subnet that meets each requirement. This minimizes wasted addresses.</p>" }
+    }, {
+      "@type": "Question",
+      "name": "Are VLSM and subnetting the same?",
+      "acceptedAnswer": { "@type": "Answer", "text": "<p>VLSM is a type of subnetting, but not all subnetting is VLSM. Traditional subnetting uses Fixed Length Subnet Masking (FLSM), where every subnet has the same mask size. VLSM allows different masks for different subnets. Both divide a network into smaller pieces, but VLSM is more flexible and efficient because it matches each subnet's size to its actual host requirements, avoiding wasted IP addresses.</p>" }
+    }]
+  })} />
+
+  <main class="py-10 sm:py-14 min-h-[80vh]">
+    <div class="container-calc max-w-4xl">
+      <div class="mb-6">
+        <a href="/" class="text-xs text-[var(--color-link)] hover:underline flex items-center gap-1 mb-2">&larr; Back to Main Calculator</a>
+        <h1 class="text-2xl sm:text-3xl font-bold text-[var(--color-ink)] dark:text-white tracking-tight">VLSM Calculator</h1>
+        <p class="text-sm text-[var(--color-body)] dark:text-[#A1A1AA] mt-1">Variable Length Subnet Masking calculator based on host requirements.</p>
+      </div>
+
+      <div class="card p-6 mb-8">
+        <h2 class="text-base font-semibold text-[var(--color-ink)] dark:text-white mb-3">Calculate VLSM Allocations</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
+          <div>
+            <label class="block text-xs font-medium text-[var(--color-mute)] mb-1" for="vlsm-network">Base Network CIDR</label>
+            <input id="vlsm-network" type="text" class="input-field h-10 text-sm font-mono" value="192.168.1.0/24" placeholder="192.168.1.0/24" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-[var(--color-mute)] mb-1" for="vlsm-hosts">Host Requirements (comma-separated)</label>
+            <input id="vlsm-hosts" type="text" class="input-field h-10 text-sm font-mono" value="50, 20, 10, 5" placeholder="50, 20, 10, 5" />
+          </div>
+        </div>
+        <button id="vlsm-btn" class="btn-primary text-xs px-5 h-10 font-semibold cursor-pointer">Calculate VLSM</button>
+        <div id="vlsm-results" class="mt-4 text-xs"></div>
+        <div class="flex gap-2 mt-4 pt-4 border-t border-[var(--color-hairline)] dark:border-[#27272A]">
+          <button id="copy-all-btn" class="flex items-center gap-1.5 rounded-lg border border-[#6366f1] text-[#6366f1] hover:bg-[#6366f1] hover:text-white dark:border-[#818cf8] dark:text-[#818cf8] dark:hover:bg-[#818cf8] dark:hover:text-[#0f172a] text-xs font-medium h-9 px-3 transition-colors duration-150">
+            <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+            Copy
+          </button>
+          <button id="share-btn" class="flex items-center gap-1.5 rounded-lg border border-[#10b981] text-[#10b981] hover:bg-[#10b981] hover:text-white dark:border-[#34d399] dark:text-[#34d399] dark:hover:bg-[#34d399] dark:hover:text-[#0f172a] text-xs font-medium h-9 px-3 transition-colors duration-150">
+            <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/></svg>
+            Share
+          </button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <section class="pb-16 sm:pb-20">
+    <div class="container-calc max-w-4xl mx-auto">
+      <div class="card p-6 sm:p-8 lg:p-10">
+        <article>
+          <div class="flex items-center gap-2 text-xs font-semibold text-[#6366f1] dark:text-[#818cf8] uppercase tracking-wider mb-3">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+            <span>Networking Guide</span>
+          </div>
+
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-[var(--color-ink)] dark:text-white tracking-tight leading-tight mb-4">How to Calculate VLSM: A Step-by-Step Guide to Variable Length Subnet Masking</h2>
+
+          <p class="text-sm text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-8">Variable Length Subnet Masking (VLSM) is one of the most powerful techniques in IP network design. Unlike traditional Fixed Length Subnet Masking (FLSM) where all subnets use the same size, VLSM allows network engineers to create subnets of different sizes within the same network. This flexibility eliminates wasted IP addresses and ensures that each subnet is exactly as large as it needs to be. Understanding how to calculate VLSM is essential for professional network design.</p>
+
+          <h3 class="text-lg sm:text-xl font-bold text-[var(--color-ink)] dark:text-white flex items-center gap-2 mb-3">
+            <span class="w-1.5 h-5 rounded-full bg-[#6366f1] shrink-0"></span>
+            Why VLSM Matters
+          </h3>
+          <p class="text-sm sm:text-base text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-4">In a typical network, different departments and functions have different host requirements. An engineering team might need 50 devices, while a point-to-point link between routers only needs 2. Under FLSM, both would receive the same-sized subnet, wasting up to 60 addresses on the point-to-point link. VLSM solves this by using a /26 (62 hosts) for the engineering team and a /30 (2 hosts) for the link, saving 60 IP addresses for future use. This efficiency is critical in large networks where address space is limited.</p>
+
+          <p class="text-sm sm:text-base text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-6">VLSM also enables hierarchical network design. By using different mask lengths at different levels of the network topology, engineers can create efficient summarization boundaries. Core routers can carry summarized routes while access layer routers handle more specific subnets. This reduces routing table sizes and improves network performance.</p>
+
+          <h3 class="text-lg sm:text-xl font-bold text-[var(--color-ink)] dark:text-white flex items-center gap-2 mb-3">
+            <span class="w-1.5 h-5 rounded-full bg-[#6366f1] shrink-0"></span>
+            How to Calculate VLSM Step by Step
+          </h3>
+          <p class="text-sm sm:text-base text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-4">To calculate VLSM, follow this process: First, list all your host requirements. For example: 50 hosts for engineering, 20 for sales, 10 for IT, and 5 for management. Sort these in descending order (50, 20, 10, 5). For the largest requirement (50 hosts), calculate the smallest prefix that accommodates it. Using 2^(32-prefix) - 2 >= 50, a /26 provides 62 usable hosts, which is the smallest fit. Allocate the first /26 from your base network.</p>
+
+          <p class="text-sm sm:text-base text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-4">For the next requirement (20 hosts), calculate the needed prefix. A /27 provides 30 usable hosts, which fits 20. Allocate the next /27 from the address space after the /26. For the 10-host requirement, a /28 provides 14 usable hosts. Allocate the next /28. For the 5-host requirement, a /29 provides 6 usable hosts. Allocate the next /29. Each subnet is contiguous and properly aligned because we allocated largest first, following the VLSM rule.</p>
+
+          <p class="text-sm sm:text-base text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-6">The final allocation starting from 192.168.1.0/24 would be: Engineering: 192.168.1.0/26 (hosts 1-62), Sales: 192.168.1.64/27 (hosts 65-94), IT: 192.168.1.96/28 (hosts 97-110), Management: 192.168.1.112/29 (hosts 113-118). Notice how each subnet starts at the next available boundary after the previous allocation, and each has a different mask size perfectly matched to its requirement.</p>
+
+          <h3 class="text-lg sm:text-xl font-bold text-[var(--color-ink)] dark:text-white flex items-center gap-2 mb-3">
+            <span class="w-1.5 h-5 rounded-full bg-[#6366f1] shrink-0"></span>
+            The VLSM Strategy
+          </h3>
+          <p class="text-sm sm:text-base text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-4">The VLSM strategy follows a simple rule: allocate the largest subnets first. This top-down approach ensures proper binary alignment and prevents fragmentation of the address space. If you allocated the smallest subnet first, the remaining address space might not have enough contiguous addresses for the larger subnets. Always sort requirements from largest to smallest, then calculate and assign each subnet in that order.</p>
+
+          <p class="text-sm sm:text-base text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-6">Another key strategy is to always use the smallest subnet that meets each requirement. For 10 hosts, use a /28 (14 usable) rather than a /27 (30 usable) or /26 (62 usable). The extra addresses saved can be used for future growth or other subnets. This conservative approach maximizes the efficiency of your IP address space and extends the life of your network.</p>
+
+          <h3 class="text-lg sm:text-xl font-bold text-[var(--color-ink)] dark:text-white flex items-center gap-2 mb-3">
+            <span class="w-1.5 h-5 rounded-full bg-[#6366f1] shrink-0"></span>
+            Using a VLSM Calculator
+          </h3>
+          <p class="text-sm sm:text-base text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-4">Manual VLSM calculation is tedious and error-prone, especially when dealing with dozens of subnets. A VLSM calculator like this one automates the entire process. Simply enter your base network CIDR and a comma-separated list of host requirements. The calculator sorts them, calculates the optimal prefix for each, allocates subnets contiguously, and displays the complete allocation table with network addresses, broadcast addresses, and usable host ranges.</p>
+
+          <p class="text-sm sm:text-base text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-4">The VLSM calculator is invaluable for network planning and documentation. When designing a new network or expanding an existing one, it ensures every subnet is sized correctly and no address space is wasted. It also helps with capacity planning—if you know future growth requirements, you can pre-allocate larger subnets and reserve space for expansion.</p>
+
+          <p class="text-sm sm:text-base text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed">Mastering VLSM calculation is a key skill for network professionals, particularly those pursuing Cisco CCNA, CompTIA Network+, or other networking certifications. The principles of VLSM apply equally to IPv4 and IPv6 networking, and understanding how to calculate VLSM manually helps you design efficient, scalable networks that make the most of every IP address.</p>
+        </article>
+      </div>
+
+      <hr class="my-10 border-[var(--color-hairline)] dark:border-[#27272A]" />
+
+      <div itemscope itemtype="https://schema.org/FAQPage">
+        <h2 class="text-xl sm:text-2xl font-bold text-[var(--color-ink)] dark:text-white mb-6">Frequently Asked Questions</h2>
+
+        <details class="card p-0 overflow-hidden mb-4 group" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+          <summary class="flex items-center justify-between px-5 sm:px-6 py-4 cursor-pointer text-base font-semibold text-[var(--color-ink)] dark:text-white hover:bg-[var(--color-canvas-soft)] dark:hover:bg-[#18181B] transition-colors list-none marker:hidden" itemprop="name">
+            <span>What is VLSM with an example?</span>
+            <svg class="w-4 h-4 shrink-0 text-[var(--color-body)] dark:text-[#A1A1AA] transition-transform duration-200 group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </summary>
+          <div itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
+            <p itemprop="text" class="px-5 sm:px-6 pb-4 text-sm text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed">VLSM (Variable Length Subnet Masking) is a technique that allows different subnets within the same network to have different subnet masks. For example, given a 192.168.1.0/24 network, you could allocate a /25 subnet (126 hosts) to a large department, a /26 (62 hosts) to a medium team, two /27s (30 hosts each) to smaller teams, and a /30 (2 hosts) for a point-to-point link. This is far more efficient than using the same mask for every subnet.</p>
+          </div>
+        </details>
+
+        <details class="card p-0 overflow-hidden mb-4 group" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+          <summary class="flex items-center justify-between px-5 sm:px-6 py-4 cursor-pointer text-base font-semibold text-[var(--color-ink)] dark:text-white hover:bg-[var(--color-canvas-soft)] dark:hover:bg-[#18181B] transition-colors list-none marker:hidden" itemprop="name">
+            <span>How do I decide on subnet sizes with VLSM?</span>
+            <svg class="w-4 h-4 shrink-0 text-[var(--color-body)] dark:text-[#A1A1AA] transition-transform duration-200 group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </summary>
+          <div itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
+            <p itemprop="text" class="px-5 sm:px-6 pb-4 text-sm text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed">To decide subnet sizes with VLSM, first list your host requirements for each subnet. Sort them from largest to smallest. For each requirement, calculate the smallest prefix that accommodates it using the formula 2^(32-prefix) - 2 >= required hosts. Assign subnets starting with the largest requirement, using the next available address space. A VLSM calculator automates this process by sorting requirements and allocating subnets optimally.</p>
+          </div>
+        </details>
+
+        <details class="card p-0 overflow-hidden mb-4 group" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+          <summary class="flex items-center justify-between px-5 sm:px-6 py-4 cursor-pointer text-base font-semibold text-[var(--color-ink)] dark:text-white hover:bg-[var(--color-canvas-soft)] dark:hover:bg-[#18181B] transition-colors list-none marker:hidden" itemprop="name">
+            <span>How do you subnet with VLSM?</span>
+            <svg class="w-4 h-4 shrink-0 text-[var(--color-body)] dark:text-[#A1A1AA] transition-transform duration-200 group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </summary>
+          <div itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
+            <p itemprop="text" class="px-5 sm:px-6 pb-4 text-sm text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed">To subnet with VLSM, start with your base network CIDR. List all host requirements sorted from largest to smallest. For the largest requirement, calculate the needed prefix length, then allocate that subnet from the base network. Move to the next largest requirement and allocate from the next available address block, using whatever prefix length fits. Continue until all requirements are satisfied. Each subnet can have a different mask, maximizing address efficiency.</p>
+          </div>
+        </details>
+
+        <details class="card p-0 overflow-hidden mb-4 group" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+          <summary class="flex items-center justify-between px-5 sm:px-6 py-4 cursor-pointer text-base font-semibold text-[var(--color-ink)] dark:text-white hover:bg-[var(--color-canvas-soft)] dark:hover:bg-[#18181B] transition-colors list-none marker:hidden" itemprop="name">
+            <span>What is the VLSM strategy?</span>
+            <svg class="w-4 h-4 shrink-0 text-[var(--color-body)] dark:text-[#A1A1AA] transition-transform duration-200 group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </summary>
+          <div itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
+            <p itemprop="text" class="px-5 sm:px-6 pb-4 text-sm text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed">The VLSM strategy follows a simple principle: allocate the largest subnets first, then smaller ones from the remaining address space. This top-down approach ensures that address blocks align correctly on binary boundaries. The strategy involves sorting host requirements in descending order, calculating the appropriate prefix for each, assigning subnets contiguously, and always using the smallest subnet that meets each requirement. This minimizes wasted addresses.</p>
+          </div>
+        </details>
+
+        <details class="card p-0 overflow-hidden mb-4 group" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+          <summary class="flex items-center justify-between px-5 sm:px-6 py-4 cursor-pointer text-base font-semibold text-[var(--color-ink)] dark:text-white hover:bg-[var(--color-canvas-soft)] dark:hover:bg-[#18181B] transition-colors list-none marker:hidden" itemprop="name">
+            <span>Are VLSM and subnetting the same?</span>
+            <svg class="w-4 h-4 shrink-0 text-[var(--color-body)] dark:text-[#A1A1AA] transition-transform duration-200 group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </summary>
+          <div itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
+            <p itemprop="text" class="px-5 sm:px-6 pb-4 text-sm text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed">VLSM is a type of subnetting, but not all subnetting is VLSM. Traditional subnetting uses Fixed Length Subnet Masking (FLSM), where every subnet has the same mask size. VLSM allows different masks for different subnets. Both divide a network into smaller pieces, but VLSM is more flexible and efficient because it matches each subnet's size to its actual host requirements, avoiding wasted IP addresses.</p>
+          </div>
+        </details>
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<script type="module">
+  import '../scripts/calculator.js';
+</script>

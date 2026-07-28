@@ -1,0 +1,95 @@
+---
+import Layout from '../layouts/Layout.astro';
+const title = 'Contact Us - CIDR Calculator';
+const desc = 'Contact CIDR Calculator for questions, feedback, or support about our free online subnet calculator and networking tools.';
+const canonical = '/contact';
+---
+<Layout title={title} description={desc} canonical={canonical}>
+  <div id="app">
+    <main class="min-h-[80vh] py-8 sm:py-12">
+      <section class="py-12 sm:py-20">
+        <div class="container-calc max-w-[800px]">
+          <div class="card p-6 sm:p-10">
+            <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-[var(--color-ink)] dark:text-white mb-2">Contact Us</h1>
+            <p class="text-sm text-[var(--color-mute)] dark:text-[#666] mb-8">We would love to hear from you</p>
+
+            <div class="space-y-6 text-[15px] leading-relaxed text-[var(--color-body)] dark:text-[#a0a0a0]">
+              <div>
+                <h2 class="text-lg font-semibold text-[var(--color-ink)] dark:text-white mb-2">Get in Touch</h2>
+                <p>Have a question about our CIDR calculator, subnet calculator, or other networking tools? Found a bug or have a feature request? We are here to help. Reach out to us through any of the channels below.</p>
+              </div>
+
+              <div class="card p-6 bg-[var(--color-canvas-soft)] dark:bg-[#141414]">
+                <h3 class="text-base font-semibold text-[var(--color-ink)] dark:text-white mb-3">Email</h3>
+                <p class="text-[var(--color-body)] dark:text-[#a0a0a0]">For general inquiries, feedback, or support, send us an email at:</p>
+                <p class="mt-2"><a href="mailto:cidrcalculate@gmail.com" class="text-[var(--color-ink)] dark:text-white underline hover:text-[var(--color-body)] dark:hover:text-[#a0a0a0]">cidrcalculate@gmail.com</a></p>
+              </div>
+
+              <div class="card p-6 bg-[var(--color-canvas-soft)] dark:bg-[#141414]">
+                <h3 class="text-base font-semibold text-[var(--color-ink)] dark:text-white mb-3">Report a Bug</h3>
+                <p class="text-[var(--color-body)] dark:text-[#a0a0a0]">Found a bug or issue? Send us an email with the details and we will investigate as soon as possible.</p>
+              </div>
+
+              <div>
+                <h2 class="text-lg font-semibold text-[var(--color-ink)] dark:text-white mb-2">What to Include</h2>
+                <p>When contacting us, please include:</p>
+                <ul class="list-disc list-inside mt-2 space-y-1">
+                  <li>A clear subject line describing your inquiry</li>
+                  <li>Detailed description of any issues or bugs</li>
+                  <li>Steps to reproduce if reporting a bug</li>
+                  <li>Browser and device information if relevant</li>
+                  <li>Feature requests with use case descriptions</li>
+                </ul>
+              </div>
+
+              <div>
+                <h2 class="text-lg font-semibold text-[var(--color-ink)] dark:text-white mb-2">Response Time</h2>
+                <p>We typically respond to inquiries within 2-3 business days. For urgent issues related to incorrect CIDR calculator results or subnet calculator calculations, please mark your email as urgent.</p>
+              </div>
+
+              <div>
+                <h2 class="text-lg font-semibold text-[var(--color-ink)] dark:text-white mb-2">Common Topics</h2>
+                <ul class="list-disc list-inside mt-2 space-y-1">
+                  <li><strong class="text-[var(--color-ink)] dark:text-white font-semibold">CIDR Calculator Issues</strong> - Incorrect calculations or missing features</li>
+                  <li><strong class="text-[var(--color-ink)] dark:text-white font-semibold">Subnet Calculator Feedback</strong> - Suggestions for improvement</li>
+                  <li><strong class="text-[var(--color-ink)] dark:text-white font-semibold">IPv6 Calculator Support</strong> - Help with IPv6 subnetting tools</li>
+                  <li><strong class="text-[var(--color-ink)] dark:text-white font-semibold">Feature Requests</strong> - New networking tools or capabilities</li>
+                  <li><strong class="text-[var(--color-ink)] dark:text-white font-semibold">Bug Reports</strong> - Report issues with any of our tools</li>
+                  <li><strong class="text-[var(--color-ink)] dark:text-white font-semibold">Partnership Inquiries</strong> - Business collaboration opportunities</li>
+                </ul>
+              </div>
+
+              <div>
+                <h2 class="text-lg font-semibold text-[var(--color-ink)] dark:text-white mb-2">Related Pages</h2>
+                <p>Learn more about us and our policies:</p>
+                <ul class="list-disc list-inside mt-2 space-y-1">
+                  <li><a href="/about" class="text-[var(--color-ink)] dark:text-white underline hover:text-[var(--color-body)] dark:hover:text-[#a0a0a0]">About Us</a> - Learn about our mission and tools</li>
+                  <li><a href="/privacy-policy" class="text-[var(--color-ink)] dark:text-white underline hover:text-[var(--color-body)] dark:hover:text-[#a0a0a0]">Privacy Policy</a> - How we protect your data</li>
+                  <li><a href="/terms" class="text-[var(--color-ink)] dark:text-white underline hover:text-[var(--color-body)] dark:hover:text-[#a0a0a0]">Terms & Conditions</a> - Terms of service</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="py-12 border-t border-[var(--color-hairline)] dark:border-[#1a1a1a]" role="contentinfo">
+      <div class="container-calc">
+        <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div class="flex items-center gap-2 text-sm text-[var(--color-body)] dark:text-[#a0a0a0]">
+            <span class="font-semibold text-[var(--color-ink)] dark:text-white">CIDR Calculator</span>
+            <span aria-hidden="true">&middot;</span>
+            <span>&copy; <span id="current-year"></span></span>
+          </div>
+          <div class="flex items-center gap-4 text-xs text-[var(--color-mute)] dark:text-[#666]">
+            <a href="/privacy-policy" class="hover:text-[var(--color-body)] dark:hover:text-[#a0a0a0] no-underline">Privacy</a>
+            <a href="/terms" class="hover:text-[var(--color-body)] dark:hover:text-[#a0a0a0] no-underline">Terms</a>
+            <a href="/about" class="hover:text-[var(--color-body)] dark:hover:text-[#a0a0a0] no-underline">About</a>
+            <a href="/contact" class="hover:text-[var(--color-body)] dark:hover:text-[#a0a0a0] no-underline">Contact</a>
+          </div>
+        </div>
+      </div>
+    </footer>
+  </div>
+</Layout>

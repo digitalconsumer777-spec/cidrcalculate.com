@@ -1,0 +1,142 @@
+---
+import Layout from '../layouts/Layout.astro';
+const title = 'CIDR to Terraform Generator - Generate Terraform Subnet Configurations';
+const desc = 'Free online CIDR to Terraform generator. Create AWS, Azure, GCP subnet configurations and Terraform variables from any CIDR range for infrastructure as code.';
+const canonical = '/cidr-to-terraform';
+---
+<Layout title={title} description={desc} canonical={canonical}>
+  <script type="application/ld+json" set:html={JSON.stringify({
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [{
+      "@type": "Question",
+      "name": "What is Terraform and why is it used?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Terraform is an open-source infrastructure as code (IaC) tool created by HashiCorp that allows you to define and provision cloud resources using declarative configuration files. It is used to automate the deployment, management, and versioning of infrastructure across multiple cloud providers including AWS, Azure, and GCP. Terraform enables teams to treat infrastructure like software—using version control, code review, and CI/CD pipelines—resulting in faster deployments, fewer errors, and consistent environments." }
+    }, {
+      "@type": "Question",
+      "name": "What is Terraform vs Jenkins?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Terraform and Jenkins serve different purposes. Terraform is an infrastructure as code (IaC) tool for provisioning cloud resources like VPCs, subnets, and VMs. Jenkins is a CI/CD automation server for building, testing, and deploying applications. They are often used together: Jenkins pipelines run Terraform commands to provision infrastructure as part of an automated deployment pipeline. Terraform manages what you build, Jenkins manages how you build and deploy it." }
+    }, {
+      "@type": "Question",
+      "name": "Is Terraform a script or code?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Terraform is code, not a script. It uses HashiCorp Configuration Language (HCL), a declarative language where you define the desired state of your infrastructure. Unlike scripts which describe step-by-step procedures, Terraform files declare what resources should exist and their properties. Terraform then determines the necessary steps to reach that desired state. This declarative approach makes Terraform idempotent—running the same configuration multiple times produces the same result." }
+    }]
+  })} />
+  <main class="py-10 sm:py-14 min-h-[80vh]">
+    <div class="container-calc max-w-3xl">
+      <div class="mb-6">
+        <a href="/" class="text-xs text-[var(--color-link)] hover:underline flex items-center gap-1 mb-2">&larr; Back to Main Calculator</a>
+        <h1 class="text-2xl sm:text-3xl font-bold text-[var(--color-ink)] dark:text-white tracking-tight">CIDR to Terraform Generator</h1>
+        <p class="text-sm text-[var(--color-body)] dark:text-[#A1A1AA] mt-1">Convert any CIDR range into Terraform subnet configurations for AWS, Azure, and GCP.</p>
+      </div>
+
+      <div class="card p-6">
+        <h2 class="text-base font-semibold text-[var(--color-ink)] dark:text-white mb-3">Terraform Generator</h2>
+        <div class="flex gap-2 mb-3">
+          <input id="tf-cidr" type="text" class="input-field h-10 text-sm font-mono flex-1" value="10.0.0.0/24" placeholder="10.0.0.0/24" />
+          <select id="tf-platform" class="input-field h-10 text-sm appearance-none cursor-pointer flex-1 max-w-36">
+            <option value="all">All Providers</option>
+            <option value="aws">AWS</option>
+            <option value="azure">Azure</option>
+            <option value="gcp">GCP</option>
+          </select>
+        </div>
+        <button id="tf-gen-btn" class="btn-primary text-sm h-10 px-5 cursor-pointer">Generate Terraform</button>
+        <div id="tf-results" class="mt-4 text-sm"></div>
+        <div class="flex gap-2 mt-4 pt-4 border-t border-[var(--color-hairline)] dark:border-[#27272A]">
+          <button id="copy-all-btn" class="flex items-center gap-1.5 rounded-lg border border-[#6366f1] text-[#6366f1] hover:bg-[#6366f1] hover:text-white dark:border-[#818cf8] dark:text-[#818cf8] dark:hover:bg-[#818cf8] dark:hover:text-[#0f172a] text-xs font-medium h-9 px-3 transition-colors duration-150">
+            <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+            Copy
+          </button>
+          <button id="share-btn" class="flex items-center gap-1.5 rounded-lg border border-[#10b981] text-[#10b981] hover:bg-[#10b981] hover:text-white dark:border-[#34d399] dark:text-[#34d399] dark:hover:bg-[#34d399] dark:hover:text-[#0f172a] text-xs font-medium h-9 px-3 transition-colors duration-150">
+            <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/></svg>
+            Share
+          </button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <section class="pb-16 sm:pb-20">
+    <div class="container-calc max-w-4xl mx-auto">
+      <div class="card p-6 sm:p-8 lg:p-10">
+        <article>
+          <div class="flex items-center gap-2 text-xs font-semibold text-[#6366f1] dark:text-[#818cf8] uppercase tracking-wider mb-3">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+            <span>Infrastructure as Code Guide</span>
+          </div>
+
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-[var(--color-ink)] dark:text-white tracking-tight leading-tight mb-4">CIDR to Terraform: Automating Cloud Network Infrastructure</h2>
+
+          <p class="text-sm text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-8">Infrastructure as Code (IaC) has transformed how cloud networks are designed, deployed, and managed. Terraform, the leading IaC tool from HashiCorp, enables network engineers and cloud architects to define their entire infrastructure—including VPCs, subnets, route tables, and security groups—in declarative configuration files. The CIDR to Terraform generator bridges the gap between network design and automation, converting CIDR ranges into ready-to-use Terraform configurations for AWS, Azure, and GCP.</p>
+
+          <h3 class="text-lg sm:text-xl font-bold text-[var(--color-ink)] dark:text-white flex items-center gap-2 mb-3">
+            <span class="w-1.5 h-5 rounded-full bg-[#6366f1] shrink-0"></span>
+            What Is Terraform and Why Does It Matter?
+          </h3>
+          <p class="text-sm sm:text-base text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-4">Terraform is an open-source tool that uses HashiCorp Configuration Language (HCL) to define cloud resources in human-readable configuration files. These files describe the desired state of your infrastructure—what resources should exist, their properties, and how they relate to each other. Terraform then creates a plan to achieve that state and executes it, managing the entire resource lifecycle from creation to modification to deletion. This declarative approach means you describe what you want, not how to get there.</p>
+
+          <p class="text-sm sm:text-base text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-6">The benefits of Terraform are substantial. Infrastructure defined as code can be version-controlled in Git, reviewed through pull requests, tested in CI/CD pipelines, and deployed consistently across environments. Terraform's state management tracks resource dependencies and detects configuration drift. Multi-cloud support means the same workflow works for AWS, Azure, GCP, and hundreds of other providers. For network infrastructure, this translates to repeatable, auditable, and error-free subnet and VPC deployments.</p>
+
+          <h3 class="text-lg sm:text-xl font-bold text-[var(--color-ink)] dark:text-white flex items-center gap-2 mb-3">
+            <span class="w-1.5 h-5 rounded-full bg-[#6366f1] shrink-0"></span>
+            CIDR to Terraform: How the Generator Works
+          </h3>
+          <p class="text-sm sm:text-base text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-4">The CIDR to Terraform generator on this page takes any IPv4 CIDR range and produces ready-to-use Terraform configuration blocks. For AWS, it generates <code class="dg-code">aws_subnet</code> resources with proper VPC ID references, mapublic IP settings, and tags. For Azure, it outputs <code class="dg-code">azurerm_subnet</code> blocks with delegation and service endpoint configurations. For GCP, it creates <code class="dg-code">google_compute_subnetwork</code> resources with the correct regional scope and private Google access settings.</p>
+
+          <p class="text-sm sm:text-base text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-6">Each generated configuration includes the network address, subnet mask, CIDR block, and cloud-specific parameters. The generator also produces Terraform variable definitions and outputs, making it easy to parameterize your network configurations. For example, you can define a <code class="dg-code">variable "vpc_cidr"</code> and use the generated subnet CIDRs as derived values. This pattern enables you to reuse the same Terraform module across development, staging, and production environments simply by changing the input variables.</p>
+
+          <h3 class="text-lg sm:text-xl font-bold text-[var(--color-icon)] dark:text-white flex items-center gap-2 mb-3">
+            <span class="w-1.5 h-5 rounded-full bg-[#6366f1] shrink-0"></span>
+            Terraform Best Practices for Network Configurations
+          </h3>
+          <p class="text-sm sm:text-base text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-4">When using Terraform for network infrastructure, follow these best practices. Use Terraform modules to encapsulate reusable VPC and subnet patterns. Define CIDR blocks as variables rather than hardcoding them. Use <code class="dg-code">cidrsubnet()</code> function for dynamic subnet calculations. Tag all resources consistently for cost tracking and automation. Store Terraform state remotely in backends like S3 (with DynamoDB locking) or Terraform Cloud. Use <code class="dg-code">terraform plan</code> to review changes before applying them, especially for production networks where mistakes can cause widespread outages.</p>
+
+          <p class="text-sm sm:text-base text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-4">Terraform's <code class="dg-code">cidrsubnet()</code> function is particularly useful for network design. It computes subnet addresses from a base CIDR block given a new prefix length and subnet number. For example, <code class="dg-code">cidrsubnet("10.0.0.0/16", 8, 1)</code> returns <code class="dg-code">10.0.1.0/24</code>. Combined with <code class="dg-code">cidrhost()</code> and <code class="dg-code">cidrnetmask()</code>, these functions allow fully dynamic network configurations without manual IP arithmetic. The CIDR to Terraform generator produces configurations that can serve as the foundation for such dynamic designs.</p>
+
+          <p class="text-sm sm:text-base text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-6">Whether you are adopting IaC for the first time or standardizing Terraform workflows across your organization, the CIDR to Terraform generator saves time and reduces errors. Instead of manually writing Terraform blocks for each subnet or copying configurations from documentation, you can generate production-ready code instantly. This tool is especially valuable for network architects designing multi-account or multi-region deployments where consistency across environments is critical. Combined with Terraform's planning and state management, you can build, version, and evolve your cloud network infrastructure with confidence.</p>
+        </article>
+      </div>
+
+      <hr class="my-10 border-[var(--color-hairline)] dark:border-[#27272A]" />
+
+      <div itemscope itemtype="https://schema.org/FAQPage">
+        <h2 class="text-xl sm:text-2xl font-bold text-[var(--color-ink)] dark:text-white mb-6">Frequently Asked Questions</h2>
+
+        <details class="card p-0 overflow-hidden mb-4 group" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+          <summary class="flex items-center justify-between px-5 sm:px-6 py-4 cursor-pointer text-base font-semibold text-[var(--color-ink)] dark:text-white hover:bg-[var(--color-canvas-soft)] dark:hover:bg-[#18181B] transition-colors list-none marker:hidden" itemprop="name">
+            <span>What is Terraform and why is it used?</span>
+            <svg class="w-4 h-4 shrink-0 text-[var(--color-body)] dark:text-[#A1A1AA] transition-transform duration-200 group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </summary>
+          <div itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
+            <p itemprop="text" class="px-5 sm:px-6 pb-4 text-sm text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed">Terraform is an open-source infrastructure as code (IaC) tool created by HashiCorp that allows you to define and provision cloud resources using declarative configuration files. It is used to automate the deployment, management, and versioning of infrastructure across multiple cloud providers including AWS, Azure, and GCP. Terraform enables teams to treat infrastructure like software—using version control, code review, and CI/CD pipelines.</p>
+          </div>
+        </details>
+
+        <details class="card p-0 overflow-hidden mb-4 group" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+          <summary class="flex items-center justify-between px-5 sm:px-6 py-4 cursor-pointer text-base font-semibold text-[var(--color-ink)] dark:text-white hover:bg-[var(--color-canvas-soft)] dark:hover:bg-[#18181B] transition-colors list-none marker:hidden" itemprop="name">
+            <span>What is Terraform vs Jenkins?</span>
+            <svg class="w-4 h-4 shrink-0 text-[var(--color-body)] dark:text-[#A1A1AA] transition-transform duration-200 group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </summary>
+          <div itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
+            <p itemprop="text" class="px-5 sm:px-6 pb-4 text-sm text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed">Terraform and Jenkins serve different purposes. Terraform is an infrastructure as code (IaC) tool for provisioning cloud resources like VPCs, subnets, and VMs. Jenkins is a CI/CD automation server for building, testing, and deploying applications. They are often used together: Jenkins pipelines run Terraform commands to provision infrastructure as part of an automated deployment pipeline.</p>
+          </div>
+        </details>
+
+        <details class="card p-0 overflow-hidden mb-4 group" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+          <summary class="flex items-center justify-between px-5 sm:px-6 py-4 cursor-pointer text-base font-semibold text-[var(--color-ink)] dark:text-white hover:bg-[var(--color-canvas-soft)] dark:hover:bg-[#18181B] transition-colors list-none marker:hidden" itemprop="name">
+            <span>Is Terraform a script or code?</span>
+            <svg class="w-4 h-4 shrink-0 text-[var(--color-body)] dark:text-[#A1A1AA] transition-transform duration-200 group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </summary>
+          <div itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
+            <p itemprop="text" class="px-5 sm:px-6 pb-4 text-sm text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed">Terraform is code, not a script. It uses HashiCorp Configuration Language (HCL), a declarative language where you define the desired state of your infrastructure. Unlike scripts which describe step-by-step procedures, Terraform files declare what resources should exist and their properties. Terraform then determines the necessary steps to reach that desired state. This declarative approach makes Terraform idempotent—running the same configuration multiple times produces the same result.</p>
+          </div>
+        </details>
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<script type="module">
+  import '../scripts/calculator.js';
+</script>

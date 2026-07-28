@@ -1,0 +1,180 @@
+---
+import Layout from '../layouts/Layout.astro';
+const title = 'ACL Generator - Generate Firewall Rules for Any Platform';
+const desc = 'Free online ACL generator. Generate firewall and security rules for Cisco, iptables, AWS Security Groups, Azure NSG, and Terraform from any CIDR range.';
+const canonical = '/acl-generator';
+---
+<Layout title={title} description={desc} canonical={canonical}>
+  <script type="application/ld+json" set:html={JSON.stringify({
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [{
+      "@type": "Question",
+      "name": "What is an access control list?",
+      "acceptedAnswer": { "@type": "Answer", "text": "<p>An Access Control List (ACL) is a set of rules that defines which traffic is permitted or denied across a network interface. Each rule specifies criteria such as source IP, destination IP, protocol, and port number. ACLs are applied on routers, firewalls, and switches to filter traffic as it enters or exits an interface, forming the foundation of network security policies.</p>" }
+    }, {
+      "@type": "Question",
+      "name": "What is ACL and types?",
+      "acceptedAnswer": { "@type": "Answer", "text": "<p>ACL stands for Access Control List. The two main types are Standard ACLs and Extended ACLs. Standard ACLs filter traffic based only on the source IP address and are numbered 1-99 or 1300-1999 in Cisco. Extended ACLs filter based on source IP, destination IP, protocol (TCP, UDP, ICMP), and port numbers, numbered 100-199 or 2000-2699. Extended ACLs provide more granular control and are more commonly used in modern networks.</p>" }
+    }, {
+      "@type": "Question",
+      "name": "What are the 7 main categories of access control?",
+      "acceptedAnswer": { "@type": "Answer", "text": "<p>The 7 main categories of access control in security are: Preventive (blocks unauthorized access), Detective (monitors and logs access attempts), Corrective (remedies security breaches), Deterrent (discourages violations), Recovery (restores systems after incidents), Compensating (alternative controls when primary controls aren't feasible), and Directive (policies and procedures guiding behavior). In networking, ACLs primarily serve preventive and detective roles.</p>" }
+    }, {
+      "@type": "Question",
+      "name": "What are three types of access controls?",
+      "acceptedAnswer": { "@type": "Answer", "text": "<p>The three main types of access controls are: Discretionary Access Control (DAC) where the resource owner decides who gets access, Mandatory Access Control (MAC) where access is based on security labels and classifications, and Role-Based Access Control (RBAC) where access is assigned based on job roles. Network ACLs can implement RBAC by segmenting traffic based on device roles and applying corresponding filtering rules.</p>" }
+    }, {
+      "@type": "Question",
+      "name": "What is type 1, type 2, and type 3 authentication?",
+      "acceptedAnswer": { "@type": "Answer", "text": "<p>Type 1, 2, and 3 refer to authentication factors. Type 1 is something you know (password, PIN, passphrase). Type 2 is something you have (smart card, token, smartphone, hardware key). Type 3 is something you are (biometrics: fingerprint, facial recognition, retina scan). Multi-factor authentication combines two or more types. ACLs control access at the network level but work alongside these authentication mechanisms for comprehensive security.</p>" }
+    }]
+  })} />
+
+  <main class="py-10 sm:py-14 min-h-[80vh]">
+    <div class="container-calc max-w-3xl">
+      <div class="mb-6">
+        <a href="/" class="text-xs text-[var(--color-link)] hover:underline flex items-center gap-1 mb-2">&larr; Back to Main Calculator</a>
+        <h1 class="text-2xl sm:text-3xl font-bold text-[var(--color-ink)] dark:text-white tracking-tight">ACL Generator</h1>
+        <p class="text-sm text-[var(--color-body)] dark:text-[#A1A1AA] mt-1">Generate firewall and security rules for any platform from any CIDR range.</p>
+      </div>
+
+      <div class="card p-6">
+        <h2 class="text-base font-semibold text-[var(--color-ink)] dark:text-white mb-3">ACL Generator</h2>
+        <div class="flex gap-2 mb-3">
+          <input id="acl-cidr" type="text" class="input-field h-10 text-sm font-mono flex-1" value="10.0.0.0/24" placeholder="10.0.0.0/24" />
+          <select id="acl-platform" class="input-field h-10 text-sm appearance-none cursor-pointer flex-1 max-w-36">
+            <option value="cisco">Cisco</option>
+            <option value="iptables">iptables</option>
+            <option value="aws">AWS SG</option>
+            <option value="azure">Azure NSG</option>
+            <option value="terraform">Terraform</option>
+          </select>
+        </div>
+        <button id="acl-gen-btn" class="btn-primary text-sm h-10 px-5 cursor-pointer">Generate Rules</button>
+        <div id="acl-results" class="mt-4 text-sm"></div>
+        <div class="flex gap-2 mt-4 pt-4 border-t border-[var(--color-hairline)] dark:border-[#27272A]">
+          <button id="copy-all-btn" class="flex items-center gap-1.5 rounded-lg border border-[#6366f1] text-[#6366f1] hover:bg-[#6366f1] hover:text-white dark:border-[#818cf8] dark:text-[#818cf8] dark:hover:bg-[#818cf8] dark:hover:text-[#0f172a] text-xs font-medium h-9 px-3 transition-colors duration-150">
+            <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+            Copy
+          </button>
+          <button id="share-btn" class="flex items-center gap-1.5 rounded-lg border border-[#10b981] text-[#10b981] hover:bg-[#10b981] hover:text-white dark:border-[#34d399] dark:text-[#34d399] dark:hover:bg-[#34d399] dark:hover:text-[#0f172a] text-xs font-medium h-9 px-3 transition-colors duration-150">
+            <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/></svg>
+            Share
+          </button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <section class="pb-16 sm:pb-20">
+    <div class="container-calc max-w-4xl mx-auto">
+      <div class="card p-6 sm:p-8 lg:p-10">
+        <article>
+          <div class="flex items-center gap-2 text-xs font-semibold text-[#6366f1] dark:text-[#818cf8] uppercase tracking-wider mb-3">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+            <span>Networking Guide</span>
+          </div>
+
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-[var(--color-ink)] dark:text-white tracking-tight leading-tight mb-4">What Is an Access Control List and What Does It Show?</h2>
+
+          <p class="text-sm text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-8">An Access Control List (ACL) is a fundamental component of network security that defines exactly which traffic is allowed or denied in a network. Acting as a firewall on routers, switches, and dedicated security appliances, ACLs examine packets against a sequence of rules and take action based on the first matching rule. Understanding ACLs is essential for anyone responsible for network security, from entry-level IT administrators to senior network architects.</p>
+
+          <h3 class="text-lg sm:text-xl font-bold text-[var(--color-ink)] dark:text-white flex items-center gap-2 mb-3">
+            <span class="w-1.5 h-5 rounded-full bg-[#6366f1] shrink-0"></span>
+            What an ACL Shows
+          </h3>
+          <p class="text-sm sm:text-base text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-4">An ACL shows a set of ordered rules or entries, each specifying a permit or deny action along with matching criteria. For standard ACLs, the criteria is limited to the source IP address. Extended ACLs show much more detail including source IP, destination IP, protocol type (TCP, UDP, ICMP, etc.), source port, destination port, and optional parameters like established connections or ICMP message types. Each rule is evaluated in sequence, and the first match determines the action taken.</p>
+
+          <p class="text-sm sm:text-base text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-6">When you view an ACL on a Cisco router with the <code class="bg-[#F1F5F9] dark:bg-[#18181B] px-1.5 py-0.5 rounded text-xs font-mono text-[#6366f1]">show access-list</code> command, you see each entry with its sequence number, permit/deny action, and match criteria. The ACL also shows a hit count for each entry, revealing how many packets have matched that rule. This hit count is invaluable for troubleshooting—it tells you whether your ACL is actually filtering the traffic you intended.</p>
+
+          <h3 class="text-lg sm:text-xl font-bold text-[var(--color-ink)] dark:text-white flex items-center gap-2 mb-3">
+            <span class="w-1.5 h-5 rounded-full bg-[#6366f1] shrink-0"></span>
+            Types of ACLs in Networking
+          </h3>
+          <p class="text-sm sm:text-base text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-4">There are two primary types of ACLs on Cisco and most network devices. Standard ACLs filter traffic based only on the source IP address. They are numbered 1-99 or 1300-1999 and are typically placed close to the destination network. Extended ACLs filter based on source IP, destination IP, protocol, and port numbers. They are numbered 100-199 or 2000-2699 and are placed as close to the source as possible for efficient traffic filtering.</p>
+
+          <p class="text-sm sm:text-base text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-6">Named ACLs are another option that uses descriptive names instead of numbers, making configurations easier to read and manage. There are also reflexive ACLs that dynamically allow return traffic from established sessions, and time-based ACLs that activate only during specified time ranges. Modern networks increasingly use VLAN ACLs (VACLs) and Port ACLs (PACLs) for finer-grained control at Layer 2 and Layer 3 boundaries.</p>
+
+          <h3 class="text-lg sm:text-xl font-bold text-[var(--color-ink)] dark:text-white flex items-center gap-2 mb-3">
+            <span class="w-1.5 h-5 rounded-full bg-[#6366f1] shrink-0"></span>
+            Categories of Access Control
+          </h3>
+          <p class="text-sm sm:text-base text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-4">Access control in security is organized into several categories. Preventive controls like ACLs actively block unauthorized traffic. Detective controls monitor and log access attempts for analysis. Corrective controls remedy breaches after detection. Deterrent controls discourage malicious behavior. Recovery controls restore systems after an incident. Compensating controls provide alternative protection when primary controls are not available. Directive controls are policies and procedures that guide behavior.</p>
+
+          <p class="text-sm sm:text-base text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-6">From an access control model perspective, the three main types are Discretionary Access Control (DAC), where resource owners set permissions; Mandatory Access Control (MAC), where security labels determine access; and Role-Based Access Control (RBAC), where permissions are tied to job functions. Network ACLs are most commonly used to implement RBAC by defining which roles—such as servers, workstations, or management interfaces—can communicate with each other.</p>
+
+          <h3 class="text-lg sm:text-xl font-bold text-[var(--color-ink)] dark:text-white flex items-center gap-2 mb-3">
+            <span class="w-1.5 h-5 rounded-full bg-[#6366f1] shrink-0"></span>
+            ACL Authentication and Multi-Factor Security
+          </h3>
+          <p class="text-sm sm:text-base text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-4">Access control works hand in hand with authentication. Type 1 authentication (something you know) includes passwords and PINs. Type 2 (something you have) includes smart cards, tokens, and mobile devices. Type 3 (something you are) includes biometrics like fingerprints and facial recognition. Multi-factor authentication (MFA) combines two or more of these types for stronger security. While ACLs operate at the network layer filtering traffic, authentication verifies identity at the user layer.</p>
+
+          <p class="text-sm sm:text-base text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-4">In practice, a secure network uses both ACLs and authentication together. An ACL might restrict SSH access to the management subnet (Layer 3), while Type 2 authentication (SSH key) and Type 1 authentication (password) secure the actual login. This layered approach, known as defense in depth, ensures that even if one security mechanism fails, others remain in place to protect the network.</p>
+
+          <p class="text-sm sm:text-base text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed">The ACL generator tool helps you quickly create rules for multiple platforms from a single CIDR range. Whether you need Cisco IOS access lists, iptables rules, AWS Security Groups, Azure NSG rules, or Terraform configurations, the generator produces production-ready ACL entries. This saves time, reduces syntax errors, and ensures consistent security policies across your entire network infrastructure.</p>
+        </article>
+      </div>
+
+      <hr class="my-10 border-[var(--color-hairline)] dark:border-[#27272A]" />
+
+      <div itemscope itemtype="https://schema.org/FAQPage">
+        <h2 class="text-xl sm:text-2xl font-bold text-[var(--color-ink)] dark:text-white mb-6">Frequently Asked Questions</h2>
+
+        <details class="card p-0 overflow-hidden mb-4 group" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+          <summary class="flex items-center justify-between px-5 sm:px-6 py-4 cursor-pointer text-base font-semibold text-[var(--color-ink)] dark:text-white hover:bg-[var(--color-canvas-soft)] dark:hover:bg-[#18181B] transition-colors list-none marker:hidden" itemprop="name">
+            <span>What is an access control list?</span>
+            <svg class="w-4 h-4 shrink-0 text-[var(--color-body)] dark:text-[#A1A1AA] transition-transform duration-200 group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </summary>
+          <div itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
+            <p itemprop="text" class="px-5 sm:px-6 pb-4 text-sm text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed">An Access Control List (ACL) is a set of rules that defines which traffic is permitted or denied across a network interface. Each rule specifies criteria such as source IP, destination IP, protocol, and port number. ACLs are applied on routers, firewalls, and switches to filter traffic as it enters or exits an interface, forming the foundation of network security policies.</p>
+          </div>
+        </details>
+
+        <details class="card p-0 overflow-hidden mb-4 group" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+          <summary class="flex items-center justify-between px-5 sm:px-6 py-4 cursor-pointer text-base font-semibold text-[var(--color-ink)] dark:text-white hover:bg-[var(--color-canvas-soft)] dark:hover:bg-[#18181B] transition-colors list-none marker:hidden" itemprop="name">
+            <span>What is ACL and types?</span>
+            <svg class="w-4 h-4 shrink-0 text-[var(--color-body)] dark:text-[#A1A1AA] transition-transform duration-200 group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </summary>
+          <div itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
+            <p itemprop="text" class="px-5 sm:px-6 pb-4 text-sm text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed">ACL stands for Access Control List. The two main types are Standard ACLs and Extended ACLs. Standard ACLs filter traffic based only on the source IP address and are numbered 1-99 or 1300-1999 in Cisco. Extended ACLs filter based on source IP, destination IP, protocol (TCP, UDP, ICMP), and port numbers, numbered 100-199 or 2000-2699. Extended ACLs provide more granular control and are more commonly used in modern networks.</p>
+          </div>
+        </details>
+
+        <details class="card p-0 overflow-hidden mb-4 group" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+          <summary class="flex items-center justify-between px-5 sm:px-6 py-4 cursor-pointer text-base font-semibold text-[var(--color-ink)] dark:text-white hover:bg-[var(--color-canvas-soft)] dark:hover:bg-[#18181B] transition-colors list-none marker:hidden" itemprop="name">
+            <span>What are the 7 main categories of access control?</span>
+            <svg class="w-4 h-4 shrink-0 text-[var(--color-body)] dark:text-[#A1A1AA] transition-transform duration-200 group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </summary>
+          <div itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
+            <p itemprop="text" class="px-5 sm:px-6 pb-4 text-sm text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed">The 7 main categories of access control in security are: Preventive (blocks unauthorized access), Detective (monitors and logs access attempts), Corrective (remedies security breaches), Deterrent (discourages violations), Recovery (restores systems after incidents), Compensating (alternative controls when primary controls aren't feasible), and Directive (policies and procedures guiding behavior). In networking, ACLs primarily serve preventive and detective roles.</p>
+          </div>
+        </details>
+
+        <details class="card p-0 overflow-hidden mb-4 group" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+          <summary class="flex items-center justify-between px-5 sm:px-6 py-4 cursor-pointer text-base font-semibold text-[var(--color-ink)] dark:text-white hover:bg-[var(--color-canvas-soft)] dark:hover:bg-[#18181B] transition-colors list-none marker:hidden" itemprop="name">
+            <span>What are three types of access controls?</span>
+            <svg class="w-4 h-4 shrink-0 text-[var(--color-body)] dark:text-[#A1A1AA] transition-transform duration-200 group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </summary>
+          <div itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
+            <p itemprop="text" class="px-5 sm:px-6 pb-4 text-sm text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed">The three main types of access controls are: Discretionary Access Control (DAC) where the resource owner decides who gets access, Mandatory Access Control (MAC) where access is based on security labels and classifications, and Role-Based Access Control (RBAC) where access is assigned based on job roles. Network ACLs can implement RBAC by segmenting traffic based on device roles and applying corresponding filtering rules.</p>
+          </div>
+        </details>
+
+        <details class="card p-0 overflow-hidden mb-4 group" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+          <summary class="flex items-center justify-between px-5 sm:px-6 py-4 cursor-pointer text-base font-semibold text-[var(--color-ink)] dark:text-white hover:bg-[var(--color-canvas-soft)] dark:hover:bg-[#18181B] transition-colors list-none marker:hidden" itemprop="name">
+            <span>What is type 1, type 2, and type 3 authentication?</span>
+            <svg class="w-4 h-4 shrink-0 text-[var(--color-body)] dark:text-[#A1A1AA] transition-transform duration-200 group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </summary>
+          <div itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
+            <p itemprop="text" class="px-5 sm:px-6 pb-4 text-sm text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed">Type 1, 2, and 3 refer to authentication factors. Type 1 is something you know (password, PIN, passphrase). Type 2 is something you have (smart card, token, smartphone, hardware key). Type 3 is something you are (biometrics: fingerprint, facial recognition, retina scan). Multi-factor authentication combines two or more types. ACLs control access at the network level but work alongside these authentication mechanisms for comprehensive security.</p>
+          </div>
+        </details>
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<script type="module">
+  import '../scripts/calculator.js';
+</script>

@@ -1,0 +1,186 @@
+---
+import Layout from '../layouts/Layout.astro';
+const title = 'Network Overlap Checker - Check Subnet Overlap & Containment';
+const desc = 'Free online network overlap checker. Compare two CIDRs to detect address overlap, containment, or total separation.';
+const canonical = '/network-overlap-checker';
+---
+<Layout title={title} description={desc} canonical={canonical}>
+  <script type="application/ld+json" set:html={JSON.stringify({
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [{
+      "@type": "Question",
+      "name": "What causes IP overlap?",
+      "acceptedAnswer": { "@type": "Answer", "text": "<p>IP overlap occurs when two or more subnets share the same address space. Common causes include merging two companies that used the same private IP ranges (like 192.168.x.x), misconfiguration during network expansion, lack of documentation in IP address management, VPN tunnels connecting networks with overlapping subnets, and automated provisioning tools assigning conflicting CIDR blocks without proper coordination.</p>" }
+    }, {
+      "@type": "Question",
+      "name": "What problems does network overlapping causes?",
+      "acceptedAnswer": { "@type": "Answer", "text": "<p>Network overlapping causes routing confusion where packets may be delivered to the wrong destination or dropped entirely. It breaks connectivity between devices in overlapping ranges, causes asymmetric routing that leads to timeouts and retransmissions, makes troubleshooting extremely difficult because traffic appears to vanish, prevents VPN site-to-site connections from working properly, and creates security gaps when traffic bypasses intended firewall policies due to route ambiguity.</p>" }
+    }, {
+      "@type": "Question",
+      "name": "How do you fix overlapping IP networks?",
+      "acceptedAnswer": { "@type": "Answer", "text": "<p>Fixing overlapping IP networks typically requires renumbering one of the conflicting networks to use a different address range. This involves updating DHCP scopes, static IP configurations, DNS records, firewall rules, and routing tables. Tools like NAT (Network Address Translation) can temporarily work around overlaps by translating addresses at the boundary. Using an overlap checker to identify all conflicts is the first step before planning the renumbering process.</p>" }
+    }, {
+      "@type": "Question",
+      "name": "How does a router choose between two overlapping routes?",
+      "acceptedAnswer": { "@type": "Answer", "text": "<p>When a router has two overlapping routes, it uses the most specific match (longest prefix length) to forward packets. For example, a /24 route is preferred over a /16 route for matching destinations. If both routes have the same prefix length, the router uses the administrative distance to choose—lower AD values are preferred. If AD is equal, the metric (cost) is compared, and the lowest metric wins.</p>" }
+    }, {
+      "@type": "Question",
+      "name": "Can VRFs (Virtual Routing and Forwarding) solve IP overlapping?",
+      "acceptedAnswer": { "@type": "Answer", "text": "<p>Yes, VRFs can solve IP overlapping by allowing the same IP address to exist in different virtual routing tables on the same physical router. Each VRF maintains its own separate routing table, so overlapping subnets in different VRFs never conflict. This is commonly used in MPLS networks, multi-tenant environments, and during network migrations where overlapping address spaces must coexist temporarily.</p>" }
+    }]
+  })} />
+
+  <main class="py-10 sm:py-14 min-h-[80vh]">
+    <div class="container-calc max-w-4xl">
+      <div class="mb-6">
+        <a href="/" class="text-xs text-[var(--color-link)] hover:underline flex items-center gap-1 mb-2">&larr; Back to Main Calculator</a>
+        <h1 class="text-2xl sm:text-3xl font-bold text-[var(--color-ink)] dark:text-white tracking-tight">Network Overlap Checker</h1>
+        <p class="text-sm text-[var(--color-body)] dark:text-[#A1A1AA] mt-1">Compare two CIDR subnets to verify if they overlap or contain each other.</p>
+      </div>
+
+      <div class="card p-6 mb-8">
+        <h2 class="text-base font-semibold text-[var(--color-ink)] dark:text-white mb-3">Compare Two Subnets</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
+          <div>
+            <label class="block text-xs font-medium text-[var(--color-mute)] mb-1" for="cidr-a">Subnet A</label>
+            <input id="cidr-a" type="text" class="input-field h-10 text-sm font-mono" value="10.0.0.0/16" placeholder="10.0.0.0/16" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-[var(--color-mute)] mb-1" for="cidr-b">Subnet B</label>
+            <input id="cidr-b" type="text" class="input-field h-10 text-sm font-mono" value="10.0.1.0/24" placeholder="10.0.1.0/24" />
+          </div>
+        </div>
+        <button id="compare-btn" class="btn-primary text-xs h-9 px-4 mt-2 mb-4">Check Overlap</button>
+        <div id="compare-results" class="text-sm font-mono"></div>
+        <div class="flex gap-2 mt-4 pt-4 border-t border-[var(--color-hairline)] dark:border-[#27272A]">
+          <button id="copy-all-btn" class="flex items-center gap-1.5 rounded-lg border border-[#6366f1] text-[#6366f1] hover:bg-[#6366f1] hover:text-white dark:border-[#818cf8] dark:text-[#818cf8] dark:hover:bg-[#818cf8] dark:hover:text-[#0f172a] text-xs font-medium h-9 px-3 transition-colors duration-150">
+            <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+            Copy
+          </button>
+          <button id="share-btn" class="flex items-center gap-1.5 rounded-lg border border-[#10b981] text-[#10b981] hover:bg-[#10b981] hover:text-white dark:border-[#34d399] dark:text-[#34d399] dark:hover:bg-[#34d399] dark:hover:text-[#0f172a] text-xs font-medium h-9 px-3 transition-colors duration-150">
+            <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/></svg>
+            Share
+          </button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <section class="pb-16 sm:pb-20">
+    <div class="container-calc max-w-4xl mx-auto">
+      <div class="card p-6 sm:p-8 lg:p-10">
+        <article>
+          <div class="flex items-center gap-2 text-xs font-semibold text-[#6366f1] dark:text-[#818cf8] uppercase tracking-wider mb-3">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+            <span>Networking Guide</span>
+          </div>
+
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-[var(--color-ink)] dark:text-white tracking-tight leading-tight mb-4">What Is Network Overlapping and How It Affects Your Entire Network</h2>
+
+          <p class="text-sm text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-8">Network overlapping occurs when two or more IP subnets share the same address space. This creates ambiguity in routing tables—the router cannot definitively determine which network a packet belongs to, leading to connectivity failures, performance degradation, and security vulnerabilities. Understanding network overlap is critical for network engineers designing, merging, or troubleshooting IP networks.</p>
+
+          <h3 class="text-lg sm:text-xl font-bold text-[var(--color-ink)] dark:text-white flex items-center gap-2 mb-3">
+            <span class="w-1.5 h-5 rounded-full bg-[#6366f1] shrink-0"></span>
+            What Causes IP Overlap?
+          </h3>
+          <p class="text-sm sm:text-base text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-4">IP overlap typically results from mergers and acquisitions where two companies both use the private 10.0.0.0/8 or 192.168.0.0/16 ranges. When their networks are connected, duplicate subnets collide. Overlap also occurs during cloud migration when on-premises and cloud VPCs use the same CIDR blocks, or when network administrators provision new subnets without consulting the IP address management plan. Simple misconfiguration—entering the wrong subnet mask—can create unintentional overlaps.</p>
+
+          <p class="text-sm sm:text-base text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-6">Another common cause is VPN site-to-site connections between partner organizations. Each side often uses RFC 1918 private addresses, and without careful coordination, their subnets may overlap. The network overlap checker helps identify these conflicts before they cause production outages, making it an essential tool for merger integration, cloud migration planning, and multi-site VPN deployments.</p>
+
+          <h3 class="text-lg sm:text-xl font-bold text-[var(--color-ink)] dark:text-white flex items-center gap-2 mb-3">
+            <span class="w-1.5 h-5 rounded-full bg-[#6366f1] shrink-0"></span>
+            How Network Overlap Affects Routing
+          </h3>
+          <p class="text-sm sm:text-base text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-4">When a router has overlapping routes in its routing table, it uses the longest prefix match rule to forward packets. A /24 route is preferred over a /16 route for any destination within the /24. If both routes have identical prefix lengths, the router compares administrative distance (Cisco) or route preference (Juniper). The route with the lowest AD wins. If AD is also equal, the metric determines the winner.</p>
+
+          <p class="text-sm sm:text-base text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-6">The real problem arises when the wrong route is chosen, sending traffic to the incorrect destination. For example, if 10.0.1.0/24 exists in both Site A and Site B, traffic destined for a host in Site A's 10.0.1.0/24 might be routed to Site B, where the host does not exist. The packet is silently dropped or returned as unreachable. This behavior causes intermittent connectivity that is notoriously difficult to diagnose without a dedicated overlap detection tool.</p>
+
+          <h3 class="text-lg sm:text-xl font-bold text-[var(--color-ink)] dark:text-white flex items-center gap-2 mb-3">
+            <span class="w-1.5 h-5 rounded-full bg-[#6366f1] shrink-0"></span>
+            Problems Caused by Network Overlap
+          </h3>
+          <p class="text-sm sm:text-base text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-4">Network overlap causes a cascade of problems. Routing becomes unpredictable as packets take unexpected paths. Connectivity breaks for devices in overlapping ranges, making some servers and workstations unreachable. Asymmetric routing occurs when traffic takes one path to a destination but returns via a different path, causing stateful firewalls to drop legitimate packets. VPN tunnels fail to establish because the remote subnet overlaps with a local subnet.</p>
+
+          <p class="text-sm sm:text-base text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-6">Troubleshooting overlapping networks is extremely time-consuming. Symptoms appear as random connectivity failures that are hard to reproduce. Standard tools like ping and traceroute produce inconsistent results. The overlap checker quickly identifies whether two subnets overlap, contain each other, or are completely separate, giving engineers the clarity they need to fix the issue.</p>
+
+          <h3 class="text-lg sm:text-xl font-bold text-[var(--color-ink)] dark:text-white flex items-center gap-2 mb-3">
+            <span class="w-1.5 h-5 rounded-full bg-[#6366f1] shrink-0"></span>
+            How to Fix Overlapping IP Networks
+          </h3>
+          <p class="text-sm sm:text-base text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-4">The definitive fix for overlapping IP networks is renumbering—changing the IP addresses in one of the conflicting networks to a non-overlapping range. This requires updating DHCP scopes, static IP assignments, DNS records, firewall rules, and routing configurations. For temporary workarounds, NAT can translate addresses at the network boundary, mapping overlapping internal addresses to unique external addresses.</p>
+
+          <p class="text-sm sm:text-base text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-6">Another solution is Virtual Routing and Forwarding (VRF), which creates separate virtual routing tables on the same physical router. Each VRF maintains its own independent routing table, so overlapping subnets in different VRFs never conflict. VRFs are commonly used in MPLS networks, service provider environments, and multi-tenant data centers to isolate overlapping address spaces. However, VRFs add configuration complexity and require careful traffic engineering.</p>
+
+          <h3 class="text-lg sm:text-xl font-bold text-[var(--color-ink)] dark:text-white flex items-center gap-2 mb-3">
+            <span class="w-1.5 h-5 rounded-full bg-[#6366f1] shrink-0"></span>
+            Preventing Network Overlap
+          </h3>
+          <p class="text-sm sm:text-base text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-4">Prevention is far easier than remediation. Maintain a central IP address management (IPAM) system that documents every subnet in use. Before provisioning a new subnet, check it against the IPAM database using a tool like this overlap checker. Use different private IP ranges for different sites—for example, use 10.1.x.x for Site A, 10.2.x.x for Site B—to naturally avoid overlaps. Document all VPN peer subnets and verify they do not conflict with local ranges before establishing tunnels.</p>
+
+          <p class="text-sm sm:text-base text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed">Regularly auditing your network for overlaps is a best practice for maintaining network health. The network overlap checker makes this audit simple—enter any two CIDR ranges and instantly see whether they overlap, contain each other, or are completely separate. This quick check can save hours of troubleshooting and prevent costly network outages, making it an indispensable tool for any network professional.</p>
+        </article>
+      </div>
+
+      <hr class="my-10 border-[var(--color-hairline)] dark:border-[#27272A]" />
+
+      <div itemscope itemtype="https://schema.org/FAQPage">
+        <h2 class="text-xl sm:text-2xl font-bold text-[var(--color-ink)] dark:text-white mb-6">Frequently Asked Questions</h2>
+
+        <details class="card p-0 overflow-hidden mb-4 group" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+          <summary class="flex items-center justify-between px-5 sm:px-6 py-4 cursor-pointer text-base font-semibold text-[var(--color-ink)] dark:text-white hover:bg-[var(--color-canvas-soft)] dark:hover:bg-[#18181B] transition-colors list-none marker:hidden" itemprop="name">
+            <span>What causes IP overlap?</span>
+            <svg class="w-4 h-4 shrink-0 text-[var(--color-body)] dark:text-[#A1A1AA] transition-transform duration-200 group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </summary>
+          <div itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
+            <p itemprop="text" class="px-5 sm:px-6 pb-4 text-sm text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed">IP overlap occurs when two or more subnets share the same address space. Common causes include merging two companies that used the same private IP ranges (like 192.168.x.x), misconfiguration during network expansion, lack of documentation in IP address management, VPN tunnels connecting networks with overlapping subnets, and automated provisioning tools assigning conflicting CIDR blocks without proper coordination.</p>
+          </div>
+        </details>
+
+        <details class="card p-0 overflow-hidden mb-4 group" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+          <summary class="flex items-center justify-between px-5 sm:px-6 py-4 cursor-pointer text-base font-semibold text-[var(--color-ink)] dark:text-white hover:bg-[var(--color-canvas-soft)] dark:hover:bg-[#18181B] transition-colors list-none marker:hidden" itemprop="name">
+            <span>What problems does network overlapping causes?</span>
+            <svg class="w-4 h-4 shrink-0 text-[var(--color-body)] dark:text-[#A1A1AA] transition-transform duration-200 group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </summary>
+          <div itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
+            <p itemprop="text" class="px-5 sm:px-6 pb-4 text-sm text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed">Network overlapping causes routing confusion where packets may be delivered to the wrong destination or dropped entirely. It breaks connectivity between devices in overlapping ranges, causes asymmetric routing that leads to timeouts and retransmissions, makes troubleshooting extremely difficult because traffic appears to vanish, prevents VPN site-to-site connections from working properly, and creates security gaps when traffic bypasses intended firewall policies due to route ambiguity.</p>
+          </div>
+        </details>
+
+        <details class="card p-0 overflow-hidden mb-4 group" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+          <summary class="flex items-center justify-between px-5 sm:px-6 py-4 cursor-pointer text-base font-semibold text-[var(--color-ink)] dark:text-white hover:bg-[var(--color-canvas-soft)] dark:hover:bg-[#18181B] transition-colors list-none marker:hidden" itemprop="name">
+            <span>How do you fix overlapping IP networks?</span>
+            <svg class="w-4 h-4 shrink-0 text-[var(--color-body)] dark:text-[#A1A1AA] transition-transform duration-200 group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </summary>
+          <div itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
+            <p itemprop="text" class="px-5 sm:px-6 pb-4 text-sm text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed">Fixing overlapping IP networks typically requires renumbering one of the conflicting networks to use a different address range. This involves updating DHCP scopes, static IP configurations, DNS records, firewall rules, and routing tables. Tools like NAT (Network Address Translation) can temporarily work around overlaps by translating addresses at the boundary. Using an overlap checker to identify all conflicts is the first step before planning the renumbering process.</p>
+          </div>
+        </details>
+
+        <details class="card p-0 overflow-hidden mb-4 group" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+          <summary class="flex items-center justify-between px-5 sm:px-6 py-4 cursor-pointer text-base font-semibold text-[var(--color-ink)] dark:text-white hover:bg-[var(--color-canvas-soft)] dark:hover:bg-[#18181B] transition-colors list-none marker:hidden" itemprop="name">
+            <span>How does a router choose between two overlapping routes?</span>
+            <svg class="w-4 h-4 shrink-0 text-[var(--color-body)] dark:text-[#A1A1AA] transition-transform duration-200 group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </summary>
+          <div itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
+            <p itemprop="text" class="px-5 sm:px-6 pb-4 text-sm text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed">When a router has two overlapping routes, it uses the most specific match (longest prefix length) to forward packets. For example, a /24 route is preferred over a /16 route for matching destinations. If both routes have the same prefix length, the router uses the administrative distance to choose—lower AD values are preferred. If AD is equal, the metric (cost) is compared, and the lowest metric wins.</p>
+          </div>
+        </details>
+
+        <details class="card p-0 overflow-hidden mb-4 group" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+          <summary class="flex items-center justify-between px-5 sm:px-6 py-4 cursor-pointer text-base font-semibold text-[var(--color-ink)] dark:text-white hover:bg-[var(--color-canvas-soft)] dark:hover:bg-[#18181B] transition-colors list-none marker:hidden" itemprop="name">
+            <span>Can VRFs (Virtual Routing and Forwarding) solve IP overlapping?</span>
+            <svg class="w-4 h-4 shrink-0 text-[var(--color-body)] dark:text-[#A1A1AA] transition-transform duration-200 group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </summary>
+          <div itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
+            <p itemprop="text" class="px-5 sm:px-6 pb-4 text-sm text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed">Yes, VRFs can solve IP overlapping by allowing the same IP address to exist in different virtual routing tables on the same physical router. Each VRF maintains its own separate routing table, so overlapping subnets in different VRFs never conflict. This is commonly used in MPLS networks, multi-tenant environments, and during network migrations where overlapping address spaces must coexist temporarily.</p>
+          </div>
+        </details>
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<script type="module">
+  import '../scripts/calculator.js';
+</script>

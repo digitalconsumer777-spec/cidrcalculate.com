@@ -1,0 +1,173 @@
+---
+import Layout from '../layouts/Layout.astro';
+const title = 'Wildcard Mask Calculator - Inverse Subnet Mask Converter';
+const desc = 'Free online wildcard mask calculator. Calculate wildcard masks for Cisco ACLs and OSPF configurations from CIDR or subnet mask.';
+const canonical = '/wildcard-mask-calculator';
+---
+<Layout title={title} description={desc} canonical={canonical}>
+  <script type="application/ld+json" set:html={JSON.stringify({
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [{
+      "@type": "Question",
+      "name": "What is a wildcard mask used for?",
+      "acceptedAnswer": { "@type": "Answer", "text": "A wildcard mask is used in Cisco ACLs (Access Control Lists) and OSPF (Open Shortest Path First) routing protocols to specify which bits of an IP address must match exactly and which bits can be ignored. In ACLs, it determines which source or destination IP addresses are permitted or denied. In OSPF, it is used in the network statement to tell the router which interfaces should participate in the OSPF routing process." }
+    }, {
+      "@type": "Question",
+      "name": "How to get a wildcard mask?",
+      "acceptedAnswer": { "@type": "Answer", "text": "To calculate a wildcard mask, subtract each octet of the subnet mask from 255. For example, a subnet mask of 255.255.255.0 becomes a wildcard mask of 0.0.0.255. A /24 CIDR prefix gives a wildcard mask of 0.0.0.255, a /16 gives 0.0.255.255, and a /30 gives 0.0.0.3. You can also use the formula: wildcard = ~subnet_mask (bitwise NOT). This calculator automatically converts any CIDR or subnet mask to its corresponding wildcard mask." }
+    }, {
+      "@type": "Question",
+      "name": "What is the point of a wildcard mask?",
+      "acceptedAnswer": { "@type": "Answer", "text": "The point of a wildcard mask is to provide flexible IP address matching for ACL rules and routing protocols. Unlike a subnet mask which identifies network vs host bits, a wildcard mask uses 0 to mean must-match and 1 to mean ignore. This allows network administrators to match a range of IP addresses with precision. For example, 0.0.0.255 matches any host in a /24 subnet, and 0.0.3.255 can match a carefully selected set of addresses across multiple subnets." }
+    }, {
+      "@type": "Question",
+      "name": "Why do ACLs use wildcard masks?",
+      "acceptedAnswer": { "@type": "Answer", "text": "ACLs use wildcard masks instead of subnet masks because wildcard masks offer greater matching flexibility. With a wildcard mask, you can match an exact IP address (0.0.0.0), an entire subnet (0.0.0.255 for /24), or even non-contiguous address patterns that would be impossible with a subnet mask. This flexibility allows network engineers to create precise traffic filtering rules—for example, permitting traffic from a specific range of hosts while denying others—something that subnet masks alone cannot achieve." }
+    }, {
+      "@type": "Question",
+      "name": "What is a /30 wildcard mask?",
+      "acceptedAnswer": { "@type": "Answer", "text": "A /30 CIDR prefix corresponds to a subnet mask of 255.255.255.252 and a wildcard mask of 0.0.0.3. This wildcard mask matches the last 2 bits of the IP address (since 3 in binary is 00000011), meaning the first 30 bits must match and the last 2 bits can vary. A /30 wildcard mask is commonly used in ACLs to match point-to-point link addresses, where only 4 addresses exist in the subnet (network, two usable, broadcast)." }
+    }]
+  })} />
+  <main class="py-10 sm:py-14 min-h-[80vh]">
+    <div class="container-calc max-w-4xl">
+      <div class="mb-6">
+        <a href="/" class="text-xs text-[var(--color-link)] hover:underline flex items-center gap-1 mb-2">&larr; Back to Main Calculator</a>
+        <h1 class="text-2xl sm:text-3xl font-bold text-[var(--color-ink)] dark:text-white tracking-tight">Wildcard Mask Calculator</h1>
+        <p class="text-sm text-[var(--color-body)] dark:text-[#A1A1AA] mt-1">Calculate wildcard masks for ACLs and OSPF configurations.</p>
+      </div>
+
+      <div class="card p-6 mb-8">
+        <h2 class="text-base font-semibold text-[var(--color-ink)] dark:text-white mb-3">Subnet Mask Lookup & Wildcard Reference</h2>
+        <input id="mask-lookup-input" type="text" class="input-field h-10 text-sm font-mono mb-4" placeholder="Search prefix (e.g. /24) or mask (e.g. 255.255.255.0)" />
+        <div class="max-h-80 overflow-y-auto border border-[var(--color-hairline)] dark:border-[#27272A] rounded-md text-xs">
+          <table class="w-full text-left">
+            <thead>
+              <tr class="bg-[var(--color-canvas-soft)] dark:bg-[#18181B]">
+                <th class="p-2 font-mono font-semibold text-[var(--color-mute)]">CIDR</th>
+                <th class="p-2 font-mono font-semibold text-[var(--color-mute)]">Subnet Mask</th>
+                <th class="p-2 font-mono font-semibold text-[var(--color-mute)]">Wildcard Mask</th>
+                <th class="p-2 font-mono font-semibold text-[var(--color-mute)]">Usable Hosts</th>
+              </tr>
+            </thead>
+            <tbody id="mask-lookup-tbody"></tbody>
+          </table>
+        </div>
+        <div class="flex gap-2 mt-4 pt-4 border-t border-[var(--color-hairline)] dark:border-[#27272A]">
+          <button id="copy-all-btn" class="flex items-center gap-1.5 rounded-lg border border-[#6366f1] text-[#6366f1] hover:bg-[#6366f1] hover:text-white dark:border-[#818cf8] dark:text-[#818cf8] dark:hover:bg-[#818cf8] dark:hover:text-[#0f172a] text-xs font-medium h-9 px-3 transition-colors duration-150">
+            <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+            Copy
+          </button>
+          <button id="share-btn" class="flex items-center gap-1.5 rounded-lg border border-[#10b981] text-[#10b981] hover:bg-[#10b981] hover:text-white dark:border-[#34d399] dark:text-[#34d399] dark:hover:bg-[#34d399] dark:hover:text-[#0f172a] text-xs font-medium h-9 px-3 transition-colors duration-150">
+            <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/></svg>
+            Share
+          </button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <section class="pb-16 sm:pb-20">
+    <div class="container-calc max-w-4xl mx-auto">
+      <div class="card p-6 sm:p-8 lg:p-10">
+        <article>
+          <div class="flex items-center gap-2 text-xs font-semibold text-[#6366f1] dark:text-[#818cf8] uppercase tracking-wider mb-3">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+            <span>Networking Guide</span>
+          </div>
+
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-[var(--color-ink)] dark:text-white tracking-tight leading-tight mb-4">Wildcard Masks: The Key to Flexible Network Access Control</h2>
+
+          <p class="text-sm text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-8">A wildcard mask is a fundamental tool in Cisco networking used to define which parts of an IP address to match and which to ignore. While subnet masks identify the boundary between network and host portions, wildcard masks serve a different purpose—they give network engineers the ability to create flexible rules for access control lists (ACLs) and routing protocols like OSPF. Understanding wildcard masks is essential for anyone who configures network security, filters traffic, or manages routing on Cisco devices.</p>
+
+          <h3 class="text-lg sm:text-xl font-bold text-[var(--color-ink)] dark:text-white flex items-center gap-2 mb-3">
+            <span class="w-1.5 h-5 rounded-full bg-[#6366f1] shrink-0"></span>
+            What Is a Wildcard Mask and How Does It Work?
+          </h3>
+          <p class="text-sm sm:text-base text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-4">A wildcard mask is a 32-bit number written in dotted decimal notation, just like a subnet mask. However, the meaning of the bits is inverted. In a wildcard mask, a 0 in a bit position means the corresponding bit in the IP address must match exactly. A 1 means the bit is ignored or wildcarded—it can be either 0 or 1. This inversion may seem confusing at first, but it is what gives wildcard masks their power and flexibility. For example, a wildcard mask of 0.0.0.255 tells the router to match the first three octets exactly and ignore the last octet, effectively matching an entire /24 subnet.</p>
+
+          <p class="text-sm sm:text-base text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-6">The simplest way to calculate a wildcard mask is to subtract each octet of the subnet mask from 255. For a subnet mask of 255.255.255.0, subtract from 255 to get 0.0.0.255. For 255.255.255.252 (/30), subtract from 255 to get 0.0.0.3. For 255.255.0.0 (/16), you get 0.0.255.255. You can also compute the wildcard mask by taking the bitwise NOT of the subnet mask. This calculator performs both calculations instantly, converting any CIDR prefix or subnet mask to its corresponding wildcard mask and showing the details in a clear reference table.</p>
+
+          <h3 class="text-lg sm:text-xl font-bold text-[var(--color-ink)] dark:text-white flex items-center gap-2 mb-3">
+            <span class="w-1.5 h-5 rounded-full bg-[#6366f1] shrink-0"></span>
+            Wildcard Masks in Access Control Lists
+          </h3>
+          <p class="text-sm sm:text-base text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-4">The most common use of wildcard masks is in Cisco ACLs. An ACL entry consists of a permit or deny action, an IP address, and a wildcard mask. The combination tells the router exactly which traffic to match. For example, the ACL entry <code class="dg-code">access-list 10 permit 192.168.1.0 0.0.0.255</code> permits all traffic from the 192.168.1.0/24 network. If you wanted to permit only a single host, you would use <code class="dg-code">access-list 10 permit 192.168.1.100 0.0.0.0</code>, where the wildcard mask 0.0.0.0 means every bit must match exactly. The keyword <code class="dg-code">host</code> can be used as shorthand: <code class="dg-code">access-list 10 permit host 192.168.1.100</code>.</p>
+
+          <p class="text-sm sm:text-base text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-6">Wildcard masks also support non-contiguous matching, which is something subnet masks cannot do. For example, a wildcard mask of 0.0.3.255 can match specific combinations of addresses across different subnets by matching only certain bits in the third octet. This flexibility is particularly useful in complex network environments with discontinuous address ranges. However, non-contiguous wildcard masks require careful planning to avoid unintended matches. The reference table on this calculator makes it easy to verify the exact range that any wildcard mask will match.</p>
+
+          <h3 class="text-lg sm:text-xl font-bold text-[var(--color-ink)] dark:text-white flex items-center gap-2 mb-3">
+            <span class="w-1.5 h-5 rounded-full bg-[#6366f1] shrink-0"></span>
+            Wildcard Masks in OSPF Routing
+          </h3>
+          <p class="text-sm sm:text-base text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-4">In OSPF configuration, wildcard masks are used in the <code class="dg-code">network</code> command to tell the router which interfaces should participate in the OSPF routing process. The syntax is <code class="dg-code">network [IP] [wildcard-mask] area [area-id]</code>. For example, <code class="dg-code">network 192.168.1.0 0.0.0.255 area 0</code> tells OSPF to enable routing on any interface whose IP address falls within the 192.168.1.0/24 subnet. The wildcard mask ensures that only interfaces matching the specified addresses are included, giving administrators precise control over OSPF participation.</p>
+
+          <p class="text-sm sm:text-base text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-6">In both ACLs and OSPF, getting the wildcard mask right is critical. An incorrect wildcard mask can either block legitimate traffic, allow unauthorized access, or cause routing protocols to fail. The most common mistake is confusing wildcard masks with subnet masks—remember that 0 means must-match and 1 means ignore, which is the opposite of a subnet mask. The wildcard mask calculator provides a complete reference from /0 to /32, showing the subnet mask, wildcard mask, and usable hosts for every prefix length. Bookmark this page for quick reference during router configuration or CCNA exam preparation.</p>
+
+          <p class="text-sm sm:text-base text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed">Wildcard masks may seem confusing at first, but once you understand the 0=must-match, 1=ignore rule, they become an intuitive and powerful tool for IP address matching. Whether you are securing a network with ACLs or configuring OSPF across multiple subnets, the wildcard mask is essential for precise, flexible network control.</p>
+        </article>
+      </div>
+
+      <hr class="my-10 border-[var(--color-hairline)] dark:border-[#27272A]" />
+
+      <div itemscope itemtype="https://schema.org/FAQPage">
+        <h2 class="text-xl sm:text-2xl font-bold text-[var(--color-ink)] dark:text-white mb-6">Frequently Asked Questions</h2>
+
+        <details class="card p-0 overflow-hidden mb-4 group" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+          <summary class="flex items-center justify-between px-5 sm:px-6 py-4 cursor-pointer text-base font-semibold text-[var(--color-ink)] dark:text-white hover:bg-[var(--color-canvas-soft)] dark:hover:bg-[#18181B] transition-colors list-none marker:hidden" itemprop="name">
+            <span>What is a wildcard mask used for?</span>
+            <svg class="w-4 h-4 shrink-0 text-[var(--color-body)] dark:text-[#A1A1AA] transition-transform duration-200 group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </summary>
+          <div itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
+            <p itemprop="text" class="px-5 sm:px-6 pb-4 text-sm text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed">A wildcard mask is used in Cisco ACLs (Access Control Lists) and OSPF (Open Shortest Path First) routing protocols to specify which bits of an IP address must match exactly and which bits can be ignored. In ACLs, it determines which source or destination IP addresses are permitted or denied. In OSPF, it is used in the network statement to tell the router which interfaces should participate in the OSPF routing process.</p>
+          </div>
+        </details>
+
+        <details class="card p-0 overflow-hidden mb-4 group" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+          <summary class="flex items-center justify-between px-5 sm:px-6 py-4 cursor-pointer text-base font-semibold text-[var(--color-ink)] dark:text-white hover:bg-[var(--color-canvas-soft)] dark:hover:bg-[#18181B] transition-colors list-none marker:hidden" itemprop="name">
+            <span>How to get a wildcard mask?</span>
+            <svg class="w-4 h-4 shrink-0 text-[var(--color-body)] dark:text-[#A1A1AA] transition-transform duration-200 group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </summary>
+          <div itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
+            <p itemprop="text" class="px-5 sm:px-6 pb-4 text-sm text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed">To calculate a wildcard mask, subtract each octet of the subnet mask from 255. For example, a subnet mask of 255.255.255.0 becomes a wildcard mask of 0.0.0.255. A /24 CIDR prefix gives a wildcard mask of 0.0.0.255, a /16 gives 0.0.255.255, and a /30 gives 0.0.0.3. You can also use the formula: wildcard = ~subnet_mask (bitwise NOT). This calculator automatically converts any CIDR or subnet mask to its corresponding wildcard mask.</p>
+          </div>
+        </details>
+
+        <details class="card p-0 overflow-hidden mb-4 group" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+          <summary class="flex items-center justify-between px-5 sm:px-6 py-4 cursor-pointer text-base font-semibold text-[var(--color-ink)] dark:text-white hover:bg-[var(--color-canvas-soft)] dark:hover:bg-[#18181B] transition-colors list-none marker:hidden" itemprop="name">
+            <span>What is the point of a wildcard mask?</span>
+            <svg class="w-4 h-4 shrink-0 text-[var(--color-body)] dark:text-[#A1A1AA] transition-transform duration-200 group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </summary>
+          <div itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
+            <p itemprop="text" class="px-5 sm:px-6 pb-4 text-sm text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed">The point of a wildcard mask is to provide flexible IP address matching for ACL rules and routing protocols. Unlike a subnet mask which identifies network vs host bits, a wildcard mask uses 0 to mean must-match and 1 to mean ignore. This allows network administrators to match a range of IP addresses with precision. For example, 0.0.0.255 matches any host in a /24 subnet, and 0.0.3.255 can match a carefully selected set of addresses across multiple subnets.</p>
+          </div>
+        </details>
+
+        <details class="card p-0 overflow-hidden mb-4 group" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+          <summary class="flex items-center justify-between px-5 sm:px-6 py-4 cursor-pointer text-base font-semibold text-[var(--color-ink)] dark:text-white hover:bg-[var(--color-canvas-soft)] dark:hover:bg-[#18181B] transition-colors list-none marker:hidden" itemprop="name">
+            <span>Why do ACLs use wildcard masks?</span>
+            <svg class="w-4 h-4 shrink-0 text-[var(--color-body)] dark:text-[#A1A1AA] transition-transform duration-200 group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </summary>
+          <div itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
+            <p itemprop="text" class="px-5 sm:px-6 pb-4 text-sm text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed">ACLs use wildcard masks because they offer greater matching flexibility compared to subnet masks. With a wildcard mask, you can match an exact IP address (0.0.0.0), an entire subnet (0.0.0.255 for /24), or even non-contiguous address patterns that would be impossible with a subnet mask. This flexibility allows network engineers to create precise traffic filtering rules—for example, permitting traffic from a specific range of hosts while denying others.</p>
+          </div>
+        </details>
+
+        <details class="card p-0 overflow-hidden mb-4 group" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+          <summary class="flex items-center justify-between px-5 sm:px-6 py-4 cursor-pointer text-base font-semibold text-[var(--color-ink)] dark:text-white hover:bg-[var(--color-canvas-soft)] dark:hover:bg-[#18181B] transition-colors list-none marker:hidden" itemprop="name">
+            <span>What is a /30 wildcard mask?</span>
+            <svg class="w-4 h-4 shrink-0 text-[var(--color-body)] dark:text-[#A1A1AA] transition-transform duration-200 group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </summary>
+          <div itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
+            <p itemprop="text" class="px-5 sm:px-6 pb-4 text-sm text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed">A /30 CIDR prefix corresponds to a subnet mask of 255.255.255.252 and a wildcard mask of 0.0.0.3. This wildcard mask matches the last 2 bits of the IP address (since 3 in binary is 00000011), meaning the first 30 bits must match and the last 2 bits can vary. A /30 wildcard mask is used in ACLs to match point-to-point link addresses, where only 4 addresses exist in the subnet (network, two usable, broadcast).</p>
+          </div>
+        </details>
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<script type="module">
+  import '../scripts/calculator.js';
+</script>

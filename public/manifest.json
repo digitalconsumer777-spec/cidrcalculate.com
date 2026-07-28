@@ -1,0 +1,47 @@
+{
+  "name": "CIDR Calculator",
+  "short_name": "CIDR Calc",
+  "description": "Free online CIDR calculator for subnet masking, network address calculation, host range determination, and binary visualization. Works offline.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#fafafa",
+  "theme_color": "#171717",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ],
+  "categories": ["network", "utilities", "developer tools"],
+  "screenshots": [],
+  "shortcuts": [
+    {
+      "name": "CIDR Calculator",
+      "short_name": "Calculator",
+      "url": "/"
+    },
+    {
+      "name": "IPv6 Calculator",
+      "short_name": "IPv6",
+      "url": "/ipv6-calculator"
+    },
+    {
+      "name": "Subnet Splitter",
+      "short_name": "Splitter",
+      "url": "/subnet-splitter"
+    }
+  ]
+}

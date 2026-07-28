@@ -1,0 +1,88 @@
+---
+import Layout from '../layouts/Layout.astro';
+const title = '404 Page Not Found - CIDR Calculator';
+const desc = 'The page you are looking for does not exist. Return to CIDR Calculator for free subnet calculator and networking tools.';
+const canonical = '/404';
+---
+<Layout title={title} description={desc} canonical={canonical}>
+  <div id="app">
+    <header class="sticky top-0 z-50 backdrop-blur-lg bg-white/70 dark:bg-[#0a0a0a]/70 border-b border-[var(--color-hairline)] dark:border-[#1a1a1a]" role="banner">
+      <div class="container-calc flex items-center justify-between h-14 sm:h-[68px]">
+        <a href="/" class="flex items-center gap-2 sm:gap-2.5 no-underline group" aria-label="CIDR Calculator Home">
+          <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl bg-[var(--color-ink)] dark:bg-white flex items-center justify-center text-white dark:text-[#0a0a0a] font-bold text-sm sm:text-base group-hover:scale-105 transition-transform" aria-hidden="true">/</div>
+          <span class="font-semibold text-sm sm:text-[17px] tracking-tight text-[var(--color-ink)] dark:text-white">CIDR Calc</span>
+        </a>
+        <a href="/" class="text-sm text-[var(--color-body)] dark:text-[#a0a0a0] hover:text-[var(--color-ink)] dark:hover:text-white transition-colors no-underline">Back to Calculator</a>
+      </div>
+    </header>
+
+    <main class="min-h-[70vh] flex items-center justify-center">
+      <div class="container-calc max-w-[600px] text-center px-4">
+        <div class="mb-6">
+          <span class="text-[120px] sm:text-[160px] font-bold leading-none text-[var(--color-canvas-soft-2)] dark:text-[#1a1a1a] select-none">404</span>
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-[var(--color-ink)] dark:text-white mb-3">Page Not Found</h1>
+        <p class="text-[var(--color-body)] dark:text-[#a0a0a0] mb-8 max-w-[400px] mx-auto">The subnet you requested could not be routed. This page does not exist or has been moved to a different network.</p>
+
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+          <a href="/" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[var(--color-ink)] dark:bg-white text-white dark:text-[#0a0a0a] font-medium text-sm hover:opacity-90 transition-opacity no-underline">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+            Go to Calculator
+          </a>
+          <a href="javascript:history.back()" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg border border-[var(--color-hairline)] dark:border-[#2a2a2a] text-[var(--color-body)] dark:text-[#a0a0a0] font-medium text-sm hover:bg-[var(--color-canvas-soft-2)] dark:hover:bg-[#1a1a1a] transition-colors no-underline">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+            Go Back
+          </a>
+        </div>
+
+        <div class="mt-12 card p-6 text-left">
+          <h2 class="text-base font-semibold text-[var(--color-ink)] dark:text-white mb-3">Popular Pages</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <a href="/" class="flex items-center gap-2 text-sm text-[var(--color-body)] dark:text-[#a0a0a0] hover:text-[var(--color-ink)] dark:hover:text-white transition-colors no-underline py-1">
+              <svg class="w-3.5 h-3.5 text-[var(--color-mute)] dark:text-[#666] shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+              CIDR Calculator
+            </a>
+            <a href="/ipv6-calculator" class="flex items-center gap-2 text-sm text-[var(--color-body)] dark:text-[#a0a0a0] hover:text-[var(--color-ink)] dark:hover:text-white transition-colors no-underline py-1">
+              <svg class="w-3.5 h-3.5 text-[var(--color-mute)] dark:text-[#666] shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+              IPv6 Calculator
+            </a>
+            <a href="/vlsm-calculator" class="flex items-center gap-2 text-sm text-[var(--color-body)] dark:text-[#a0a0a0] hover:text-[var(--color-ink)] dark:hover:text-white transition-colors no-underline py-1">
+              <svg class="w-3.5 h-3.5 text-[var(--color-mute)] dark:text-[#666] shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+              VLSM Calculator
+            </a>
+            <a href="/aws-subnet-calculator" class="flex items-center gap-2 text-sm text-[var(--color-body)] dark:text-[#a0a0a0] hover:text-[var(--color-ink)] dark:hover:text-white transition-colors no-underline py-1">
+              <svg class="w-3.5 h-3.5 text-[var(--color-mute)] dark:text-[#666] shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+              AWS Subnet Calculator
+            </a>
+            <a href="/cidr-cheat-sheet" class="flex items-center gap-2 text-sm text-[var(--color-body)] dark:text-[#a0a0a0] hover:text-[var(--color-ink)] dark:hover:text-white transition-colors no-underline py-1">
+              <svg class="w-3.5 h-3.5 text-[var(--color-mute)] dark:text-[#666] shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+              CIDR Cheat Sheet
+            </a>
+            <a href="/about" class="flex items-center gap-2 text-sm text-[var(--color-body)] dark:text-[#a0a0a0] hover:text-[var(--color-ink)] dark:hover:text-white transition-colors no-underline py-1">
+              <svg class="w-3.5 h-3.5 text-[var(--color-mute)] dark:text-[#666] shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+              About Us
+            </a>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <footer class="py-12 border-t border-[var(--color-hairline)] dark:border-[#1a1a1a]" role="contentinfo">
+      <div class="container-calc">
+        <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div class="flex items-center gap-2 text-sm text-[var(--color-body)] dark:text-[#a0a0a0]">
+            <span class="font-semibold text-[var(--color-ink)] dark:text-white">CIDR Calculator</span>
+            <span aria-hidden="true">&middot;</span>
+            <span>&copy; <span id="current-year"></span></span>
+          </div>
+          <div class="flex items-center gap-4 text-xs text-[var(--color-mute)] dark:text-[#666]">
+            <a href="/about" class="hover:text-[var(--color-body)] dark:hover:text-[#a0a0a0] no-underline">About</a>
+            <a href="/privacy-policy" class="hover:text-[var(--color-body)] dark:hover:text-[#a0a0a0] no-underline">Privacy</a>
+            <a href="/terms" class="hover:text-[var(--color-body)] dark:hover:text-[#a0a0a0] no-underline">Terms</a>
+            <a href="/contact" class="hover:text-[var(--color-body)] dark:hover:text-[#a0a0a0] no-underline">Contact</a>
+          </div>
+        </div>
+      </div>
+    </footer>
+  </div>
+</Layout>

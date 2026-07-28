@@ -1,0 +1,183 @@
+---
+import Layout from '../layouts/Layout.astro';
+const title = 'Network Planner - Subnet Architecture Design Tool';
+const desc = 'Free online network planner. Design network segments with host requirements and automatically allocate subnets from a base CIDR.';
+const canonical = '/network-planner';
+---
+<Layout title={title} description={desc} canonical={canonical}>
+  <script type="application/ld+json" set:html={JSON.stringify({
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [{
+      "@type": "Question",
+      "name": "What is IP planning?",
+      "acceptedAnswer": { "@type": "Answer", "text": "<p>IP planning is the process of designing and organizing IP address allocation across a network. It involves defining subnet sizes, assigning address ranges to different segments, and ensuring efficient use of address space. Good IP planning accounts for current needs and future growth, and it documents the addressing scheme so that network administrators can manage and troubleshoot the network effectively.</p>" }
+    }, {
+      "@type": "Question",
+      "name": "Is IPv4 layer 3 or 4?",
+      "acceptedAnswer": { "@type": "Answer", "text": "<p>IPv4 operates at Layer 3 (Network layer) of the OSI model. Layer 3 is responsible for logical addressing, routing, and packet forwarding between different networks. IPv4 provides the IP addresses that identify devices and networks, and routers use these addresses to determine the best path for data to travel. TCP and UDP, which handle end-to-end connections, operate at Layer 4 (Transport layer).</p>" }
+    }, {
+      "@type": "Question",
+      "name": "Which is better, IPv4 or IPv6?",
+      "acceptedAnswer": { "@type": "Answer", "text": "<p>IPv6 is technically superior to IPv4 in several ways. It provides a vastly larger address space (128-bit vs 32-bit), built-in security with IPsec, simplified header format for faster processing, stateless address autoconfiguration (SLAAC), and no need for NAT. However, IPv4 remains widely deployed and is still the dominant protocol. Most networks use both protocols in a dual-stack configuration during the transition. For new networks, IPv6 is strongly recommended.</p>" }
+    }, {
+      "@type": "Question",
+      "name": "What is an IPAM tool used for?",
+      "acceptedAnswer": { "@type": "Answer", "text": "<p>IPAM (IP Address Management) tools are used to plan, track, and manage IP address allocations across a network. They provide a centralized dashboard for monitoring address usage, detecting conflicts, forecasting exhaustion, and automating DNS and DHCP integration. IPAM tools are essential for large networks where manual IP tracking becomes error-prone and inefficient. They help ensure every IP address is accounted for and properly utilized.</p>" }
+    }, {
+      "@type": "Question",
+      "name": "What are IP schemes?",
+      "acceptedAnswer": { "@type": "Answer", "text": "<p>IP schemes are structured plans for assigning IP addresses within a network. An IP scheme defines how different parts of the organization receive address blocks, which subnets map to which locations or functions, and what naming conventions are used. A well-designed IP scheme uses hierarchical addressing to support route summarization, simplifies troubleshooting by making address ranges predictable, and reserves space for future expansion.</p>" }
+    }]
+  })} />
+
+  <main class="py-10 sm:py-14 min-h-[80vh]">
+    <div class="container-calc max-w-3xl">
+      <div class="mb-6">
+        <a href="/" class="text-xs text-[var(--color-link)] hover:underline flex items-center gap-1 mb-2">&larr; Back to Main Calculator</a>
+        <h1 class="text-2xl sm:text-3xl font-bold text-[var(--color-ink)] dark:text-white tracking-tight">Network Planner</h1>
+        <p class="text-sm text-[var(--color-body)] dark:text-[#A1A1AA] mt-1">Design network segments with host requirements and automatically allocate subnets.</p>
+      </div>
+
+      <div class="card p-6">
+        <h2 class="text-base font-semibold text-[var(--color-ink)] dark:text-white mb-3">Network Segments</h2>
+        <div class="flex gap-2 mb-3">
+          <input id="planner-name" type="text" class="input-field h-9 text-sm flex-1" placeholder="Segment name (e.g. Web)" />
+          <input id="planner-hosts" type="number" class="input-field h-9 text-sm w-24" placeholder="Hosts" min="1" />
+          <button id="planner-add-btn" class="btn-ghost btn-sm px-3 cursor-pointer">+</button>
+        </div>
+        <input id="planner-base" type="text" class="input-field h-9 text-sm mb-3 font-mono" value="10.0.0.0/16" placeholder="Base network (10.0.0.0/16)" />
+        <button id="planner-calc-btn" class="btn-primary text-sm h-10 px-5 mb-4 cursor-pointer">Plan Segments</button>
+        <div id="planner-segments" class="max-h-48 overflow-y-auto space-y-1 mb-3"></div>
+        <div id="planner-results" class="text-sm"></div>
+        <div class="flex gap-2 mt-4 pt-4 border-t border-[var(--color-hairline)] dark:border-[#27272A]">
+          <button id="copy-all-btn" class="flex items-center gap-1.5 rounded-lg border border-[#6366f1] text-[#6366f1] hover:bg-[#6366f1] hover:text-white dark:border-[#818cf8] dark:text-[#818cf8] dark:hover:bg-[#818cf8] dark:hover:text-[#0f172a] text-xs font-medium h-9 px-3 transition-colors duration-150">
+            <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+            Copy
+          </button>
+          <button id="share-btn" class="flex items-center gap-1.5 rounded-lg border border-[#10b981] text-[#10b981] hover:bg-[#10b981] hover:text-white dark:border-[#34d399] dark:text-[#34d399] dark:hover:bg-[#34d399] dark:hover:text-[#0f172a] text-xs font-medium h-9 px-3 transition-colors duration-150">
+            <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/></svg>
+            Share
+          </button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <section class="pb-16 sm:pb-20">
+    <div class="container-calc max-w-4xl mx-auto">
+      <div class="card p-6 sm:p-8 lg:p-10">
+        <article>
+          <div class="flex items-center gap-2 text-xs font-semibold text-[#6366f1] dark:text-[#818cf8] uppercase tracking-wider mb-3">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+            <span>Networking Guide</span>
+          </div>
+
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-[var(--color-ink)] dark:text-white tracking-tight leading-tight mb-4">Why Network Planning Is Important for a Scalable Infrastructure</h2>
+
+          <p class="text-sm text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-8">Network planning is the foundation of any reliable and scalable IT infrastructure. Without a proper plan, IP address conflicts, routing inefficiencies, and scalability bottlenecks become inevitable as the network grows. Whether you are building a small office network or a multi-site enterprise, investing time in network planning saves countless hours of troubleshooting and reconfiguration later.</p>
+
+          <h3 class="text-lg sm:text-xl font-bold text-[var(--color-ink)] dark:text-white flex items-center gap-2 mb-3">
+            <span class="w-1.5 h-5 rounded-full bg-[#6366f1] shrink-0"></span>
+            What Is Network Planning?
+          </h3>
+          <p class="text-sm sm:text-base text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-4">Network planning involves designing the structure of a network before implementation. It includes defining the IP addressing scheme, determining subnet sizes, allocating address blocks to different segments, and planning for future growth. A good network plan documents every subnet, its purpose, its expected number of hosts, and how it connects to other parts of the network. This documentation becomes the reference point for all network operations.</p>
+
+          <p class="text-sm sm:text-base text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-6">The network planner tool helps you design segments by specifying names and host requirements. It automatically allocates subnets from your base CIDR, ensuring each segment gets the smallest subnet that fits its needs. This tool eliminates the manual math and provides a clear, structured plan that you can implement directly on your routers, switches, and firewalls.</p>
+
+          <h3 class="text-lg sm:text-xl font-bold text-[var(--color-ink)] dark:text-white flex items-center gap-2 mb-3">
+            <span class="w-1.5 h-5 rounded-full bg-[#6366f1] shrink-0"></span>
+            Preventing IP Address Conflicts
+          </h3>
+          <p class="text-sm sm:text-base text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-4">One of the most common problems in unplanned networks is IP address conflicts. When multiple devices accidentally receive the same IP address, connectivity breaks, and troubleshooting becomes a nightmare. A well-documented IP addressing scheme ensures that every subnet has a defined range and every device receives a unique address within that range. The network planner automatically prevents overlapping allocations by assigning contiguous, non-overlapping subnets based on your host requirements.</p>
+
+          <p class="text-sm sm:text-base text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-6">Beyond conflicts, proper planning also eliminates the problem of running out of addresses in a subnet. By sizing each subnet according to its actual host count plus room for growth, you ensure that devices always have available addresses. The planner calculates the exact prefix length needed for each segment, leaving some spare capacity without wasting the entire address space.</p>
+
+          <h3 class="text-lg sm:text-xl font-bold text-[var(--color-ink)] dark:text-white flex items-center gap-2 mb-3">
+            <span class="w-1.5 h-5 rounded-full bg-[#6366f1] shrink-0"></span>
+            Enabling Route Summarization
+          </h3>
+          <p class="text-sm sm:text-base text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-4">A hierarchical IP addressing scheme enables route summarization, also known as route aggregation. When subnets are allocated contiguously from a larger block, routers can advertise a single summary route instead of dozens of individual subnets. This reduces routing table sizes, improves convergence time, and simplifies network configuration. The network planner creates contiguous allocations from your base CIDR, which naturally supports summarization.</p>
+
+          <p class="text-sm sm:text-base text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-6">For example, if you plan all segments under 10.0.0.0/16, your core routers can advertise just the /16 to external networks while internal routers handle the more specific /24s and /25s. This hierarchical design is the hallmark of a well-planned network and is essential for large-scale deployments.</p>
+
+          <h3 class="text-lg sm:text-xl font-bold text-[var(--color-ink)] dark:text-white flex items-center gap-2 mb-3">
+            <span class="w-1.5 h-5 rounded-full bg-[#6366f1] shrink-0"></span>
+            IPv4 vs IPv6 in Network Planning
+          </h3>
+          <p class="text-sm sm:text-base text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-4">Network planning applies to both IPv4 and IPv6, though the considerations differ. IPv4 has limited address space (32-bit), so careful subnetting and conservation are critical. IPv6 uses 128-bit addresses, providing an enormous pool of addresses that makes conservation less of a concern. However, IPv6 planning requires attention to prefix hierarchies and the /64 subnet boundary for SLAAC (Stateless Address Autoconfiguration).</p>
+
+          <p class="text-sm sm:text-base text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-6">Many organizations run dual-stack networks where both protocols coexist. Planning for dual-stack requires coordinating IPv4 and IPv6 address allocations so that both schemes align with the same network segments and security zones. The network planner supports both protocols and helps you design coherent addressing for your entire infrastructure.</p>
+
+          <h3 class="text-lg sm:text-xl font-bold text-[var(--color-ink)] dark:text-white flex items-center gap-2 mb-3">
+            <span class="w-1.5 h-5 rounded-full bg-[#6366f1] shrink-0"></span>
+            Using IPAM Tools for Ongoing Management
+          </h3>
+          <p class="text-sm sm:text-base text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-4">Once your network plan is designed, IP Address Management (IPAM) tools help you maintain it over time. IPAM tools track address assignments, detect conflicts, monitor utilization, and integrate with DNS and DHCP servers. They provide a single source of truth for all IP allocations and alert administrators when address pools are running low.</p>
+
+          <p class="text-sm sm:text-base text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed">The network planner serves as the starting point for your IPAM strategy. By generating a structured, documented plan, you can import or reference these allocations in your IPAM system. This combination of upfront planning and ongoing management ensures that your network remains organized, efficient, and ready for growth. Whether you are a network engineer preparing a new data center or an IT manager reorganizing an office network, a solid network plan is the first step toward a stable and scalable infrastructure.</p>
+        </article>
+      </div>
+
+      <hr class="my-10 border-[var(--color-hairline)] dark:border-[#27272A]" />
+
+      <div itemscope itemtype="https://schema.org/FAQPage">
+        <h2 class="text-xl sm:text-2xl font-bold text-[var(--color-ink)] dark:text-white mb-6">Frequently Asked Questions</h2>
+
+        <details class="card p-0 overflow-hidden mb-4 group" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+          <summary class="flex items-center justify-between px-5 sm:px-6 py-4 cursor-pointer text-base font-semibold text-[var(--color-ink)] dark:text-white hover:bg-[var(--color-canvas-soft)] dark:hover:bg-[#18181B] transition-colors list-none marker:hidden" itemprop="name">
+            <span>What is IP planning?</span>
+            <svg class="w-4 h-4 shrink-0 text-[var(--color-body)] dark:text-[#A1A1AA] transition-transform duration-200 group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </summary>
+          <div itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
+            <p itemprop="text" class="px-5 sm:px-6 pb-4 text-sm text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed">IP planning is the process of designing and organizing IP address allocation across a network. It involves defining subnet sizes, assigning address ranges to different segments, and ensuring efficient use of address space. Good IP planning accounts for current needs and future growth, and it documents the addressing scheme so that network administrators can manage and troubleshoot the network effectively.</p>
+          </div>
+        </details>
+
+        <details class="card p-0 overflow-hidden mb-4 group" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+          <summary class="flex items-center justify-between px-5 sm:px-6 py-4 cursor-pointer text-base font-semibold text-[var(--color-ink)] dark:text-white hover:bg-[var(--color-canvas-soft)] dark:hover:bg-[#18181B] transition-colors list-none marker:hidden" itemprop="name">
+            <span>Is IPv4 layer 3 or 4?</span>
+            <svg class="w-4 h-4 shrink-0 text-[var(--color-body)] dark:text-[#A1A1AA] transition-transform duration-200 group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </summary>
+          <div itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
+            <p itemprop="text" class="px-5 sm:px-6 pb-4 text-sm text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed">IPv4 operates at Layer 3 (Network layer) of the OSI model. Layer 3 is responsible for logical addressing, routing, and packet forwarding between different networks. IPv4 provides the IP addresses that identify devices and networks, and routers use these addresses to determine the best path for data to travel. TCP and UDP, which handle end-to-end connections, operate at Layer 4 (Transport layer).</p>
+          </div>
+        </details>
+
+        <details class="card p-0 overflow-hidden mb-4 group" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+          <summary class="flex items-center justify-between px-5 sm:px-6 py-4 cursor-pointer text-base font-semibold text-[var(--color-ink)] dark:text-white hover:bg-[var(--color-canvas-soft)] dark:hover:bg-[#18181B] transition-colors list-none marker:hidden" itemprop="name">
+            <span>Which is better, IPv4 or IPv6?</span>
+            <svg class="w-4 h-4 shrink-0 text-[var(--color-body)] dark:text-[#A1A1AA] transition-transform duration-200 group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </summary>
+          <div itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
+            <p itemprop="text" class="px-5 sm:px-6 pb-4 text-sm text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed">IPv6 is technically superior to IPv4 in several ways. It provides a vastly larger address space (128-bit vs 32-bit), built-in security with IPsec, simplified header format for faster processing, stateless address autoconfiguration (SLAAC), and no need for NAT. However, IPv4 remains widely deployed and is still the dominant protocol. Most networks use both protocols in a dual-stack configuration during the transition. For new networks, IPv6 is strongly recommended.</p>
+          </div>
+        </details>
+
+        <details class="card p-0 overflow-hidden mb-4 group" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+          <summary class="flex items-center justify-between px-5 sm:px-6 py-4 cursor-pointer text-base font-semibold text-[var(--color-ink)] dark:text-white hover:bg-[var(--color-canvas-soft)] dark:hover:bg-[#18181B] transition-colors list-none marker:hidden" itemprop="name">
+            <span>What is an IPAM tool used for?</span>
+            <svg class="w-4 h-4 shrink-0 text-[var(--color-body)] dark:text-[#A1A1AA] transition-transform duration-200 group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </summary>
+          <div itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
+            <p itemprop="text" class="px-5 sm:px-6 pb-4 text-sm text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed">IPAM (IP Address Management) tools are used to plan, track, and manage IP address allocations across a network. They provide a centralized dashboard for monitoring address usage, detecting conflicts, forecasting exhaustion, and automating DNS and DHCP integration. IPAM tools are essential for large networks where manual IP tracking becomes error-prone and inefficient. They help ensure every IP address is accounted for and properly utilized.</p>
+          </div>
+        </details>
+
+        <details class="card p-0 overflow-hidden mb-4 group" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+          <summary class="flex items-center justify-between px-5 sm:px-6 py-4 cursor-pointer text-base font-semibold text-[var(--color-ink)] dark:text-white hover:bg-[var(--color-canvas-soft)] dark:hover:bg-[#18181B] transition-colors list-none marker:hidden" itemprop="name">
+            <span>What are IP schemes?</span>
+            <svg class="w-4 h-4 shrink-0 text-[var(--color-body)] dark:text-[#A1A1AA] transition-transform duration-200 group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </summary>
+          <div itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
+            <p itemprop="text" class="px-5 sm:px-6 pb-4 text-sm text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed">IP schemes are structured plans for assigning IP addresses within a network. An IP scheme defines how different parts of the organization receive address blocks, which subnets map to which locations or functions, and what naming conventions are used. A well-designed IP scheme uses hierarchical addressing to support route summarization, simplifies troubleshooting by making address ranges predictable, and reserves space for future expansion.</p>
+          </div>
+        </details>
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<script type="module">
+  import '../scripts/calculator.js';
+</script>

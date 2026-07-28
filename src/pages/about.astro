@@ -1,0 +1,100 @@
+---
+import Layout from '../layouts/Layout.astro';
+const title = 'About Us - CIDR Calculator';
+const desc = 'Learn about CIDR Calculator, the free online subnet calculator and networking tool for network engineers, IT professionals, and students.';
+const canonical = '/about';
+---
+<Layout title={title} description={desc} canonical={canonical}>
+  <div id="app">
+    <main class="min-h-[80vh] py-8 sm:py-12">
+      <section class="py-12 sm:py-20">
+        <div class="container-calc max-w-[800px]">
+          <div class="card p-6 sm:p-10">
+            <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-[var(--color-ink)] dark:text-white mb-2">About CIDR Calculator</h1>
+            <p class="text-sm text-[var(--color-mute)] dark:text-[#666] mb-8">The most comprehensive free online CIDR and subnet calculator</p>
+
+            <div class="space-y-6 text-[15px] leading-relaxed text-[var(--color-body)] dark:text-[#a0a0a0]">
+              <div class="card p-6 bg-[var(--color-canvas-soft)] dark:bg-[#141414] mb-6">
+                <div class="flex items-center gap-4">
+                  <div class="w-14 h-14 rounded-full bg-[var(--color-ink)] dark:bg-white flex items-center justify-center text-white dark:text-[#09090B] font-bold text-xl shrink-0" aria-hidden="true">N</div>
+                  <div>
+                    <p class="text-base font-semibold text-[var(--color-ink)] dark:text-white m-0">T. Navneet</p>
+                    <p class="text-sm text-[var(--color-mute)] dark:text-[#666] m-0">09 years experience in telecommunications</p>
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <h2 class="text-lg font-semibold text-[var(--color-ink)] dark:text-white mb-2">Our Mission</h2>
+                <p>At CIDR Calculator, our mission is to provide the most accurate, comprehensive, and user-friendly free online CIDR calculator and subnetting tools available. We believe that network engineers, IT professionals, system administrators, and students deserve a fast, reliable, and ad-free networking calculator that works instantly without any sign-ups or downloads.</p>
+              </div>
+
+              <div>
+                <h2 class="text-lg font-semibold text-[var(--color-ink)] dark:text-white mb-2">Why We Built This</h2>
+                <p>Network subnetting is a fundamental skill for anyone working in IT and networking. Whether you are designing a corporate network, configuring AWS VPCs, setting up Azure virtual networks, or studying for the CCNA exam, you need a reliable CIDR calculator. We noticed that most online subnet calculators were either outdated, cluttered with ads, or missing critical features like IPv6 support, VLSM calculations, and bulk CIDR processing. So we built a better one.</p>
+              </div>
+
+              <div>
+                <h2 class="text-lg font-semibold text-[var(--color-ink)] dark:text-white mb-2">What We Offer</h2>
+                <p>Our free online CIDR calculator and subnet calculator tools include:</p>
+                <ul class="list-disc list-inside mt-2 space-y-1">
+                  <li><strong class="text-[var(--color-ink)] dark:text-white font-semibold">CIDR Calculator</strong> - Complete IPv4 and IPv6 CIDR calculations with binary visualization</li>
+                  <li><strong class="text-[var(--color-ink)] dark:text-white font-semibold">Subnet Calculator</strong> - Subnet mask calculations, subnetting, and subnet splitting</li>
+                  <li><strong class="text-[var(--color-ink)] dark:text-white font-semibold">IP Calculator</strong> - IP address information, class detection, and range calculations</li>
+                  <li><strong class="text-[var(--color-ink)] dark:text-white font-semibold">IPv6 Calculator</strong> - Full IPv6 subnetting, compression, and expansion tools</li>
+                  <li><strong class="text-[var(--color-ink)] dark:text-white font-semibold">VLSM Calculator</strong> - Variable Length Subnet Mask with automatic sorting and optimization</li>
+                  <li><strong class="text-[var(--color-ink)] dark:text-white font-semibold">Cloud Network Tools</strong> - AWS, Azure, and GCP VPC/VNet planning calculators</li>
+                  <li><strong class="text-[var(--color-ink)] dark:text-white font-semibold">Network Tools</strong> - Overlap checker, subnet comparison, wildcard mask, and more</li>
+                  <li><strong class="text-[var(--color-ink)] dark:text-white font-semibold">Learning Tools</strong> - Subnetting practice, quiz mode, and interview questions</li>
+                </ul>
+              </div>
+
+              <div>
+                <h2 class="text-lg font-semibold text-[var(--color-ink)] dark:text-white mb-2">Key Features</h2>
+                <p>What sets our CIDR calculator apart from other online subnet calculators:</p>
+                <ul class="list-disc list-inside mt-2 space-y-1">
+                  <li>100% free with no ads, no sign-ups, and no data collection</li>
+                  <li>Works entirely in your browser - your data never leaves your device</li>
+                  <li>Responsive design that works on desktop, tablet, and mobile</li>
+                  <li>Dark and light mode for comfortable use in any environment</li>
+                  <li>PWA support for offline access - perfect for field technicians</li>
+                  <li>Beautiful Vercel-inspired design with smooth animations</li>
+                  <li>Print-friendly output for documentation and reports</li>
+                  <li>Instant results with no loading times</li>
+                </ul>
+              </div>
+
+              <div>
+                <h2 class="text-lg font-semibold text-[var(--color-ink)] dark:text-white mb-2">Who We Serve</h2>
+                <p>Our CIDR calculator and subnet calculator tools are designed for network engineers, system administrators, cloud architects, IT students, cybersecurity professionals, and anyone who needs to perform IP subnet calculations. Whether you are studying for CCNA, CompTIA Network+, or preparing for a networking interview, our tools help you learn and work more efficiently.</p>
+              </div>
+
+              <div>
+                <h2 class="text-lg font-semibold text-[var(--color-ink)] dark:text-white mb-2">Contact Us</h2>
+                <p>Have questions, suggestions, or feedback? Visit our <a href="/contact" class="text-[var(--color-ink)] dark:text-white underline hover:text-[var(--color-body)] dark:hover:text-[#a0a0a0]">Contact Us</a> page to get in touch. We value your input and are constantly working to improve our tools.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="py-12 border-t border-[var(--color-hairline)] dark:border-[#1a1a1a]" role="contentinfo">
+      <div class="container-calc">
+        <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div class="flex items-center gap-2 text-sm text-[var(--color-body)] dark:text-[#a0a0a0]">
+            <span class="font-semibold text-[var(--color-ink)] dark:text-white">CIDR Calculator</span>
+            <span aria-hidden="true">&middot;</span>
+            <span>&copy; <span id="current-year"></span></span>
+          </div>
+          <div class="flex items-center gap-4 text-xs text-[var(--color-mute)] dark:text-[#666]">
+            <a href="/privacy-policy" class="hover:text-[var(--color-body)] dark:hover:text-[#a0a0a0] no-underline">Privacy</a>
+            <a href="/terms" class="hover:text-[var(--color-body)] dark:hover:text-[#a0a0a0] no-underline">Terms</a>
+            <a href="/about" class="hover:text-[var(--color-body)] dark:hover:text-[#a0a0a0] no-underline">About</a>
+            <a href="/contact" class="hover:text-[var(--color-body)] dark:hover:text-[#a0a0a0] no-underline">Contact</a>
+          </div>
+        </div>
+      </div>
+    </footer>
+  </div>
+</Layout>

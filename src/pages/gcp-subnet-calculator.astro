@@ -1,0 +1,188 @@
+---
+import Layout from '../layouts/Layout.astro';
+const title = 'GCP Subnet Calculator - VPC Subnet Planner for Google Cloud';
+const desc = 'Free online GCP subnet calculator. Plan Google Cloud VPC subnets with proper CIDR allocation for your cloud infrastructure.';
+const canonical = '/gcp-subnet-calculator';
+---
+<Layout title={title} description={desc} canonical={canonical}>
+  <script type="application/ld+json" set:html={JSON.stringify({
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [{
+      "@type": "Question",
+      "name": "What is a GCP subnet calculator?",
+      "acceptedAnswer": { "@type": "Answer", "text": "A GCP subnet calculator helps plan Google Cloud VPC subnets with proper CIDR allocation for your cloud infrastructure across regions and zones." }
+    }, {
+      "@type": "Question",
+      "name": "What CIDR range works best for GCP?",
+      "acceptedAnswer": { "@type": "Answer", "text": "GCP supports private ranges (10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16). A /16 is typical for production VPCs, while /20 works for moderate-scale deployments." }
+    }, {
+      "@type": "Question",
+      "name": "What is GCP subnet?",
+      "acceptedAnswer": { "@type": "Answer", "text": "A GCP subnet is a regional IP address range within a Google Cloud VPC. Unlike AWS where subnets are zonal, GCP subnets span all zones in a region. Resources like Compute Engine VMs, GKE clusters, and Cloud SQL instances are deployed into subnets. Each subnet has a CIDR block and can optionally have private Google access enabled for accessing Google APIs without external IPs." }
+    }, {
+      "@type": "Question",
+      "name": "Is GCP better than AWS?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Whether GCP is better than AWS depends on your specific needs. GCP excels in data analytics, machine learning (BigQuery, Vertex AI), Kubernetes (GKE is widely considered the best managed Kubernetes), and competitive pricing with sustained-use discounts. AWS offers a broader service catalog, more regions, and greater enterprise adoption. Many organizations use both in a multi-cloud strategy, choosing each platform for its strengths." }
+    }, {
+      "@type": "Question",
+      "name": "What is GCP full form?",
+      "acceptedAnswer": { "@type": "Answer", "text": "GCP full form is Google Cloud Platform. It is the suite of cloud computing services offered by Google, running on the same infrastructure that powers Google Search, YouTube, and Gmail. GCP includes compute, storage, networking, big data, machine learning, and security services. It was originally launched as Google App Engine in 2008 and has since grown into one of the three major cloud providers." }
+    }, {
+      "@type": "Question",
+      "name": "What is CIDR in GCP?",
+      "acceptedAnswer": { "@type": "Answer", "text": "CIDR (Classless Inter-Domain Routing) in GCP defines the IP address range for VPCs and subnets. A CIDR block is specified in the format X.X.X.X/Y (e.g., 10.0.0.0/16). GCP supports custom CIDR ranges for VPCs and subnets using private IP addresses. Unlike AWS, GCP does not require subnets to be contiguous within a VPC, and you can create up to 10 non-overlapping subnets per VPC using the custom subnet mode." }
+    }, {
+      "@type": "Question",
+      "name": "What is a GCP VPC?",
+      "acceptedAnswer": { "@type": "Answer", "text": "A GCP VPC (Virtual Private Cloud) is a global, scalable virtual network that provides connectivity for Google Cloud resources. Unlike AWS VPCs which are region-scoped, GCP VPCs are global and span all regions. A VPC contains subnets, firewall rules, routes, and VPN gateways. GCP VPCs support global load balancing, VPC peering, and shared VPCs for multi-project networking. Each project can have up to 10 VPCs by default." }
+    }, {
+      "@type": "Question",
+      "name": "Are GCP subnets regional or zonal?",
+      "acceptedAnswer": { "@type": "Answer", "text": "GCP subnets are regional, not zonal. This is a key difference from AWS where subnets are tied to a single Availability Zone. A GCP subnet spans all zones within a region, allowing resources in different zones to use IPs from the same subnet. This simplifies IP address planning because you do not need separate subnets per zone for high availability. For zonal isolation, you configure firewall rules and instance placement rather than subnet boundaries." }
+    }]
+  })} />
+
+  <main class="py-10 sm:py-14 min-h-[80vh]">
+    <div class="container-calc max-w-4xl">
+      <div class="mb-6">
+        <a href="/" class="text-xs text-[var(--color-link)] hover:underline flex items-center gap-1 mb-2">&larr; Back to Main Calculator</a>
+        <h1 class="text-2xl sm:text-3xl font-bold text-[var(--color-ink)] dark:text-white tracking-tight">GCP Subnet Calculator</h1>
+        <p class="text-sm text-[var(--color-body)] dark:text-[#A1A1AA] mt-1">Plan Google Cloud VPC subnets across regions.</p>
+      </div>
+
+      <div class="card p-6 mb-8">
+        <h2 class="text-base font-semibold text-[var(--color-ink)] dark:text-white mb-3">GCP VPC Planner</h2>
+        <div class="mb-4">
+          <label class="block text-xs font-medium text-[var(--color-mute)] mb-1" for="gcp-vpc">VPC IPv4 CIDR Block</label>
+          <input id="gcp-vpc" type="text" class="input-field h-10 text-sm font-mono" value="10.0.0.0/16" placeholder="10.0.0.0/16" />
+        </div>
+        <button id="gcp-plan-btn" class="btn-primary text-xs px-5 h-10 font-semibold cursor-pointer">Plan GCP Subnets</button>
+        <div id="gcp-results" class="mt-4 text-xs"></div>
+        <div class="flex gap-2 mt-4 pt-4 border-t border-[var(--color-hairline)] dark:border-[#27272A]">
+          <button id="copy-all-btn" class="flex items-center gap-1.5 rounded-lg border border-[#6366f1] text-[#6366f1] hover:bg-[#6366f1] hover:text-white dark:border-[#818cf8] dark:text-[#818cf8] dark:hover:bg-[#818cf8] dark:hover:text-[#0f172a] text-xs font-medium h-9 px-3 transition-colors duration-150">
+            <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+            Copy
+          </button>
+          <button id="share-btn" class="flex items-center gap-1.5 rounded-lg border border-[#10b981] text-[#10b981] hover:bg-[#10b981] hover:text-white dark:border-[#34d399] dark:text-[#34d399] dark:hover:bg-[#34d399] dark:hover:text-[#0f172a] text-xs font-medium h-9 px-3 transition-colors duration-150">
+            <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/></svg>
+            Share
+          </button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <section class="pb-16 sm:pb-20">
+    <div class="container-calc max-w-4xl mx-auto">
+      <div class="card p-6 sm:p-8 lg:p-10">
+        <article>
+          <div class="flex items-center gap-2 text-xs font-semibold text-[#6366f1] dark:text-[#818cf8] uppercase tracking-wider mb-3">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+            <span>Cloud Networking Guide</span>
+          </div>
+
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-[var(--color-ink)] dark:text-white tracking-tight leading-tight mb-4">GCP Subnets: Global Networking on Google Cloud Platform</h2>
+
+          <p class="text-sm text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-8">Google Cloud Platform takes a unique approach to virtual networking that sets it apart from AWS and Azure. At the heart of GCP networking is the global VPC, and within each VPC, subnets provide the regional address space for your cloud resources. Understanding how GCP subnets work is essential for designing cost-effective, scalable, and highly available architectures on Google Cloud.</p>
+
+          <h3 class="text-lg sm:text-xl font-bold text-[var(--color-ink)] dark:text-white flex items-center gap-2 mb-3">
+            <span class="w-1.5 h-5 rounded-full bg-[#6366f1] shrink-0"></span>
+            What Is a GCP Subnet?
+          </h3>
+          <p class="text-sm sm:text-base text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-4">A GCP subnet is a regional IP address range within a Virtual Private Cloud (VPC). Unlike AWS where subnets are confined to a single Availability Zone, GCP subnets span all zones within a region. This means that when you create a subnet in us-central1, resources in us-central1-a, us-central1-b, and us-central1-c can all use IP addresses from the same subnet. This regional subnet model simplifies network planning significantly—you do not need to create separate subnets for each zone to achieve high availability across multiple failure domains.</p>
+
+          <p class="text-sm sm:text-base text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-6">GCP subnets have a unique advantage: they do not carry any reserved IP overhead. Unlike AWS and Azure which reserve 5 IP addresses per subnet, GCP does not reserve any addresses. Every IP in your subnet CIDR range is available for resources. A /24 subnet in GCP provides 256 usable addresses, not 251. This can save significant IP space in large deployments. The GCP subnet calculator on this page helps you plan your subnets by showing the exact usable range for any CIDR prefix.</p>
+
+          <h3 class="text-lg sm:text-xl font-bold text-[var(--color-ink)] dark:text-white flex items-center gap-2 mb-3">
+            <span class="w-1.5 h-5 rounded-full bg-[#6366f1] shrink-0"></span>
+            Global VPCs and Subnet Modes
+          </h3>
+          <p class="text-sm sm:text-base text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-4">The most distinctive feature of GCP networking is the global VPC. While AWS VPCs are region-scoped, a GCP VPC spans all regions globally. This allows resources in different continents to communicate using private IPs without VPC peering or VPN tunnels. GCP VPCs operate in one of two subnet modes: auto-mode (default) or custom-mode. Auto-mode VPCs create subnets in every region automatically with predefined /20 CIDR ranges. Custom-mode VPCs give you full control over subnets and CIDR ranges, which is recommended for production environments.</p>
+
+          <p class="text-sm sm:text-base text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-6">In custom-mode VPCs, you can create up to 10 non-overlapping subnets per VPC. Unlike AWS where subnets within a VPC must be contiguous and derived from the VPC CIDR, GCP allows subnets to use any non-overlapping private IP range, regardless of the VPC's primary CIDR. This flexibility makes it easier to integrate with on-premises networks and other cloud providers. Each subnet must be at least /29 and supports both IPv4 and optionally IPv6. The GCP subnet calculator helps you design custom subnet plans across multiple regions.</p>
+
+          <h3 class="text-lg sm:text-xl font-bold text-[var(--color-ink)] dark:text-white flex items-center gap-2 mb-3">
+            <span class="w-1.5 h-5 rounded-full bg-[#6366f1] shrink-0"></span>
+            Subnet Security and Connectivity
+          </h3>
+          <p class="text-sm sm:text-base text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-4">GCP provides firewall rules at the VPC level that apply to all subnets within the VPC. Unlike AWS where NACLs are applied per subnet and security groups per instance, GCP uses a unified firewall rule system that applies to all resources. Firewall rules are stateful and support ingress/egress filtering by IP, port, protocol, and target tags. VPC Flow Logs provide visibility into traffic patterns. Private Google Access allows resources in subnets without external IPs to access Google APIs and services, enhancing security.</p>
+
+          <p class="text-sm sm:text-base text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-4">GCP also supports VPC Network Peering for connecting VPCs within the same project or across projects, Cloud VPN for site-to-site connectivity, Cloud Interconnect for dedicated private connections to on-premises, and Cloud NAT for outbound internet access from private instances. The shared VPC feature allows you to have a central host project with subnets that are shared with multiple service projects—ideal for enterprise Landing Zone architectures.</p>
+
+          <p class="text-sm sm:text-base text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-6">When planning GCP subnets, best practices include: using custom-mode VPCs for production, allocating /24 or larger subnets to allow growth, using separate subnets for different tiers (web, app, db), enabling Private Google Access for security, and designing IP ranges that do not overlap with on-premises networks. The GCP subnet calculator makes this planning straightforward by generating CIDR blocks for any region, showing the full usable IP range, and helping you visualize your network topology before deployment.</p>
+        </article>
+      </div>
+
+      <hr class="my-10 border-[var(--color-hairline)] dark:border-[#27272A]" />
+
+      <div itemscope itemtype="https://schema.org/FAQPage">
+        <h2 class="text-xl sm:text-2xl font-bold text-[var(--color-ink)] dark:text-white mb-6">Frequently Asked Questions</h2>
+
+        <details class="card p-0 overflow-hidden mb-4 group" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+          <summary class="flex items-center justify-between px-5 sm:px-6 py-4 cursor-pointer text-base font-semibold text-[var(--color-ink)] dark:text-white hover:bg-[var(--color-canvas-soft)] dark:hover:bg-[#18181B] transition-colors list-none marker:hidden" itemprop="name">
+            <span>What is GCP subnet?</span>
+            <svg class="w-4 h-4 shrink-0 text-[var(--color-body)] dark:text-[#A1A1AA] transition-transform duration-200 group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </summary>
+          <div itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
+            <p itemprop="text" class="px-5 sm:px-6 pb-4 text-sm text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed">A GCP subnet is a regional IP address range within a Google Cloud VPC. Unlike AWS where subnets are zonal, GCP subnets span all zones in a region. Resources like Compute Engine VMs, GKE clusters, and Cloud SQL instances are deployed into subnets. Each subnet has a CIDR block and can optionally have private Google access enabled for accessing Google APIs without external IPs.</p>
+          </div>
+        </details>
+
+        <details class="card p-0 overflow-hidden mb-4 group" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+          <summary class="flex items-center justify-between px-5 sm:px-6 py-4 cursor-pointer text-base font-semibold text-[var(--color-ink)] dark:text-white hover:bg-[var(--color-canvas-soft)] dark:hover:bg-[#18181B] transition-colors list-none marker:hidden" itemprop="name">
+            <span>Is GCP better than AWS?</span>
+            <svg class="w-4 h-4 shrink-0 text-[var(--color-body)] dark:text-[#A1A1AA] transition-transform duration-200 group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </summary>
+          <div itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
+            <p itemprop="text" class="px-5 sm:px-6 pb-4 text-sm text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed">Whether GCP is better than AWS depends on your specific needs. GCP excels in data analytics, machine learning (BigQuery, Vertex AI), Kubernetes (GKE is widely considered the best managed Kubernetes), and competitive pricing with sustained-use discounts. AWS offers a broader service catalog, more regions, and greater enterprise adoption. Many organizations use both in a multi-cloud strategy.</p>
+          </div>
+        </details>
+
+        <details class="card p-0 overflow-hidden mb-4 group" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+          <summary class="flex items-center justify-between px-5 sm:px-6 py-4 cursor-pointer text-base font-semibold text-[var(--color-ink)] dark:text-white hover:bg-[var(--color-canvas-soft)] dark:hover:bg-[#18181B] transition-colors list-none marker:hidden" itemprop="name">
+            <span>What is GCP full form?</span>
+            <svg class="w-4 h-4 shrink-0 text-[var(--color-body)] dark:text-[#A1A1AA] transition-transform duration-200 group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </summary>
+          <div itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
+            <p itemprop="text" class="px-5 sm:px-6 pb-4 text-sm text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed">GCP full form is Google Cloud Platform. It is the suite of cloud computing services offered by Google, running on the same infrastructure that powers Google Search, YouTube, and Gmail. GCP includes compute, storage, networking, big data, machine learning, and security services. It was originally launched as Google App Engine in 2008 and has since grown into one of the three major cloud providers.</p>
+          </div>
+        </details>
+
+        <details class="card p-0 overflow-hidden mb-4 group" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+          <summary class="flex items-center justify-between px-5 sm:px-6 py-4 cursor-pointer text-base font-semibold text-[var(--color-ink)] dark:text-white hover:bg-[var(--color-canvas-soft)] dark:hover:bg-[#18181B] transition-colors list-none marker:hidden" itemprop="name">
+            <span>What is CIDR in GCP?</span>
+            <svg class="w-4 h-4 shrink-0 text-[var(--color-body)] dark:text-[#A1A1AA] transition-transform duration-200 group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </summary>
+          <div itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
+            <p itemprop="text" class="px-5 sm:px-6 pb-4 text-sm text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed">CIDR in GCP defines the IP address range for VPCs and subnets. A CIDR block is specified in the format X.X.X.X/Y (e.g., 10.0.0.0/16). GCP supports custom CIDR ranges for VPCs and subnets using private IP addresses. Unlike AWS, GCP does not require subnets to be contiguous within a VPC, and you can create up to 10 non-overlapping subnets per VPC using the custom subnet mode.</p>
+          </div>
+        </details>
+
+        <details class="card p-0 overflow-hidden mb-4 group" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+          <summary class="flex items-center justify-between px-5 sm:px-6 py-4 cursor-pointer text-base font-semibold text-[var(--color-ink)] dark:text-white hover:bg-[var(--color-canvas-soft)] dark:hover:bg-[#18181B] transition-colors list-none marker:hidden" itemprop="name">
+            <span>What is a GCP VPC?</span>
+            <svg class="w-4 h-4 shrink-0 text-[var(--color-body)] dark:text-[#A1A1AA] transition-transform duration-200 group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </summary>
+          <div itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
+            <p itemprop="text" class="px-5 sm:px-6 pb-4 text-sm text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed">A GCP VPC is a global, scalable virtual network that provides connectivity for Google Cloud resources. Unlike AWS VPCs which are region-scoped, GCP VPCs are global and span all regions. A VPC contains subnets, firewall rules, routes, and VPN gateways. GCP VPCs support global load balancing, VPC peering, and shared VPCs for multi-project networking.</p>
+          </div>
+        </details>
+
+        <details class="card p-0 overflow-hidden mb-4 group" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+          <summary class="flex items-center justify-between px-5 sm:px-6 py-4 cursor-pointer text-base font-semibold text-[var(--color-ink)] dark:text-white hover:bg-[var(--color-canvas-soft)] dark:hover:bg-[#18181B] transition-colors list-none marker:hidden" itemprop="name">
+            <span>Are GCP subnets regional or zonal?</span>
+            <svg class="w-4 h-4 shrink-0 text-[var(--color-body)] dark:text-[#A1A1AA] transition-transform duration-200 group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </summary>
+          <div itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
+            <p itemprop="text" class="px-5 sm:px-6 pb-4 text-sm text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed">GCP subnets are regional, not zonal. This is a key difference from AWS where subnets are tied to a single Availability Zone. A GCP subnet spans all zones within a region, allowing resources in different zones to use IPs from the same subnet. This simplifies IP address planning because you do not need separate subnets per zone for high availability. For zonal isolation, you configure firewall rules and instance placement rather than subnet boundaries.</p>
+          </div>
+        </details>
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<script type="module">
+  import '../scripts/calculator.js';
+</script>

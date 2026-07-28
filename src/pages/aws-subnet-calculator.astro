@@ -1,0 +1,201 @@
+---
+import Layout from '../layouts/Layout.astro';
+const title = 'AWS Subnet Calculator - VPC Subnet Planner for AWS';
+const desc = 'Free online AWS subnet calculator. Plan VPC subnets across Availability Zones. Get CIDR recommendations for AWS VPC design.';
+const canonical = '/aws-subnet-calculator';
+---
+<Layout title={title} description={desc} canonical={canonical}>
+  <script type="application/ld+json" set:html={JSON.stringify({
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [{
+      "@type": "Question",
+      "name": "What is an AWS subnet calculator?",
+      "acceptedAnswer": { "@type": "Answer", "text": "An AWS subnet calculator helps plan VPC subnets across Availability Zones with proper CIDR allocation, ensuring no overlap and optimal IP space usage for AWS cloud deployments." }
+    }, {
+      "@type": "Question",
+      "name": "What CIDR range should I use for AWS VPC?",
+      "acceptedAnswer": { "@type": "Answer", "text": "AWS recommends using private RFC 1918 ranges. Common VPC sizes are /16 (65,536 IPs) for large deployments and /24 (256 IPs) for small projects." }
+    }, {
+      "@type": "Question",
+      "name": "How many subnets should I create per Availability Zone?",
+      "acceptedAnswer": { "@type": "Answer", "text": "AWS best practice is at least 2 subnets per AZ: one public (with internet gateway) and one private (without). For high availability across 3 AZs, plan 6 subnets minimum." }
+    }, {
+      "@type": "Question",
+      "name": "What are the reserved IP addresses in an AWS subnet?",
+      "acceptedAnswer": { "@type": "Answer", "text": "AWS reserves 5 IP addresses per subnet: first 4 (network, VPC router, DNS, future use) and last 1 (broadcast). A /24 subnet has 251 usable addresses instead of 254." }
+    }, {
+      "@type": "Question",
+      "name": "What is a public vs private subnet in AWS?",
+      "acceptedAnswer": { "@type": "Answer", "text": "A public subnet has a route to an Internet Gateway (IGW) and instances typically get public IPs. A private subnet routes through a NAT Gateway for outbound traffic and has no direct internet access." }
+    }, {
+      "@type": "Question",
+      "name": "What is a subnet in AWS?",
+      "acceptedAnswer": { "@type": "Answer", "text": "A subnet in AWS is a logical subdivision of a VPC (Virtual Private Cloud) that resides within a single Availability Zone. Subnets allow you to group your cloud resources based on security and operational needs. Each subnet has its own CIDR block (a range of IP addresses) and route table. You can have public subnets with internet access and private subnets without direct internet access for enhanced security." }
+    }, {
+      "@type": "Question",
+      "name": "What is a subnet vs VPC?",
+      "acceptedAnswer": { "@type": "Answer", "text": "A VPC (Virtual Private Cloud) is a virtual network that spans all Availability Zones in an AWS region and acts as a container for your cloud infrastructure. A subnet is a smaller network segment within a VPC that resides in a single Availability Zone. Think of the VPC as the overall network building and subnets as individual rooms within that building. Multiple subnets can exist within one VPC, each with its own CIDR block, route table, and security settings." }
+    }, {
+      "@type": "Question",
+      "name": "How many subnets per VPC in AWS?",
+      "acceptedAnswer": { "@type": "Answer", "text": "By default, you can create up to 200 subnets per VPC in AWS. This quota can be increased by requesting a limit increase through the AWS Support Center. Each subnet must reside entirely within one Availability Zone. For high availability, AWS recommends deploying across at least 3 Availability Zones with a minimum of 2 subnets per AZ (one public, one private), bringing the recommended minimum to 6 subnets." }
+    }, {
+      "@type": "Question",
+      "name": "Can a VPC have multiple subnets?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Yes, a VPC can have multiple subnets, and this is a best practice for AWS architecture. By creating multiple subnets, you can isolate different tiers of your application (web, application, database) across different Availability Zones for high availability. Subnets can be public or private, and each subnet in a VPC must have a unique CIDR block that does not overlap with other subnets in the same VPC. Multi-subnet VPCs are the standard design pattern for production workloads." }
+    }, {
+      "@type": "Question",
+      "name": "What is AWS used for?",
+      "acceptedAnswer": { "@type": "Answer", "text": "AWS (Amazon Web Services) is a cloud computing platform used for hosting websites and applications, storing data, running databases, machine learning, analytics, IoT, and virtually any computing workload. It provides on-demand infrastructure services including compute (EC2), storage (S3), databases (RDS), networking (VPC), and serverless computing (Lambda). Organizations of all sizes use AWS to reduce infrastructure costs, scale globally, and innovate faster without managing physical servers." }
+    }]
+  })} />
+
+  <main class="py-10 sm:py-14 min-h-[80vh]">
+    <div class="container-calc max-w-4xl">
+      <div class="mb-6">
+        <a href="/" class="text-xs text-[var(--color-link)] hover:underline flex items-center gap-1 mb-2">&larr; Back to Main Calculator</a>
+        <h1 class="text-2xl sm:text-3xl font-bold text-[var(--color-ink)] dark:text-white tracking-tight">AWS Subnet Calculator</h1>
+        <p class="text-sm text-[var(--color-body)] dark:text-[#A1A1AA] mt-1">Plan VPC subnets across Availability Zones for AWS cloud deployments.</p>
+      </div>
+
+      <div class="card p-6 mb-8">
+        <h2 class="text-base font-semibold text-[var(--color-ink)] dark:text-white mb-3">AWS VPC Planner</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-medium text-[var(--color-mute)] mb-1" for="aws-vpc">VPC IPv4 CIDR Block</label>
+            <input id="aws-vpc" type="text" class="input-field h-10 text-sm font-mono" value="10.0.0.0/16" placeholder="10.0.0.0/16" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-[var(--color-mute)] mb-1" for="aws-azs">Availability Zones</label>
+            <select id="aws-azs" class="input-field h-10 text-sm cursor-pointer">
+              <option value="2">2 AZs</option>
+              <option value="3" selected>3 AZs</option>
+            </select>
+          </div>
+        </div>
+        <button id="aws-plan-btn" class="btn-primary text-xs px-5 h-10 font-semibold cursor-pointer">Plan VPC Subnets</button>
+        <div id="aws-results" class="mt-4 text-xs"></div>
+        <div class="flex gap-2 mt-4 pt-4 border-t border-[var(--color-hairline)] dark:border-[#27272A]">
+          <button id="copy-all-btn" class="flex items-center gap-1.5 rounded-lg border border-[#6366f1] text-[#6366f1] hover:bg-[#6366f1] hover:text-white dark:border-[#818cf8] dark:text-[#818cf8] dark:hover:bg-[#818cf8] dark:hover:text-[#0f172a] text-xs font-medium h-9 px-3 transition-colors duration-150">
+            <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+            Copy
+          </button>
+          <button id="share-btn" class="flex items-center gap-1.5 rounded-lg border border-[#10b981] text-[#10b981] hover:bg-[#10b981] hover:text-white dark:border-[#34d399] dark:text-[#34d399] dark:hover:bg-[#34d399] dark:hover:text-[#0f172a] text-xs font-medium h-9 px-3 transition-colors duration-150">
+            <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/></svg>
+            Share
+          </button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <section class="pb-16 sm:pb-20">
+    <div class="container-calc max-w-4xl mx-auto">
+      <div class="card p-6 sm:p-8 lg:p-10">
+        <article>
+          <div class="flex items-center gap-2 text-xs font-semibold text-[#6366f1] dark:text-[#818cf8] uppercase tracking-wider mb-3">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+            <span>Cloud Networking Guide</span>
+          </div>
+
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-[var(--color-ink)] dark:text-white tracking-tight leading-tight mb-4">AWS Subnets: The Backbone of Cloud Network Architecture</h2>
+
+          <p class="text-sm text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-8">In Amazon Web Services, subnets are the fundamental building blocks of network isolation and organization within a Virtual Private Cloud (VPC). Every AWS resource that needs network connectivity—EC2 instances, RDS databases, Lambda functions, load balancers—must be placed inside a subnet. Understanding how AWS subnets work and how to plan them effectively is critical for designing secure, scalable, and highly available cloud architectures.</p>
+
+          <h3 class="text-lg sm:text-xl font-bold text-[var(--color-ink)] dark:text-white flex items-center gap-2 mb-3">
+            <span class="w-1.5 h-5 rounded-full bg-[#6366f1] shrink-0"></span>
+            What Is an AWS Subnet?
+          </h3>
+          <p class="text-sm sm:text-base text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-4">An AWS subnet is a logical partition of a VPC that exists within a single Availability Zone. Each subnet has its own CIDR block, which is a contiguous range of IP addresses carved out from the VPC's main CIDR range. Subnets are associated with a route table that determines how traffic flows in and out of the subnet. They can also be associated with a network ACL (NACL) for stateless firewall control at the subnet boundary. Resources within the same subnet can communicate with each other directly, while communication between subnets is routed through the VPC router.</p>
+
+          <p class="text-sm sm:text-base text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-6">One of the most important aspects of AWS subnets is that they are tied to a single Availability Zone. This design enables high availability and fault tolerance. By deploying identical application stacks across subnets in different AZs, you can survive an entire data center failure without downtime. The AWS subnet calculator on this page helps you plan your subnet allocation by automatically generating CIDR blocks for each AZ, calculating the correct subnet boundaries, and accounting for AWS's 5 reserved IP addresses per subnet.</p>
+
+          <h3 class="text-lg sm:text-xl font-bold text-[var(--color-ink)] dark:text-white flex items-center gap-2 mb-3">
+            <span class="w-1.5 h-5 rounded-full bg-[#6366f1] shrink-0"></span>
+            Public vs Private Subnets
+          </h3>
+          <p class="text-sm sm:text-base text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-4">AWS subnets are classified as either public or private based on their route table configuration. A public subnet has a route to an Internet Gateway (IGW), which allows resources with public IPs to communicate directly with the internet. Public subnets are typically used for load balancers, bastion hosts, and NAT gateways. A private subnet does not have a direct route to the IGW. Resources in private subnets can access the internet through a NAT Gateway (for outbound traffic) or through a VPC endpoint (for AWS service access), but they cannot receive unsolicited inbound traffic from the internet, providing an additional layer of security.</p>
+
+          <p class="text-sm sm:text-base text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-6">The standard AWS best practice is to deploy a minimum of two subnets per Availability Zone: one public and one private. For production workloads across three AZs, this means at least six subnets. The public subnets host the internet-facing components, while the private subnets host application servers, databases, and other sensitive resources. The AWS subnet calculator helps you plan this architecture by generating the CIDR blocks for each subnet type across all selected Availability Zones, with proper spacing to avoid overlap.</p>
+
+          <h3 class="text-lg sm:text-xl font-bold text-[var(--color-ink)] dark:text-white flex items-center gap-2 mb-3">
+            <span class="w-1.5 h-5 rounded-full bg-[#6366f1] shrink-0"></span>
+            AWS Reserved IPs and CIDR Planning
+          </h3>
+          <p class="text-sm sm:text-base text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-4">AWS reserves 5 IP addresses in every subnet: the first 4 addresses (network address, VPC router, DNS server, and a reserved address for future use) and the last address (broadcast). For a /24 subnet, this means only 251 of the 256 addresses are available for resources, not 254 as in traditional networking. Smaller subnets lose a higher percentage of addresses to these reservations. For example, a /28 subnet has 16 total addresses but only 11 usable. This is a critical consideration when sizing subnets for AWS deployments.</p>
+
+          <p class="text-sm sm:text-base text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-6">Proper CIDR planning is essential to ensure you have enough IP space for current and future resources without wasting addresses. AWS recommends using the 10.0.0.0/8 private range for VPCs, with a VPC size of /16 being common for large deployments. Each subnet within the VPC should be at least a /28 to provide enough usable addresses. The AWS subnet calculator simplifies this by taking your VPC CIDR and desired subnet size, then generating a complete plan with CIDR blocks, network addresses, and usable host counts for each subnet.</p>
+
+          <h3 class="text-lg sm:text-xl font-bold text-[var(--color-ink)] dark:text-white flex items-center gap-2 mb-3">
+            <span class="w-1.5 h-5 rounded-full bg-[#6366f1] shrink-0"></span>
+            Why Proper Subnet Planning Matters
+          </h3>
+          <p class="text-sm sm:text-base text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-4">Poor subnet planning is one of the most common causes of re-architecture work in AWS. Overlapping CIDR blocks prevent VPC peering and VPN connections. Subnets that are too small force renumbering of resources. Subnets that are too large waste IP space and can make security group and NACL management more complex. A well-planned subnet strategy accounts for growth, multi-region expansion, and connectivity requirements with on-premises networks.</p>
+
+          <p class="text-sm sm:text-base text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-6">Before creating a VPC, consider your total address requirements, the number of subnets needed per AZ, and future connectivity to other VPCs or data centers. Use consistent naming conventions and tag subnets clearly for environment (dev, staging, prod) and tier (web, app, db). The AWS subnet calculator helps you visualize your network layout before committing to a CIDR plan, saving time and preventing costly mistakes. Whether you are building a simple two-tier application or a complex multi-account AWS Landing Zone, understanding subnets is the first step toward a well-architected cloud network.</p>
+        </article>
+      </div>
+
+      <hr class="my-10 border-[var(--color-hairline)] dark:border-[#27272A]" />
+
+      <div itemscope itemtype="https://schema.org/FAQPage">
+        <h2 class="text-xl sm:text-2xl font-bold text-[var(--color-ink)] dark:text-white mb-6">Frequently Asked Questions</h2>
+
+        <details class="card p-0 overflow-hidden mb-4 group" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+          <summary class="flex items-center justify-between px-5 sm:px-6 py-4 cursor-pointer text-base font-semibold text-[var(--color-ink)] dark:text-white hover:bg-[var(--color-canvas-soft)] dark:hover:bg-[#18181B] transition-colors list-none marker:hidden" itemprop="name">
+            <span>What is a subnet in AWS?</span>
+            <svg class="w-4 h-4 shrink-0 text-[var(--color-body)] dark:text-[#A1A1AA] transition-transform duration-200 group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </summary>
+          <div itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
+            <p itemprop="text" class="px-5 sm:px-6 pb-4 text-sm text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed">A subnet in AWS is a logical subdivision of a VPC that resides within a single Availability Zone. Subnets allow you to group your cloud resources based on security and operational needs. Each subnet has its own CIDR block and route table. You can have public subnets with internet access and private subnets without direct internet access for enhanced security.</p>
+          </div>
+        </details>
+
+        <details class="card p-0 overflow-hidden mb-4 group" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+          <summary class="flex items-center justify-between px-5 sm:px-6 py-4 cursor-pointer text-base font-semibold text-[var(--color-ink)] dark:text-white hover:bg-[var(--color-canvas-soft)] dark:hover:bg-[#18181B] transition-colors list-none marker:hidden" itemprop="name">
+            <span>What is a subnet vs VPC?</span>
+            <svg class="w-4 h-4 shrink-0 text-[var(--color-body)] dark:text-[#A1A1AA] transition-transform duration-200 group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </summary>
+          <div itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
+            <p itemprop="text" class="px-5 sm:px-6 pb-4 text-sm text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed">A VPC is a virtual network that spans all Availability Zones in an AWS region and acts as a container for your cloud infrastructure. A subnet is a smaller network segment within a VPC that resides in a single Availability Zone. Think of the VPC as the overall network building and subnets as individual rooms within that building. Multiple subnets can exist within one VPC, each with its own CIDR block, route table, and security settings.</p>
+          </div>
+        </details>
+
+        <details class="card p-0 overflow-hidden mb-4 group" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+          <summary class="flex items-center justify-between px-5 sm:px-6 py-4 cursor-pointer text-base font-semibold text-[var(--color-ink)] dark:text-white hover:bg-[var(--color-canvas-soft)] dark:hover:bg-[#18181B] transition-colors list-none marker:hidden" itemprop="name">
+            <span>How many subnets per VPC in AWS?</span>
+            <svg class="w-4 h-4 shrink-0 text-[var(--color-body)] dark:text-[#A1A1AA] transition-transform duration-200 group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </summary>
+          <div itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
+            <p itemprop="text" class="px-5 sm:px-6 pb-4 text-sm text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed">By default, you can create up to 200 subnets per VPC in AWS. This quota can be increased by requesting a limit increase through the AWS Support Center. Each subnet must reside entirely within one Availability Zone. For high availability, AWS recommends deploying across at least 3 Availability Zones with a minimum of 2 subnets per AZ (one public, one private), bringing the recommended minimum to 6 subnets.</p>
+          </div>
+        </details>
+
+        <details class="card p-0 overflow-hidden mb-4 group" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+          <summary class="flex items-center justify-between px-5 sm:px-6 py-4 cursor-pointer text-base font-semibold text-[var(--color-ink)] dark:text-white hover:bg-[var(--color-canvas-soft)] dark:hover:bg-[#18181B] transition-colors list-none marker:hidden" itemprop="name">
+            <span>Can a VPC have multiple subnets?</span>
+            <svg class="w-4 h-4 shrink-0 text-[var(--color-body)] dark:text-[#A1A1AA] transition-transform duration-200 group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </summary>
+          <div itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
+            <p itemprop="text" class="px-5 sm:px-6 pb-4 text-sm text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed">Yes, a VPC can have multiple subnets, and this is a best practice for AWS architecture. By creating multiple subnets, you can isolate different tiers of your application across different Availability Zones for high availability. Subnets can be public or private, and each subnet in a VPC must have a unique CIDR block that does not overlap with other subnets in the same VPC.</p>
+          </div>
+        </details>
+
+        <details class="card p-0 overflow-hidden mb-4 group" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+          <summary class="flex items-center justify-between px-5 sm:px-6 py-4 cursor-pointer text-base font-semibold text-[var(--color-ink)] dark:text-white hover:bg-[var(--color-canvas-soft)] dark:hover:bg-[#18181B] transition-colors list-none marker:hidden" itemprop="name">
+            <span>What is AWS used for?</span>
+            <svg class="w-4 h-4 shrink-0 text-[var(--color-body)] dark:text-[#A1A1AA] transition-transform duration-200 group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </summary>
+          <div itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
+            <p itemprop="text" class="px-5 sm:px-6 pb-4 text-sm text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed">AWS is a cloud computing platform used for hosting websites and applications, storing data, running databases, machine learning, analytics, and virtually any computing workload. It provides on-demand infrastructure services including compute (EC2), storage (S3), databases (RDS), networking (VPC), and serverless computing (Lambda). Organizations use AWS to reduce infrastructure costs, scale globally, and innovate faster without managing physical servers.</p>
+          </div>
+        </details>
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<script type="module">
+  import '../scripts/calculator.js';
+</script>

@@ -1,0 +1,334 @@
+﻿---
+import Layout from '../layouts/Layout.astro';
+const title = 'Default Gateway Calculator - Find IP, Subnet Mask & Default Gateway';
+const desc = 'Free online default gateway calculator. Enter any IP address or CIDR notation to instantly find the IP address, subnet mask, and default gateway displayed in Windows ipconfig format.';
+const canonical = '/default-gateway-calculator';
+---
+<Layout title={title} description={desc} canonical={canonical}>
+  <script type="application/ld+json" set:html={JSON.stringify({
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [{
+      "@type": "Question",
+      "name": "What is the default gateway for?",
+      "acceptedAnswer": { "@type": "Answer", "text": "The default gateway is used to route traffic from a local network to destinations outside of it, such as the internet or other remote networks. When a device needs to send data to an IP address that is not on its local subnet, it forwards the packets to the default gateway, which then routes them toward their destination. Without a default gateway, a device can only communicate with other devices on the same local network segment." }
+    }, {
+      "@type": "Question",
+      "name": "Is 0.0.0.0 the default gateway?",
+      "acceptedAnswer": { "@type": "Answer", "text": "0.0.0.0 is not a real default gateway IP. In routing tables, 0.0.0.0/0 represents the default route�a catch-all route that matches any destination address. When a router has no specific route for a destination, it uses the default route (0.0.0.0/0) and forwards the traffic to the configured next-hop gateway. On a host, a default gateway will always be a valid IP address within the local subnet, such as 192.168.1.1." }
+    }, {
+      "@type": "Question",
+      "name": "What is the purpose of the gateway?",
+      "acceptedAnswer": { "@type": "Answer", "text": "A gateway acts as the entry and exit point between two networks. Its primary purpose is to translate and route data between different network protocols or architectures. In IP networking, the default gateway (usually a router) forwards packets from devices on a local subnet to destinations on other networks, including the internet. It also handles network address translation (NAT), firewall filtering, and often serves as the DHCP server and DNS forwarder for the local network." }
+    }, {
+      "@type": "Question",
+      "name": "Is 192.168.1.1 always the default gateway?",
+      "acceptedAnswer": { "@type": "Answer", "text": "No, 192.168.1.1 is not always the default gateway. It is the most common default gateway address because many consumer routers (Linksys, TP-Link, Netgear) use 192.168.1.0/24 as their default LAN subnet, making .1 the first usable host. However, the actual default gateway depends on the network configuration. Other common gateway addresses include 192.168.0.1, 10.0.0.1, 10.0.0.138, 192.168.1.254, and 172.16.0.1. Your gateway can be any address within the local subnet that the network administrator assigns." }
+    }, {
+      "@type": "Question",
+      "name": "Why is the default gateway used?",
+      "acceptedAnswer": { "@type": "Answer", "text": "The default gateway is used because devices on a local network cannot directly communicate with devices on remote networks. When a computer wants to send data to an IP address outside its own subnet, it must forward the traffic to a router that knows how to reach the destination. The default gateway is that router. Without it, internet access and communication between different networks would be impossible. Every device that needs off-network connectivity must have a correctly configured default gateway." }
+    }]
+  })} />
+  <main class="py-8 sm:py-12 min-h-[80vh]">
+    <div class="container-calc">
+      <div class="text-center max-w-2xl mx-auto mb-10">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold mb-4 dg-badge">
+          <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M12 5l7 7-7 7"/></svg>
+          Network Tool
+        </div>
+        <h1 class="text-2xl sm:text-4xl font-extrabold text-[var(--color-ink)] dark:text-white tracking-tight mb-3">Default Gateway Calculator</h1>
+        <p class="text-sm sm:text-base text-[var(--color-body)] dark:text-[#A1A1AA]">Enter any IP address or CIDR block and see your network config in <strong class="text-[var(--color-ink)] dark:text-white">Windows ipconfig format</strong>.</p>
+      </div>
+      <div class="card p-6 sm:p-8 max-w-2xl mx-auto mb-8">
+        <label class="block text-xs font-semibold text-[var(--color-mute)] mb-2 uppercase tracking-wide" for="dg-ip-input">IP Address / CIDR Notation</label>
+        <div class="flex gap-3">
+          <input id="dg-ip-input" type="text" class="input-field h-12 text-base font-mono font-semibold flex-1" value="192.168.1.100/24" placeholder="e.g. 192.168.1.100/24 or 10.0.0.5 255.255.255.0" autocomplete="off" spellcheck="false" />
+          <button id="dg-calc-btn" class="btn-primary h-12 px-5 text-sm font-semibold whitespace-nowrap">Calculate</button>
+        </div>
+        <p class="text-xs text-[var(--color-mute)] mt-2">Formats: <code class="dg-code">192.168.1.100/24</code> &middot; <code class="dg-code">10.0.0.5 255.255.255.0</code> &middot; <code class="dg-code">172.16.0.1/16</code></p>
+        <div id="dg-error" class="hidden mt-3 px-4 py-2.5 rounded-lg text-sm font-medium dg-error-box"></div>
+      </div>
+      <div id="dg-results" class="max-w-2xl mx-auto space-y-6 animate-fade-in-up" style="display:none">
+        <div class="card overflow-hidden">
+          <div class="dg-panel-header px-6 py-4 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <div class="dg-win-icon">
+                <svg viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4"><path d="M0 3.449L9.75 2.1v9.451H0m10.949-9.602L24 0v11.4H10.949M0 12.6h9.75v9.451L0 20.699M10.949 12.6H24V24l-12.9-1.801"/></svg>
+              </div>
+              <div>
+                <p class="dg-panel-subtitle">Windows ipconfig Output</p>
+                <p class="dg-panel-title">Ethernet adapter Local Area Connection</p>
+              </div>
+            </div>
+            <div class="flex gap-2">
+            <button id="dg-share-btn" class="dg-copy-btn" title="Share this calculation">
+              <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/></svg>
+              <span>Share</span>
+            </button>
+            <button id="dg-copy-btn" class="dg-copy-btn" title="Copy ipconfig output">
+              <svg id="dg-copy-icon" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+              <svg id="dg-check-icon" class="w-3.5 h-3.5 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+              <span id="dg-copy-label">Copy</span>
+            </button>
+          </div>
+          </div>
+          <div class="dg-terminal px-6 py-5 font-mono text-sm leading-8">
+            <p class="dg-term-line"><span class="dg-term-label">   IPv4 Address. . . . . . . . . . . :</span><span id="dg-out-ip" class="dg-term-value ml-1"></span></p>
+            <p class="dg-term-line"><span class="dg-term-label">   Subnet Mask . . . . . . . . . . . :</span><span id="dg-out-mask" class="dg-term-value ml-1"></span></p>
+            <p class="dg-term-line"><span class="dg-term-label">   Default Gateway . . . . . . . . . :</span><span id="dg-out-gateway" class="dg-term-value dg-term-gateway ml-1"></span></p>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="card p-5 text-center dg-detail-card">
+            <div class="dg-detail-icon mx-auto mb-3 w-10 h-10 rounded-xl flex items-center justify-center dg-icon-ip">
+              <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v8M8 12h8"/></svg>
+            </div>
+            <p class="text-xs font-semibold text-[var(--color-mute)] uppercase tracking-wider mb-1">Your IP Address</p>
+            <p id="dg-detail-ip" class="text-lg font-bold text-[var(--color-ink)] dark:text-white font-mono"></p>
+            <p id="dg-detail-class" class="text-xs text-[var(--color-mute)] mt-1"></p>
+          </div>
+          <div class="card p-5 text-center dg-detail-card">
+            <div class="dg-detail-icon mx-auto mb-3 w-10 h-10 rounded-xl flex items-center justify-center dg-icon-mask">
+              <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            </div>
+            <p class="text-xs font-semibold text-[var(--color-mute)] uppercase tracking-wider mb-1">Subnet Mask</p>
+            <p id="dg-detail-mask" class="text-lg font-bold text-[var(--color-ink)] dark:text-white font-mono"></p>
+            <p id="dg-detail-prefix" class="text-xs text-[var(--color-mute)] mt-1"></p>
+          </div>
+          <div class="card p-5 text-center dg-detail-card">
+            <div class="dg-detail-icon mx-auto mb-3 w-10 h-10 rounded-xl flex items-center justify-center dg-icon-gw">
+              <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </div>
+            <p class="text-xs font-semibold text-[var(--color-mute)] uppercase tracking-wider mb-1">Default Gateway</p>
+            <p id="dg-detail-gateway" class="text-lg font-bold text-[var(--color-ink)] dark:text-white font-mono"></p>
+            <p id="dg-detail-network" class="text-xs text-[var(--color-mute)] mt-1"></p>
+          </div>
+        </div>
+        <div class="card p-5">
+          <h2 class="text-xs font-semibold text-[var(--color-ink)] dark:text-white uppercase tracking-wider mb-4">Network Summary</h2>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+            <div><p class="text-xs text-[var(--color-mute)] mb-0.5">Network Address</p><p id="dg-sum-network" class="text-sm font-mono font-semibold text-[var(--color-ink)] dark:text-white"></p></div>
+            <div><p class="text-xs text-[var(--color-mute)] mb-0.5">Broadcast</p><p id="dg-sum-broadcast" class="text-sm font-mono font-semibold text-[var(--color-ink)] dark:text-white"></p></div>
+            <div><p class="text-xs text-[var(--color-mute)] mb-0.5">Usable Hosts</p><p id="dg-sum-hosts" class="text-sm font-mono font-semibold text-[var(--color-ink)] dark:text-white"></p></div>
+            <div><p class="text-xs text-[var(--color-mute)] mb-0.5">CIDR Notation</p><p id="dg-sum-cidr" class="text-sm font-mono font-semibold text-[var(--color-ink)] dark:text-white"></p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <section class="pb-16 sm:pb-20">
+    <div class="container-calc max-w-4xl mx-auto">
+      <div class="card p-6 sm:p-8 lg:p-10">
+        <article>
+          <div class="flex items-center gap-2 text-xs font-semibold text-[#6366f1] dark:text-[#818cf8] uppercase tracking-wider mb-3">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+            <span>Networking Guide</span>
+          </div>
+
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-[var(--color-ink)] dark:text-white tracking-tight leading-tight mb-4">Default Gateway: What It Is, How It Works, and Why Every Network Needs One</h2>
+
+          <p class="text-sm text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-8">Every device connected to a network needs a way to reach destinations beyond its local subnet. That is where the default gateway comes in. Whether you are browsing the web, streaming video, or accessing a remote server, your device relies on the default gateway to forward traffic out of your local network and into the wider internet. Understanding the default gateway is fundamental to networking�it is the bridge between your device and everything else on the planet.</p>
+
+          <h3 class="text-lg sm:text-xl font-bold text-[var(--color-ink)] dark:text-white flex items-center gap-2 mb-3">
+            <span class="w-1.5 h-5 rounded-full bg-[#6366f1] shrink-0"></span>
+            What Is a Default Gateway?
+          </h3>
+          <p class="text-sm sm:text-base text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-4">A default gateway is a network device, typically a router, that serves as the forwarding point for traffic leaving the local network. When a computer wants to send data to an IP address that is not on its own subnet, it has no direct way to reach that destination. Instead, it sends the packets to the default gateway, which examines the destination address and routes the traffic toward the correct network. The default gateway is configured on every device that needs internet access or connectivity beyond its local broadcast domain.</p>
+
+          <p class="text-sm sm:text-base text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-6">In most home and small business networks, the default gateway is the local router provided by the ISP�often at an address like 192.168.1.1 or 10.0.0.1. This router connects to the ISP's network, which in turn connects to the global internet. On larger enterprise networks, the default gateway may be a layer-3 switch or a dedicated router with complex routing tables. Regardless of scale, the principle is the same: the default gateway is the exit point from the local network.</p>
+
+          <h3 class="text-lg sm:text-xl font-bold text-[var(--color-ink)] dark:text-white flex items-center gap-2 mb-3">
+            <span class="w-1.5 h-5 rounded-full bg-[#6366f1] shrink-0"></span>
+            How the Default Gateway Works
+          </h3>
+          <p class="text-sm sm:text-base text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-4">When a device needs to communicate with another device, it first checks whether the destination IP address is on the same local subnet. It does this by comparing the network portion of both addresses using the subnet mask. If the destination is on the same subnet, the device sends the data directly using ARP to resolve the MAC address. If the destination is on a different network, the device forwards the packet to the default gateway. The gateway then inspects the destination IP, consults its routing table, and forwards the packet toward the correct next hop.</p>
+
+          <p class="text-sm sm:text-base text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-6">This process happens for every packet a device sends outside its local network. The default gateway also handles critical functions like Network Address Translation (NAT), which maps private IP addresses to a public IP for internet access. Without NAT, devices with private addresses (such as 192.168.x.x or 10.x.x.x) would not be able to reach the internet. The gateway rewrites the source address on outgoing packets and reverses the translation on incoming responses, making it possible for an entire household or office to share a single public IP address.</p>
+
+          <h3 class="text-lg sm:text-xl font-bold text-[var(--color-ink)] dark:text-white flex items-center gap-2 mb-3">
+            <span class="w-1.5 h-5 rounded-full bg-[#6366f1] shrink-0"></span>
+            Finding and Configuring the Default Gateway
+          </h3>
+          <p class="text-sm sm:text-base text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-4">On Windows, you can find your default gateway by running the <code class="dg-code">ipconfig</code> command in the Command Prompt. Look for the "Default Gateway" entry under your active network adapter. On macOS or Linux, use the <code class="dg-code">netstat -nr</code> or <code class="dg-code">ip route</code> command. The default gateway is usually the first usable host address in your subnet�for a 192.168.1.0/24 network, that is typically 192.168.1.1. However, the gateway does not have to be .1; it can be any address within the subnet that the network administrator assigns.</p>
+
+          <p class="text-sm sm:text-base text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-6">The default gateway calculator on this page simplifies this process. Enter any IP address and subnet, and it instantly calculates the network address, subnet mask, and the most likely default gateway using the first usable host convention. This is especially useful when troubleshooting connectivity issues, configuring static IP addresses, or setting up network equipment. A misconfigured default gateway is one of the most common causes of network problems�if the gateway address is wrong, the device cannot reach any external network, even if it can communicate locally.</p>
+
+          <h3 class="text-lg sm:text-xl font-bold text-[var(--color-ink)] dark:text-white flex items-center gap-2 mb-3">
+            <span class="w-1.5 h-5 rounded-full bg-[#6366f1] shrink-0"></span>
+            Default Gateway in Different Network Environments
+          </h3>
+          <p class="text-sm sm:text-base text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-4">In home networks, the default gateway is almost always the Wi-Fi router. In enterprise environments, the design is more sophisticated. Organizations often use multiple VLANs, each with its own subnet and default gateway configured on a layer-3 switch or router. Redundant default gateways are common using protocols like VRRP or HSRP, ensuring network availability even if one router fails. In cloud networking, AWS, Azure, and GCP automatically configure a default gateway for each VPC subnet, which is managed transparently by the cloud provider's infrastructure.</p>
+
+          <p class="text-sm sm:text-base text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-6">The default gateway is not just a simple setting�it is a critical component of network architecture. Understanding how it works helps network administrators diagnose connectivity issues, design resilient networks, and ensure that traffic flows efficiently between subnets. Whether you are configuring a home router, setting up a data center, or designing a cloud VPC, the default gateway is the single most important routing configuration on any device. This calculator makes it easy to determine the correct gateway for any IP configuration.</p>
+        </article>
+      </div>
+
+      <hr class="my-10 border-[var(--color-hairline)] dark:border-[#27272A]" />
+
+      <div itemscope itemtype="https://schema.org/FAQPage">
+        <h2 class="text-xl sm:text-2xl font-bold text-[var(--color-ink)] dark:text-white mb-6">Frequently Asked Questions</h2>
+
+        <details class="card p-0 overflow-hidden mb-4 group" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+          <summary class="flex items-center justify-between px-5 sm:px-6 py-4 cursor-pointer text-base font-semibold text-[var(--color-ink)] dark:text-white hover:bg-[var(--color-canvas-soft)] dark:hover:bg-[#18181B] transition-colors list-none marker:hidden" itemprop="name">
+            <span>What is the default gateway for?</span>
+            <svg class="w-4 h-4 shrink-0 text-[var(--color-body)] dark:text-[#A1A1AA] transition-transform duration-200 group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </summary>
+          <div itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
+            <p itemprop="text" class="px-5 sm:px-6 pb-4 text-sm text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed">The default gateway is used to route traffic from a local network to destinations outside of it, such as the internet or other remote networks. When a device needs to send data to an IP address that is not on its local subnet, it forwards the packets to the default gateway, which then routes them toward their destination. Without a default gateway, a device can only communicate with other devices on the same local network segment.</p>
+          </div>
+        </details>
+
+        <details class="card p-0 overflow-hidden mb-4 group" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+          <summary class="flex items-center justify-between px-5 sm:px-6 py-4 cursor-pointer text-base font-semibold text-[var(--color-ink)] dark:text-white hover:bg-[var(--color-canvas-soft)] dark:hover:bg-[#18181B] transition-colors list-none marker:hidden" itemprop="name">
+            <span>Is 0.0.0.0 the default gateway?</span>
+            <svg class="w-4 h-4 shrink-0 text-[var(--color-body)] dark:text-[#A1A1AA] transition-transform duration-200 group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </summary>
+          <div itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
+            <p itemprop="text" class="px-5 sm:px-6 pb-4 text-sm text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed">0.0.0.0 is not a real default gateway IP. In routing tables, 0.0.0.0/0 represents the default route�a catch-all route that matches any destination address. When a router has no specific route for a destination, it uses the default route (0.0.0.0/0) and forwards the traffic to the configured next-hop gateway. On a host, a default gateway will always be a valid IP address within the local subnet, such as 192.168.1.1.</p>
+          </div>
+        </details>
+
+        <details class="card p-0 overflow-hidden mb-4 group" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+          <summary class="flex items-center justify-between px-5 sm:px-6 py-4 cursor-pointer text-base font-semibold text-[var(--color-ink)] dark:text-white hover:bg-[var(--color-canvas-soft)] dark:hover:bg-[#18181B] transition-colors list-none marker:hidden" itemprop="name">
+            <span>What is the purpose of the gateway?</span>
+            <svg class="w-4 h-4 shrink-0 text-[var(--color-body)] dark:text-[#A1A1AA] transition-transform duration-200 group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </summary>
+          <div itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
+            <p itemprop="text" class="px-5 sm:px-6 pb-4 text-sm text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed">A gateway acts as the entry and exit point between two networks. Its primary purpose is to translate and route data between different network protocols or architectures. In IP networking, the default gateway (usually a router) forwards packets from devices on a local subnet to destinations on other networks, including the internet. It also handles network address translation (NAT), firewall filtering, and often serves as the DHCP server and DNS forwarder for the local network.</p>
+          </div>
+        </details>
+
+        <details class="card p-0 overflow-hidden mb-4 group" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+          <summary class="flex items-center justify-between px-5 sm:px-6 py-4 cursor-pointer text-base font-semibold text-[var(--color-ink)] dark:text-white hover:bg-[var(--color-canvas-soft)] dark:hover:bg-[#18181B] transition-colors list-none marker:hidden" itemprop="name">
+            <span>Is 192.168.1.1 always the default gateway?</span>
+            <svg class="w-4 h-4 shrink-0 text-[var(--color-body)] dark:text-[#A1A1AA] transition-transform duration-200 group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </summary>
+          <div itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
+            <p itemprop="text" class="px-5 sm:px-6 pb-4 text-sm text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed">No, 192.168.1.1 is not always the default gateway. It is the most common default gateway address because many consumer routers (Linksys, TP-Link, Netgear) use 192.168.1.0/24 as their default LAN subnet, making .1 the first usable host. However, the actual default gateway depends on the network configuration. Other common gateway addresses include 192.168.0.1, 10.0.0.1, 10.0.0.138, 192.168.1.254, and 172.16.0.1. Your gateway can be any address within the local subnet that the network administrator assigns.</p>
+          </div>
+        </details>
+
+        <details class="card p-0 overflow-hidden mb-4 group" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+          <summary class="flex items-center justify-between px-5 sm:px-6 py-4 cursor-pointer text-base font-semibold text-[var(--color-ink)] dark:text-white hover:bg-[var(--color-canvas-soft)] dark:hover:bg-[#18181B] transition-colors list-none marker:hidden" itemprop="name">
+            <span>Why is the default gateway used?</span>
+            <svg class="w-4 h-4 shrink-0 text-[var(--color-body)] dark:text-[#A1A1AA] transition-transform duration-200 group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </summary>
+          <div itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
+            <p itemprop="text" class="px-5 sm:px-6 pb-4 text-sm text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed">The default gateway is used because devices on a local network cannot directly communicate with devices on remote networks. When a computer wants to send data to an IP address outside its own subnet, it must forward the traffic to a router that knows how to reach the destination. The default gateway is that router. Without it, internet access and communication between different networks would be impossible. Every device that needs off-network connectivity must have a correctly configured default gateway.</p>
+          </div>
+        </details>
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .dg-badge{background:linear-gradient(135deg,rgba(37,99,235,.12) 0%,rgba(124,58,237,.12) 100%);color:#2563EB;border:1px solid rgba(37,99,235,.2);}
+  .dark .dg-badge{color:#60A5FA;border-color:rgba(96,165,250,.2);background:linear-gradient(135deg,rgba(37,99,235,.15) 0%,rgba(124,58,237,.15) 100%);}
+  .dg-code{font-family:'Geist Mono',ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.78em;background:#F4F4F5;border-radius:4px;padding:1px 5px;color:#0A0A0B;}
+  .dark .dg-code{background:#27272A;color:#E4E4E7;}
+  .dg-error-box{background:rgba(239,68,68,.08);color:#DC2626;border:1px solid rgba(239,68,68,.2);}
+  .dark .dg-error-box{background:rgba(239,68,68,.12);color:#FCA5A5;border-color:rgba(239,68,68,.25);}
+  .dg-panel-header{background:linear-gradient(135deg,#0078D4 0%,#106EBE 100%);color:#fff;}
+  .dg-win-icon{width:32px;height:32px;background:rgba(255,255,255,.15);border-radius:8px;display:flex;align-items:center;justify-content:center;color:#fff;flex-shrink:0;}
+  .dg-panel-subtitle{font-size:10px;font-weight:600;color:rgba(255,255,255,.7);text-transform:uppercase;letter-spacing:.06em;}
+  .dg-panel-title{font-size:13px;font-weight:600;color:#fff;margin-top:1px;}
+  .dg-copy-btn{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.12);color:rgba(255,255,255,.9);border:1px solid rgba(255,255,255,.2);border-radius:7px;padding:0 12px;height:32px;font-size:12px;font-weight:500;cursor:pointer;transition:background .15s;white-space:nowrap;}
+  .dg-copy-btn:hover{background:rgba(255,255,255,.22);color:#fff;}
+  .dg-terminal{background:#0C0C0C;}
+  .dark .dg-terminal{background:#0A0A0B;}
+  .dg-term-label{color:#CCCCCC;user-select:none;}
+  .dg-term-value{color:#FFFFFF;font-weight:600;}
+  .dg-term-gateway{color:#4EC9B0;}
+  .dg-term-line{margin:0;white-space:pre-wrap;word-break:break-all;}
+  .dg-detail-card{transition:transform .15s ease;}
+  .dg-detail-card:hover{transform:translateY(-2px);}
+  .dg-icon-ip{background:rgba(37,99,235,.1);color:#2563EB;}
+  .dg-icon-mask{background:rgba(124,58,237,.1);color:#7C3AED;}
+  .dg-icon-gw{background:rgba(16,185,129,.1);color:#059669;}
+  .dark .dg-icon-ip{background:rgba(37,99,235,.15);color:#60A5FA;}
+  .dark .dg-icon-mask{background:rgba(124,58,237,.15);color:#A78BFA;}
+  .dark .dg-icon-gw{background:rgba(16,185,129,.15);color:#34D399;}
+  details summary::-webkit-details-marker{display:none;}
+</style>
+
+<script>
+(function(){
+  function parsePrefix(p){var n=parseInt(p,10);return(isNaN(n)||n<0||n>32)?null:n;}
+  function subnetMaskFromPrefix(prefix){if(prefix===0)return[0,0,0,0];var mask=(~0<<(32-prefix))>>>0;return[(mask>>>24)&0xFF,(mask>>>16)&0xFF,(mask>>>8)&0xFF,mask&0xFF];}
+  function prefixFromMask(octs){var bits=(octs[0]<<24|octs[1]<<16|octs[2]<<8|octs[3])>>>0;var inv=(~bits)>>>0;if((inv&(inv+1))!==0)return null;var count=0,b=bits;while(b&0x80000000){count++;b=(b<<1)>>>0;}return count;}
+  function parseIPv4(str){var parts=str.trim().split('.');if(parts.length!==4)return null;var octs=parts.map(function(p){return parseInt(p,10);});if(octs.some(function(o){return isNaN(o)||o<0||o>255;}))return null;return octs;}
+  function octToStr(octs){return octs.join('.');}
+  function ipClass(octs){var f=octs[0];if(f<128)return'Class A';if(f<192)return'Class B';if(f<224)return'Class C';if(f<240)return'Class D (Multicast)';return'Class E (Reserved)';}
+  function isPrivate(octs){if(octs[0]===10)return true;if(octs[0]===172&&octs[1]>=16&&octs[1]<=31)return true;if(octs[0]===192&&octs[1]===168)return true;return false;}
+  function parseInput(raw){
+    var input=raw.trim();
+    var cm=input.match(/^([\d.]+)\/(\d+)$/);
+    if(cm){var ip=parseIPv4(cm[1]),pf=parsePrefix(cm[2]);if(!ip||pf===null)return null;return{ip:ip,prefix:pf,mask:subnetMaskFromPrefix(pf)};}
+    var sm=input.match(/^([\d.]+)\s+([\d.]+)$/);
+    if(sm){var ip2=parseIPv4(sm[1]),mask2=parseIPv4(sm[2]);if(!ip2||!mask2)return null;var pf2=prefixFromMask(mask2);if(pf2===null)return null;return{ip:ip2,prefix:pf2,mask:mask2};}
+    var bare=parseIPv4(input);
+    if(bare)return{ip:bare,prefix:24,mask:subnetMaskFromPrefix(24)};
+    return null;
+  }
+  function calculate(parsed){
+    var ip=parsed.ip,mask=parsed.mask,prefix=parsed.prefix;
+    var network=ip.map(function(o,i){return o&mask[i];});
+    var broadcast=mask.map(function(m,i){return network[i]|(~m&0xFF);});
+    var gateway;
+    if(prefix>=31){gateway=ip;}
+    else{var raw=(network[0]<<24|network[1]<<16|network[2]<<8|network[3])>>>0;var gw=(raw+1)>>>0;gateway=[(gw>>>24)&0xFF,(gw>>>16)&0xFF,(gw>>>8)&0xFF,gw&0xFF];}
+    var total=Math.pow(2,32-prefix);
+    var usable=prefix>=31?(prefix===31?2:1):total-2;
+    return{ip:octToStr(ip),mask:octToStr(mask),gateway:octToStr(gateway),network:octToStr(network),broadcast:octToStr(broadcast),prefix:prefix,usableHosts:usable,ipClass:ipClass(ip),isPrivate:isPrivate(ip)};
+  }
+  var inputEl=document.getElementById('dg-ip-input');
+  var calcBtn=document.getElementById('dg-calc-btn');
+  var errorEl=document.getElementById('dg-error');
+  var resultsEl=document.getElementById('dg-results');
+  var copyBtn=document.getElementById('dg-copy-btn');
+  var copyIcon=document.getElementById('dg-copy-icon');
+  var checkIcon=document.getElementById('dg-check-icon');
+  var copyLabel=document.getElementById('dg-copy-label');
+  function setText(id,val){var el=document.getElementById(id);if(el)el.textContent=val;}
+  function showError(msg){errorEl.textContent=msg;errorEl.classList.remove('hidden');resultsEl.style.display='none';}
+  function hideError(){errorEl.classList.add('hidden');}
+  function run(){
+    hideError();
+    var parsed=parseInput(inputEl.value);
+    if(!parsed){showError('Invalid input. Please enter a valid IP/CIDR (e.g. 192.168.1.100/24) or IP + subnet mask (e.g. 10.0.0.5 255.255.255.0).');return;}
+    var res=calculate(parsed);
+    setText('dg-out-ip',res.ip);setText('dg-out-mask',res.mask);setText('dg-out-gateway',res.gateway);
+    setText('dg-detail-ip',res.ip);setText('dg-detail-class',res.ipClass+(res.isPrivate?' - Private':' - Public'));
+    setText('dg-detail-mask',res.mask);setText('dg-detail-prefix','/'+res.prefix+' prefix length');
+    setText('dg-detail-gateway',res.gateway);setText('dg-detail-network','Network: '+res.network);
+    setText('dg-sum-network',res.network);setText('dg-sum-broadcast',res.broadcast);
+    setText('dg-sum-hosts',res.usableHosts.toLocaleString());setText('dg-sum-cidr',res.network+'/'+res.prefix);
+    resultsEl.style.display='block';
+  }
+  calcBtn.addEventListener('click',run);
+  inputEl.addEventListener('keydown',function(e){if(e.key==='Enter')run();});
+  var shareBtn=document.getElementById('dg-share-btn');
+  if(shareBtn)shareBtn.addEventListener('click',function(){
+    var ip=document.getElementById('dg-out-ip').textContent;
+    var mask=document.getElementById('dg-out-mask').textContent;
+    var gw=document.getElementById('dg-out-gateway').textContent;
+    if(!ip)return;
+    var shareText='Default Gateway Calculator Result:\nIP: '+ip+'\nMask: '+mask+'\nGateway: '+gw+'\n\nhttps://cidrcalculate.com/default-gateway-calculator';
+    if(navigator.clipboard){navigator.clipboard.writeText(shareText).then(function(){if(copyLabel)copyLabel.textContent='Copied!';setTimeout(function(){if(copyLabel)copyLabel.textContent='Copy';},2000);});}
+    else{var ta=document.createElement('textarea');ta.value=shareText;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);}
+  });
+  copyBtn.addEventListener('click',function(){
+    var ip=document.getElementById('dg-out-ip').textContent;
+    var mask=document.getElementById('dg-out-mask').textContent;
+    var gw=document.getElementById('dg-out-gateway').textContent;
+    if(!ip)return;
+    var text='Ethernet adapter Local Area Connection:\n\n   IPv4 Address. . . . . . . . . . . : '+ip+'\n   Subnet Mask . . . . . . . . . . . : '+mask+'\n   Default Gateway . . . . . . . . . : '+gw;
+    if(navigator.clipboard){navigator.clipboard.writeText(text).then(function(){copyIcon.classList.add('hidden');checkIcon.classList.remove('hidden');copyLabel.textContent='Copied!';setTimeout(function(){copyIcon.classList.remove('hidden');checkIcon.classList.add('hidden');copyLabel.textContent='Copy';},2000);});}
+    else{var ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);}
+  });
+  run();
+})();
+</script>

@@ -1,0 +1,201 @@
+---
+import Layout from '../layouts/Layout.astro';
+const title = 'IP Range Calculator - Calculate Start & End IP Range';
+const desc = 'Free online IP range calculator. Compute first host, last host, total range, and broadcast address from any CIDR subnet.';
+const canonical = '/ip-range-calculator';
+---
+<Layout title={title} description={desc} canonical={canonical}>
+  <script type="application/ld+json" set:html={JSON.stringify({
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [{
+      "@type": "Question",
+      "name": "What is IP range?",
+      "acceptedAnswer": { "@type": "Answer", "text": "An IP range is a block of consecutive IP addresses within a subnet, defined by a starting address and an ending address. It is typically expressed using CIDR notation (e.g., 192.168.1.0/24) which specifies the network prefix and the number of bits allocated for the network portion. The range includes all addresses from the network address to the broadcast address, with the usable addresses falling between them for assignment to devices." }
+    }, {
+      "@type": "Question",
+      "name": "What is IP range 10.0.0.0/8?",
+      "acceptedAnswer": { "@type": "Answer", "text": "10.0.0.0/8 is a private IP address range defined by RFC 1918 for use within internal networks. It spans all addresses from 10.0.0.0 to 10.255.255.255, providing over 16 million usable IP addresses. This range is commonly used by large organizations, enterprises, and cloud providers like AWS, Google Cloud, and Azure for their virtual private cloud (VPC) networks. Because it is private, these addresses are not routable on the public internet." }
+    }, {
+      "@type": "Question",
+      "name": "What are the 5 IP address classes range?",
+      "acceptedAnswer": { "@type": "Answer", "text": "The five IP address classes are Class A (1.0.0.0 to 126.255.255.255, /8 prefix, 16 million hosts per network), Class B (128.0.0.0 to 191.255.255.255, /16 prefix, 65,534 hosts), Class C (192.0.0.0 to 223.255.255.255, /24 prefix, 254 hosts), Class D (224.0.0.0 to 239.255.255.255, multicast addresses), and Class E (240.0.0.0 to 255.255.255.255, reserved for experimental use). Classful addressing has largely been replaced by CIDR, but understanding these ranges remains important for legacy network compatibility." }
+    }, {
+      "@type": "Question",
+      "name": "What is a /28 IP range?",
+      "acceptedAnswer": { "@type": "Answer", "text": "A /28 IP range uses a subnet mask of 255.255.255.240 and provides 16 total addresses per subnet, with 14 usable host addresses. The block size is 16, meaning each /28 subnet increments by 16 in the last octet (e.g., 192.168.1.0/28 spans 192.168.1.0 to 192.168.1.15, with .0 as network address, .15 as broadcast, and .1-.14 as usable hosts). /28 subnets are commonly used for small networks, point-to-point links, and cloud subnets where only a handful of devices need addresses." }
+    }, {
+      "@type": "Question",
+      "name": "What is a /24 IP range?",
+      "acceptedAnswer": { "@type": "Answer", "text": "A /24 IP range uses a subnet mask of 255.255.255.0 and provides 256 total addresses per subnet, with 254 usable host addresses. It is the most common subnet size in IPv4 networking. A /24 range spans a single Class C network, incrementing only the last octet. For example, 10.0.1.0/24 covers 10.0.1.0 to 10.0.1.255. /24 subnets are widely used for office networks, VLANs, data center segments, and are the smallest blocks typically advertised in BGP routing." }
+    }, {
+      "@type": "Question",
+      "name": "What is a /30 IP range?",
+      "acceptedAnswer": { "@type": "Answer", "text": "A /30 IP range uses a subnet mask of 255.255.255.252 and provides 4 total addresses per subnet, with only 2 usable host addresses. The block size is 4, so each /30 subnet increments by 4 in the last octet. For example, 10.0.0.0/30 spans 10.0.0.0 to 10.0.0.3, with .0 as network, .3 as broadcast, and .1-.2 as usable hosts. /30 subnets are the standard choice for point-to-point links between routers, WAN connections, and network device interconnects where only two devices need addressing." }
+    }]
+  })} />
+
+  <main class="py-10 sm:py-14 min-h-[80vh]">
+    <div class="container-calc max-w-4xl">
+      <div class="mb-6">
+        <a href="/" class="text-xs text-[var(--color-link)] hover:underline flex items-center gap-1 mb-2">&larr; Back to Main Calculator</a>
+        <h1 class="text-2xl sm:text-3xl font-bold text-[var(--color-ink)] dark:text-white tracking-tight">IP Range Calculator</h1>
+        <p class="text-sm text-[var(--color-body)] dark:text-[#A1A1AA] mt-1">Calculate network range, usable host start/end addresses, and total capacity.</p>
+      </div>
+
+      <div class="card p-6 mb-8">
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 mb-4">
+          <div class="sm:col-span-3">
+            <label class="block text-xs font-semibold text-[var(--color-mute)] mb-1" for="ip-input">IP Address / Subnet</label>
+            <input id="ip-input" type="text" class="input-field h-11 text-base font-mono font-semibold" value="10.0.0.0/16" placeholder="10.0.0.0/16" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-[var(--color-mute)] mb-1" for="prefix-input">Prefix</label>
+            <input id="prefix-input" type="number" min="0" max="32" value="16" class="input-field h-11 text-base font-mono font-semibold" />
+          </div>
+        </div>
+        <div id="validation-messages" class="mb-3"></div>
+        <button id="calc-btn" class="btn-primary w-full text-sm h-10 mb-5">Calculate IP Range</button>
+        <div id="ip-preview" class="mb-5 pt-4 border-t border-[var(--color-hairline)] dark:border-[#27272A]"></div>
+        <div id="binary-bits" class="flex flex-wrap gap-1 items-center justify-center p-3 rounded-lg bg-[var(--color-canvas-soft)] dark:bg-[#121214] mb-4"></div>
+        <div id="color-bar" class="h-2 rounded-full overflow-hidden flex mb-5 bg-[var(--color-canvas-soft-2)] dark:bg-[#27272A]"></div>
+        <div id="grouped-results" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+        <div class="flex gap-2 mt-4 pt-4 border-t border-[var(--color-hairline)] dark:border-[#27272A]">
+          <button id="copy-all-btn" class="flex items-center gap-1.5 rounded-lg border border-[#6366f1] text-[#6366f1] hover:bg-[#6366f1] hover:text-white dark:border-[#818cf8] dark:text-[#818cf8] dark:hover:bg-[#818cf8] dark:hover:text-[#0f172a] text-xs font-medium h-9 px-3 transition-colors duration-150">
+            <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+            Copy All
+          </button>
+          <button id="share-btn" class="flex items-center gap-1.5 rounded-lg border border-[#10b981] text-[#10b981] hover:bg-[#10b981] hover:text-white dark:border-[#34d399] dark:text-[#34d399] dark:hover:bg-[#34d399] dark:hover:text-[#0f172a] text-xs font-medium h-9 px-3 transition-colors duration-150">
+            <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/></svg>
+            Share
+          </button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <section class="pb-16 sm:pb-20">
+    <div class="container-calc max-w-4xl mx-auto">
+      <div class="card p-6 sm:p-8 lg:p-10">
+        <article>
+          <div class="flex items-center gap-2 text-xs font-semibold text-[#6366f1] dark:text-[#818cf8] uppercase tracking-wider mb-3">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+            <span>Networking Guide</span>
+          </div>
+
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-[var(--color-ink)] dark:text-white tracking-tight leading-tight mb-4">Understanding IP Ranges and Why They Matter in Network Design</h2>
+
+          <p class="text-sm text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-8">An IP range is the foundation of every computer network. It defines the block of consecutive IP addresses available for assignment to devices within a subnet, forming the basic unit of network segmentation and address management. Whether you are designing a small home network, a multi-site enterprise infrastructure, or a global cloud deployment, understanding IP ranges is essential for efficient IP address allocation, routing, security, and scalability.</p>
+
+          <h3 class="text-lg sm:text-xl font-bold text-[var(--color-ink)] dark:text-white flex items-center gap-2 mb-3">
+            <span class="w-1.5 h-5 rounded-full bg-[#6366f1] shrink-0"></span>
+            What Exactly Is an IP Range?
+          </h3>
+          <p class="text-sm sm:text-base text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-4">An IP range is specified using CIDR (Classless Inter-Domain Routing) notation, such as 192.168.1.0/24. The number after the slash indicates how many bits are reserved for the network prefix. Every IP range has a network address (first address, all host bits zero), a broadcast address (last address, all host bits one), and a block of usable host addresses in between. For example, 192.168.1.0/24 spans 256 addresses from 192.168.1.0 to 192.168.1.255, with 254 usable addresses for devices. The network and broadcast addresses are reserved and cannot be assigned to hosts.</p>
+
+          <p class="text-sm sm:text-base text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-6">The size of an IP range is determined by the prefix length. A /24 prefix leaves 8 bits for hosts (2^8 = 256 addresses), a /16 leaves 16 bits (2^16 = 65,536 addresses), and a /8 leaves 24 bits (2^24 = 16,777,216 addresses). Smaller prefix numbers mean larger networks. The IP range calculator on this page lets you input any CIDR notation and instantly see the exact start and end addresses, total capacity, and usable host count—essential information for planning any IP deployment.</p>
+
+          <h3 class="text-lg sm:text-xl font-bold text-[var(--color-ink)] dark:text-white flex items-center gap-2 mb-3">
+            <span class="w-1.5 h-5 rounded-full bg-[#6366f1] shrink-0"></span>
+            IP Ranges in Enterprise and Cloud Networking
+          </h3>
+          <p class="text-sm sm:text-base text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-4">In enterprise environments, IP ranges are used to segment networks into VLANs, each with its own subnet. A typical office might have a /24 range for general users, a separate /24 for servers, a /24 for VoIP phones, and /30 or /31 ranges for point-to-point links between switches and routers. This segmentation improves performance by reducing broadcast domain size, enhances security by isolating sensitive systems, and simplifies troubleshooting by keeping each logical network within its own address block.</p>
+
+          <p class="text-sm sm:text-base text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-6">Cloud providers like AWS, Azure, and Google Cloud rely heavily on IP ranges for virtual network design. When you create a VPC, you define a CIDR block (such as 10.0.0.0/16) and then carve it into smaller subnets across availability zones. Each subnet gets its own IP range, and resources like EC2 instances, load balancers, and RDS databases are assigned addresses from these ranges. Understanding IP range math is critical for avoiding overlapping subnets when connecting multiple VPCs or on-premises networks via VPN or Direct Connect.</p>
+
+          <h3 class="text-lg sm:text-xl font-bold text-[var(--color-ink)] dark:text-white flex items-center gap-2 mb-3">
+            <span class="w-1.5 h-5 rounded-full bg-[#6366f1] shrink-0"></span>
+            Common IP Ranges and Their Practical Use Cases
+          </h3>
+          <p class="text-sm sm:text-base text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-4">Different prefix lengths serve different purposes. /30 and /31 ranges (2-4 total addresses) are used for router-to-router point-to-point links where only two addresses are needed. /28 ranges (16 addresses) work well for small departments or cloud subnets with limited devices. /24 ranges (256 addresses) are the most versatile and common, used for office networks, data center segments, and Wi-Fi SSIDs. /16 ranges (65,536 addresses) are typical for large organizational blocks or cloud VPCs. The private ranges defined in RFC 1918—10.0.0.0/8, 172.16.0.0/12, and 192.168.0.0/16—provide the foundation for most internal network addressing plans.</p>
+
+          <p class="text-sm sm:text-base text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-6">Proper IP range planning prevents costly re-addressing efforts later. A common best practice is to allocate more address space than currently needed to allow for growth. For example, provisioning a /23 (512 addresses) instead of two /24s keeps routing tables smaller and provides flexibility. The IP range calculator makes this planning straightforward by showing the exact boundaries, total hosts, and usable addresses for any CIDR prefix, helping network engineers design scalable, non-overlapping IP schemes from the start.</p>
+
+          <h3 class="text-lg sm:text-xl font-bold text-[var(--color-ink)] dark:text-white flex items-center gap-2 mb-3">
+            <span class="w-1.5 h-5 rounded-full bg-[#6366f1] shrink-0"></span>
+            Why IP Range Calculation Matters for Security and Routing
+          </h3>
+          <p class="text-sm sm:text-base text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-4">Firewall rules and access control lists (ACLs) are defined using IP ranges. Knowing the exact range of a subnet allows administrators to write precise allow or deny rules. A common security practice is to restrict administrative access (SSH, RDP) to specific management subnets using their IP range. Incorrectly calculated ranges can either leave gaps in security or block legitimate traffic. Similarly, routing protocols like OSPF, BGP, and EIGRP advertise network routes using IP ranges, and misconfigured route summarization can lead to routing loops or black holes.</p>
+
+          <p class="text-sm sm:text-base text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed mb-6">IPv4 address exhaustion has made efficient IP range usage more important than ever. Organizations can no longer waste addresses through poor subnet planning. CIDR allows network designers to select prefix lengths that precisely match their host count requirements, minimizing waste. This calculator helps network professionals quickly determine the optimal subnet size for any requirement, ensuring every IP address is used effectively while maintaining room for expansion.</p>
+
+          <p class="text-sm sm:text-base text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed">Whether you are studying for a networking certification, designing a new data center, or configuring a home lab, mastering IP ranges is a fundamental networking skill. Use the calculator above to experiment with different CIDR prefixes and see how network boundaries shift. Understanding how IP ranges work gives you complete control over your network addressing and ensures your infrastructure is built on a solid, scalable foundation.</p>
+        </article>
+      </div>
+
+      <hr class="my-10 border-[var(--color-hairline)] dark:border-[#27272A]" />
+
+      <div itemscope itemtype="https://schema.org/FAQPage">
+        <h2 class="text-xl sm:text-2xl font-bold text-[var(--color-ink)] dark:text-white mb-6">Frequently Asked Questions</h2>
+
+        <details class="card p-0 overflow-hidden mb-4 group" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+          <summary class="flex items-center justify-between px-5 sm:px-6 py-4 cursor-pointer text-base font-semibold text-[var(--color-ink)] dark:text-white hover:bg-[var(--color-canvas-soft)] dark:hover:bg-[#18181B] transition-colors list-none marker:hidden" itemprop="name">
+            <span>What is IP range?</span>
+            <svg class="w-4 h-4 shrink-0 text-[var(--color-body)] dark:text-[#A1A1AA] transition-transform duration-200 group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </summary>
+          <div itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
+            <p itemprop="text" class="px-5 sm:px-6 pb-4 text-sm text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed">An IP range is a block of consecutive IP addresses within a subnet, defined by a starting address and an ending address. It is typically expressed using CIDR notation (e.g., 192.168.1.0/24) which specifies the network prefix and the number of bits allocated for the network portion. The range includes all addresses from the network address to the broadcast address, with the usable addresses falling between them for assignment to devices.</p>
+          </div>
+        </details>
+
+        <details class="card p-0 overflow-hidden mb-4 group" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+          <summary class="flex items-center justify-between px-5 sm:px-6 py-4 cursor-pointer text-base font-semibold text-[var(--color-ink)] dark:text-white hover:bg-[var(--color-canvas-soft)] dark:hover:bg-[#18181B] transition-colors list-none marker:hidden" itemprop="name">
+            <span>What is IP range 10.0.0.0/8?</span>
+            <svg class="w-4 h-4 shrink-0 text-[var(--color-body)] dark:text-[#A1A1AA] transition-transform duration-200 group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </summary>
+          <div itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
+            <p itemprop="text" class="px-5 sm:px-6 pb-4 text-sm text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed">10.0.0.0/8 is a private IP address range defined by RFC 1918 for use within internal networks. It spans all addresses from 10.0.0.0 to 10.255.255.255, providing over 16 million usable IP addresses. This range is commonly used by large organizations, enterprises, and cloud providers like AWS, Google Cloud, and Azure for their virtual private cloud (VPC) networks. Because it is private, these addresses are not routable on the public internet.</p>
+          </div>
+        </details>
+
+        <details class="card p-0 overflow-hidden mb-4 group" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+          <summary class="flex items-center justify-between px-5 sm:px-6 py-4 cursor-pointer text-base font-semibold text-[var(--color-ink)] dark:text-white hover:bg-[var(--color-canvas-soft)] dark:hover:bg-[#18181B] transition-colors list-none marker:hidden" itemprop="name">
+            <span>What are the 5 IP address classes range?</span>
+            <svg class="w-4 h-4 shrink-0 text-[var(--color-body)] dark:text-[#A1A1AA] transition-transform duration-200 group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </summary>
+          <div itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
+            <p itemprop="text" class="px-5 sm:px-6 pb-4 text-sm text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed">The five IP address classes are Class A (1.0.0.0 to 126.255.255.255, /8 prefix, 16 million hosts per network), Class B (128.0.0.0 to 191.255.255.255, /16 prefix, 65,534 hosts), Class C (192.0.0.0 to 223.255.255.255, /24 prefix, 254 hosts), Class D (224.0.0.0 to 239.255.255.255, multicast addresses), and Class E (240.0.0.0 to 255.255.255.255, reserved for experimental use). Classful addressing has largely been replaced by CIDR, but understanding these ranges remains important for legacy network compatibility.</p>
+          </div>
+        </details>
+
+        <details class="card p-0 overflow-hidden mb-4 group" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+          <summary class="flex items-center justify-between px-5 sm:px-6 py-4 cursor-pointer text-base font-semibold text-[var(--color-ink)] dark:text-white hover:bg-[var(--color-canvas-soft)] dark:hover:bg-[#18181B] transition-colors list-none marker:hidden" itemprop="name">
+            <span>What is a /28 IP range?</span>
+            <svg class="w-4 h-4 shrink-0 text-[var(--color-body)] dark:text-[#A1A1AA] transition-transform duration-200 group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </summary>
+          <div itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
+            <p itemprop="text" class="px-5 sm:px-6 pb-4 text-sm text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed">A /28 IP range uses a subnet mask of 255.255.255.240 and provides 16 total addresses per subnet, with 14 usable host addresses. The block size is 16, meaning each /28 subnet increments by 16 in the last octet (e.g., 192.168.1.0/28 spans 192.168.1.0 to 192.168.1.15, with .0 as network address, .15 as broadcast, and .1-.14 as usable hosts). /28 subnets are commonly used for small networks, point-to-point links, and cloud subnets where only a handful of devices need addresses.</p>
+          </div>
+        </details>
+
+        <details class="card p-0 overflow-hidden mb-4 group" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+          <summary class="flex items-center justify-between px-5 sm:px-6 py-4 cursor-pointer text-base font-semibold text-[var(--color-ink)] dark:text-white hover:bg-[var(--color-canvas-soft)] dark:hover:bg-[#18181B] transition-colors list-none marker:hidden" itemprop="name">
+            <span>What is a /24 IP range?</span>
+            <svg class="w-4 h-4 shrink-0 text-[var(--color-body)] dark:text-[#A1A1AA] transition-transform duration-200 group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </summary>
+          <div itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
+            <p itemprop="text" class="px-5 sm:px-6 pb-4 text-sm text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed">A /24 IP range uses a subnet mask of 255.255.255.0 and provides 256 total addresses per subnet, with 254 usable host addresses. It is the most common subnet size in IPv4 networking. A /24 range spans a single Class C network, incrementing only the last octet. For example, 10.0.1.0/24 covers 10.0.1.0 to 10.0.1.255. /24 subnets are widely used for office networks, VLANs, data center segments, and are the smallest blocks typically advertised in BGP routing.</p>
+          </div>
+        </details>
+
+        <details class="card p-0 overflow-hidden mb-4 group" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+          <summary class="flex items-center justify-between px-5 sm:px-6 py-4 cursor-pointer text-base font-semibold text-[var(--color-ink)] dark:text-white hover:bg-[var(--color-canvas-soft)] dark:hover:bg-[#18181B] transition-colors list-none marker:hidden" itemprop="name">
+            <span>What is a /30 IP range?</span>
+            <svg class="w-4 h-4 shrink-0 text-[var(--color-body)] dark:text-[#A1A1AA] transition-transform duration-200 group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </summary>
+          <div itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
+            <p itemprop="text" class="px-5 sm:px-6 pb-4 text-sm text-[var(--color-body)] dark:text-[#A1A1AA] leading-relaxed">A /30 IP range uses a subnet mask of 255.255.255.252 and provides 4 total addresses per subnet, with only 2 usable host addresses. The block size is 4, so each /30 subnet increments by 4 in the last octet. For example, 10.0.0.0/30 spans 10.0.0.0 to 10.0.0.3, with .0 as network, .3 as broadcast, and .1-.2 as usable hosts. /30 subnets are the standard choice for point-to-point links between routers, WAN connections, and network device interconnects where only two devices need addressing.</p>
+          </div>
+        </details>
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<script type="module">
+  import '../scripts/calculator.js';
+  document.getElementById('calc-btn')?.addEventListener('click', () => {
+    const event = new Event('input', { bubbles: true });
+    document.getElementById('ip-input')?.dispatchEvent(event);
+  });
+</script>
