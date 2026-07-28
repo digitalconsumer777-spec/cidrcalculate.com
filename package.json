@@ -10,7 +10,7 @@
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",
-    "deploy": "astro build && npx wrangler pages deploy dist --project-name=cidr-calculator --commit-dirty=true"
+    "deploy": "astro build && npx wrangler pages deploy dist --project-name=cidr-calculator --branch main --commit-dirty=true"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.3",

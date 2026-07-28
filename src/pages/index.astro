@@ -232,7 +232,7 @@ import Layout from '../layouts/Layout.astro';
       </section>
 
       <!-- Educational SEO Section: What is CIDR? -->
-      <section class="py-10 sm:py-14 bg-[var(--color-canvas)] dark:bg-[#0D0D0D]" aria-label="Educational content">
+      <section id="learn-cidr" class="py-10 sm:py-14 bg-[var(--color-canvas)] dark:bg-[#0D0D0D]" aria-label="Educational content">
         <div class="container-calc max-w-[900px]">
           <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div class="card p-5">
@@ -292,7 +292,7 @@ import Layout from '../layouts/Layout.astro';
       </section>
 
       <!-- FAQ Section -->
-      <section class="py-10 sm:py-14" aria-label="Frequently Asked Questions">
+      <section id="faq" class="py-10 sm:py-14" aria-label="Frequently Asked Questions">
         <div class="container-calc max-w-[900px]">
           <div class="text-center mb-6">
             <h2 class="text-lg sm:text-xl font-bold tracking-tight text-[var(--color-ink)] dark:text-white">Frequently Asked Questions</h2>
@@ -695,10 +695,166 @@ import Layout from '../layouts/Layout.astro';
       </section>
 
     </main>
+
+    <!-- Quick Nav -->
+    <nav id="quick-nav" class="fixed right-4 top-1/2 -translate-y-1/2 z-40 hidden lg:flex flex-col gap-1" aria-label="Quick navigation">
+      <a href="#calculator" class="quick-nav-link" data-target="calculator">
+        <span class="quick-nav-dot"></span>
+        <span class="quick-nav-label">Calculator</span>
+      </a>
+      <a href="#learn-cidr" class="quick-nav-link" data-target="learn-cidr">
+        <span class="quick-nav-dot"></span>
+        <span class="quick-nav-label">Learn CIDR</span>
+      </a>
+      <a href="#faq" class="quick-nav-link" data-target="faq">
+        <span class="quick-nav-dot"></span>
+        <span class="quick-nav-label">FAQ</span>
+      </a>
+      <a href="#tools" class="quick-nav-link" data-target="tools">
+        <span class="quick-nav-dot"></span>
+        <span class="quick-nav-label">Network Tools</span>
+      </a>
+      <a href="#ipv6" class="quick-nav-link" data-target="ipv6">
+        <span class="quick-nav-dot"></span>
+        <span class="quick-nav-label">IPv6 & Cloud</span>
+      </a>
+      <a href="#network-planner" class="quick-nav-link" data-target="network-planner">
+        <span class="quick-nav-dot"></span>
+        <span class="quick-nav-label">Planner & ACL</span>
+      </a>
+      <a href="#history-section" class="quick-nav-link" data-target="history-section">
+        <span class="quick-nav-dot"></span>
+        <span class="quick-nav-label">History</span>
+      </a>
+      <a href="#learn" class="quick-nav-link" data-target="learn">
+        <span class="quick-nav-dot"></span>
+        <span class="quick-nav-label">Practice</span>
+      </a>
+    </nav>
+
+    <!-- Mobile Quick Nav -->
+    <nav id="quick-nav-mobile" class="lg:hidden fixed bottom-0 left-0 right-0 z-50 bg-white/90 dark:bg-[#09090B]/90 backdrop-blur-xl border-t border-[var(--color-hairline)] dark:border-[#27272A] overflow-x-auto" aria-label="Quick navigation">
+      <div class="flex items-center gap-1 px-3 py-2 min-w-max">
+        <a href="#calculator" class="quick-nav-mobile-link" data-target="calculator">Calculator</a>
+        <a href="#learn-cidr" class="quick-nav-mobile-link" data-target="learn-cidr">Learn</a>
+        <a href="#faq" class="quick-nav-mobile-link" data-target="faq">FAQ</a>
+        <a href="#tools" class="quick-nav-mobile-link" data-target="tools">Tools</a>
+        <a href="#ipv6" class="quick-nav-mobile-link" data-target="ipv6">IPv6</a>
+        <a href="#network-planner" class="quick-nav-mobile-link" data-target="network-planner">Planner</a>
+        <a href="#history-section" class="quick-nav-mobile-link" data-target="history-section">History</a>
+        <a href="#learn" class="quick-nav-mobile-link" data-target="learn">Practice</a>
+      </div>
+    </nav>
   </div>
 
   <div id="toast-container" class="fixed top-4 right-4 z-[100] flex flex-col gap-2 pointer-events-none"></div>
 </Layout>
+
+<style>
+  .quick-nav-link {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+    padding: 4px 0;
+    transition: opacity .15s;
+  }
+  .quick-nav-link:hover { opacity: 1; }
+  .quick-nav-link:not(:hover) { opacity: .5; }
+
+  .quick-nav-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--color-body, #52525B);
+    transition: all .2s;
+    flex-shrink: 0;
+  }
+  .quick-nav-link.active .quick-nav-dot {
+    background: #6366f1;
+    box-shadow: 0 0 0 3px rgba(99,102,241,.2);
+    width: 10px;
+    height: 10px;
+  }
+
+  .quick-nav-label {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--color-body, #52525B);
+    white-space: nowrap;
+    transition: color .2s;
+  }
+  .quick-nav-link.active .quick-nav-label {
+    color: #6366f1;
+  }
+
+  .quick-nav-mobile-link {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--color-body, #52525B);
+    text-decoration: none;
+    padding: 6px 12px;
+    border-radius: 6px;
+    white-space: nowrap;
+    transition: all .15s;
+    border: 1px solid var(--color-hairline, #E4E4E7);
+    background: transparent;
+  }
+  .dark .quick-nav-mobile-link {
+    border-color: #27272A;
+    color: #A1A1AA;
+  }
+  .quick-nav-mobile-link.active {
+    background: #6366f1;
+    color: #fff;
+    border-color: #6366f1;
+  }
+
+  #quick-nav-mobile { scrollbar-width: none; }
+  #quick-nav-mobile::-webkit-scrollbar { display: none; }
+</style>
+
+<script>
+  (function() {
+    var sections = [
+      'calculator', 'learn-cidr', 'faq', 'tools',
+      'ipv6', 'network-planner', 'history-section', 'learn'
+    ];
+
+    function updateActive() {
+      var scrollY = window.scrollY + 120;
+      var active = sections[0];
+
+      for (var i = 0; i < sections.length; i++) {
+        var el = document.getElementById(sections[i]);
+        if (el && el.offsetTop <= scrollY) {
+          active = sections[i];
+        }
+      }
+
+      document.querySelectorAll('.quick-nav-link, .quick-nav-mobile-link').forEach(function(link) {
+        var target = link.getAttribute('data-target');
+        link.classList.toggle('active', target === active);
+      });
+    }
+
+    window.addEventListener('scroll', updateActive, { passive: true });
+    window.addEventListener('resize', updateActive, { passive: true });
+    setTimeout(updateActive, 200);
+
+    document.querySelectorAll('.quick-nav-link, .quick-nav-mobile-link').forEach(function(link) {
+      link.addEventListener('click', function(e) {
+        e.preventDefault();
+        var target = document.getElementById(this.getAttribute('data-target'));
+        if (target) {
+          var offset = 80;
+          var top = target.getBoundingClientRect().top + window.scrollY - offset;
+          window.scrollTo({ top: top, behavior: 'smooth' });
+        }
+      });
+    });
+  })();
+</script>
 
 <script type="module">
   import '../scripts/calculator.js';
